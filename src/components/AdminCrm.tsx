@@ -78,7 +78,7 @@ export const AdminCrm: React.FC<AdminCrmProps> = () => {
 
   const handleUpdateStatus = async (id: string, newStatus: LeadStatus) => {
     try {
-      await fetch(`/api/leads/${id}`, {
+      const response=await fetch(`/api/leads/${id}`, {
         method: 'PATCH',
         headers: { 
           'Content-Type': 'application/json',
@@ -87,9 +87,10 @@ export const AdminCrm: React.FC<AdminCrmProps> = () => {
         body: JSON.stringify({ status: newStatus })
       });
 
-      setLeads(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l));
+      if(!response.ok) throw Error((await response.json()).error);
+      await fetchLeads();
     } catch (err) {
-      setLeads(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l));
+      window.alert(err instanceof Error ? err.message : "Không cập nhật được hồ sơ.");
     }
   };
 
@@ -420,6 +421,7 @@ export const AdminCrm: React.FC<AdminCrmProps> = () => {
                       {/* Status Dropdown */}
                       <td className="p-4">
                         <select
+                          disabled={lead.status==='CONVERTED'}
                           value={lead.status}
                           onChange={(e) => handleUpdateStatus(lead.id, e.target.value as LeadStatus)}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold border focus:outline-none cursor-pointer ${
@@ -430,7 +432,7 @@ export const AdminCrm: React.FC<AdminCrmProps> = () => {
                         >
                           <option value="NEW">MỚI (NEW)</option>
                           <option value="CONTACTED">ĐÃ LIÊN HỆ (CONTACTED)</option>
-                          <option value="CONVERTED">ĐÃ NHẬP HỌC (CONVERTED)</option>
+                          <option value="CONVERTED" disabled>ĐÃ NHẬP HỌC (CONVERTED)</option>
                         </select>
                       </td>
 

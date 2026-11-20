@@ -3,8 +3,8 @@ module.exports = {
     {
       name: "tuananhtinhoc-academy",
       script: "dist/server.cjs",
-      instances: "max",
-      exec_mode: "cluster",
+      instances: 1,
+      exec_mode: "fork",
       env: {
         NODE_ENV: "production",
         PORT: 3000

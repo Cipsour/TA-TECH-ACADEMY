@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoginSuccess?: (role: 'ADMIN' | 'STUDENT') => void;
+  onLoginSuccess?: (role: 'ADMIN' | 'TEACHER' | 'STUDENT') => void;
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
@@ -42,6 +42,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleQuickFill = (role: 'ADMIN' | 'STUDENT') => {
     setActiveTab(role);
     setError('');
+    if (!['localhost','127.0.0.1'].includes(location.hostname)) {setEmail('');setPassword('');return;}
     if (role === 'ADMIN') {
       setEmail('admin@tuananhtinhoc.info.vn');
       setPassword('Admin@123456');
@@ -66,7 +67,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
     if (res.success) {
       if (onLoginSuccess) {
-        onLoginSuccess(activeTab);
+        onLoginSuccess(res.role || activeTab);
       }
       onClose();
     } else {

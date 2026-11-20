@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { STUDENT_PROJECTS_DATA } from '../data/projectsData';
-import { Heart, Play, User } from 'lucide-react';
+import { ArrowRight, Heart, Sparkles, User } from 'lucide-react';
+import type { Register } from '../data/programs';
 
-export const StudentProjects: React.FC = () => {
+export const StudentProjects: React.FC<{ onOpenRegisterModal?: Register }> = ({ onOpenRegisterModal }) => {
   const [likes, setLikes] = useState<Record<string, number>>(() => {
     const map: Record<string, number> = {};
     STUDENT_PROJECTS_DATA.forEach(p => map[p.id] = p.likesCount);
@@ -92,19 +93,59 @@ export const StudentProjects: React.FC = () => {
 
               </div>
 
-              {/* Demo Action */}
-              <div className="p-5 pt-0">
-                <button 
-                  onClick={() => alert(`Khởi chạy trải nghiệm trực tiếp dự án "${project.title}" của học viên ${project.studentName}...`)}
-                  className="w-full py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Play className="w-3 h-3 text-cyan-400 fill-cyan-400" />
-                  <span>Trải Nghiệm Demo Trực Tiếp</span>
-                </button>
+              <div className="p-5 pt-0 flex items-center justify-between gap-2">
+                {project.demoUrl ? (
+                  <a href={project.demoUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-cyan-400 hover:underline">
+                    Mở sản phẩm →
+                  </a>
+                ) : <span />}
+                {onOpenRegisterModal && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenRegisterModal(`Đăng ký học làm dự án như: ${project.title}`)}
+                    className="px-3.5 py-2 rounded-xl course-action text-xs font-bold cursor-pointer"
+                  >
+                    Học làm dự án này →
+                  </button>
+                )}
               </div>
 
             </div>
           ))}
+        </div>
+
+        {/* Bottom Conversion CTA Box (Eliminates Dead-end UX) */}
+        <div className="mt-14 rounded-3xl bg-slate-900 border border-slate-800 p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-2 text-center md:text-left max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full course-accent-badge border text-xs font-bold">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Học Thật · Làm Sản Phẩm Thật</span>
+            </div>
+            <h3 className="text-2xl font-extrabold text-white">
+              Em cũng muốn tự tay lập trình sản phẩm công nghệ của riêng mình?
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Làm bài đánh giá năng lực 3 phút để hệ thống chọn đúng lớp học phù hợp với độ tuổi của em, hoặc đăng ký để Thầy Nguyễn Tuấn Anh tư vấn lộ trình 1-1.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+            <a
+              href="/test-dau-vao"
+              className="px-5 py-3 rounded-xl course-action font-bold text-xs flex items-center gap-2 shadow-lg"
+            >
+              <span>Làm bài Test đầu vào (3 phút)</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            {onOpenRegisterModal && (
+              <button
+                type="button"
+                onClick={() => onOpenRegisterModal("Tư vấn lộ trình làm sản phẩm lập trình & AI")}
+                className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs cursor-pointer"
+              >
+                Đăng ký tư vấn với Thầy
+              </button>
+            )}
+          </div>
         </div>
 
       </div>

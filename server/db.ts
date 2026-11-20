@@ -326,8 +326,8 @@ export async function updateLead(id: string, updates: { status?: Lead['status'];
 /**
  * Xuất dữ liệu Leads dạng CSV chuẩn UTF-8 (có BOM hiển thị tiếng Việt chuẩn trong Excel)
  */
-export async function generateLeadsCsv(): Promise<string> {
-  const leads = await getAllLeads();
+export async function generateLeadsCsv(rowsToExport?: Lead[]): Promise<string> {
+  const leads = rowsToExport ?? await getAllLeads();
   
   const headers = ["Mã Lead", "Họ và Tên", "Số Điện Thoại", "Email", "Khối Lớp / Đối Tượng", "Khóa Học Đăng Ký", "Nguồn", "Trạng Thái", "Ghi Chú", "Thời Gian Tạo"];
   

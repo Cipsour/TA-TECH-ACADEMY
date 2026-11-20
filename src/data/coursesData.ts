@@ -16,8 +16,7 @@ export const COURSES_DATA: Course[] = [
     highlights: [
       "Luyện thi chứng chỉ quốc tế Certiport IC3 Spark",
       "Quy tắc Công dân số & An toàn bảo mật trên Internet",
-      "Thực hành 100% trên phần mềm giả lập thi thật GMetrix",
-      "Học phí ưu đãi cấp tốc chỉ 1.200.000đ/bé"
+      "Thực hành 100% trên phần mềm giả lập thi thật GMetrix"
     ],
     modules: [
       {
@@ -132,7 +131,7 @@ export const COURSES_DATA: Course[] = [
     id: "course-mos-mastery",
     title: "Luyện thi Chứng chỉ MOS Quốc tế (Word / Excel / PowerPoint)",
     slug: "mos-certification-mastery",
-    description: "Khóa luyện thi cấp tốc 10 buổi chuẩn Microsoft Office Specialist (MOS). Học phí 1.200.000đ/học viên, cam kết hỗ trợ làm chủ công cụ văn phòng.",
+    description: "Khóa luyện thi cấp tốc 10 buổi chuẩn Microsoft Office Specialist (MOS). Thực hành các kỹ năng sử dụng công cụ văn phòng.",
     coverImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&auto=format&fit=crop&q=80",
     targetAge: "Sinh viên Đại học & Người đi làm",
     price: 1200000,
@@ -143,8 +142,7 @@ export const COURSES_DATA: Course[] = [
     highlights: [
       "Bao phủ 100% mục tiêu thi MOS Word, Excel và PowerPoint",
       "Thành thạo Excel nâng cao: VLOOKUP, XLOOKUP, PivotTable, Dashboard",
-      "Luyện tập sát đề thi thật trên hệ thống máy tính chuẩn",
-      "Học phí cực kỳ ưu đãi chỉ 1.200.000đ/học viên"
+      "Luyện tập sát đề thi thật trên hệ thống máy tính chuẩn"
     ],
     modules: [
       {

@@ -1,195 +1,121 @@
-import React, { useState, useEffect } from 'react';
-import { UserRole } from './types';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
-import { WhyChooseUs } from './components/WhyChooseUs';
+import React, { useEffect, useState } from 'react';
+import { AdmissionsHome, Careers, ExamPrep, career, olympic } from './components/Admissions';
 import { WorkflowSection } from './components/WorkflowSection';
 import { RoadmapTimeline } from './components/RoadmapTimeline';
+import { Discovery } from './components/Discovery';
 import { CourseCatalog } from './components/CourseCatalog';
 import { StudentProjects } from './components/StudentProjects';
-import { AiAssistant } from './components/AiAssistant';
+import { OpenClasses, StaffSchool, StudentSchool, ClassChat, QuickChat } from './components/School';
+import type { RequestContext } from './data/programs';
 import { AboutUs } from './components/AboutUs';
 import { FaqSection } from './components/FaqSection';
-import { LmsPortal } from './components/LmsPortal';
 import { AdminCrm } from './components/AdminCrm';
-import { Footer } from './components/Footer';
 import { RegistrationModal } from './components/RegistrationModal';
-import { BookingModal } from './components/BookingModal';
 import { LoginModal } from './components/LoginModal';
+import { PlacementTest } from './components/PlacementTest';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
-const MainLayout: React.FC = () => {
-  const { user, isLoginModalOpen, closeLoginModal } = useAuth();
-  const [activeRole, setActiveRole] = useState<UserRole>('VISITOR');
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState<boolean>(false);
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState<boolean>(false);
-  const [registerCourseName, setRegisterCourseName] = useState<string | undefined>(undefined);
-
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('theme_mode');
-    return saved ? saved === 'dark' : true;
-  });
-
-  // Tự động chuyển về vai trò VISITOR nếu tài khoản đăng xuất
+const titles: Record<string,string> = {
+  'kham-pha':'Góc khám phá Tin học', 'lop-dang-mo':'Lớp đang mở', courses:'Khóa học', 'huong-nghiep':career, 'luyen-thi':olympic, 'test-dau-vao':'Kiểm tra đánh giá năng lực đầu vào', about:'Giới thiệu', projects:'Sản phẩm học viên',
+  workflow:'Quy trình đào tạo', roadmap:'Lộ trình học', 'ai-center':'Trợ lý AI', faq:'Câu hỏi thường gặp',
+  lms:'Cổng học viên', admin:'Quản trị tuyển sinh',
+};
+function MainLayout() {
+  const { user, logout, isLoginModalOpen, closeLoginModal, openLoginModal } = useAuth();
+  const page = location.pathname.split('/')[1] || 'home';
+  const [goal,setGoal] = useState<string | null>(null);
+  const [context,setContext] = useState<RequestContext>({});
+  const [dark,setDark] = useState(()=>localStorage.getItem('theme_mode')==='dark');
+  function register(name?:string, details:RequestContext={}) { setContext(details); setGoal(name || titles[page] || 'Tư vấn chọn chương trình'); }
+  function portal() {
+    if (user) location.assign(user.role==='STUDENT'?'/lms':'/admin');
+    else openLoginModal('STUDENT');
+  }
+  useEffect(()=>{ document.title = (titles[page] || 'Học tin học cùng thầy Tuấn Anh')+' | TA Tech Academy'; },[page]);
   useEffect(() => {
-    if (!user && (activeRole === 'ADMIN' || activeRole === 'STUDENT')) {
-      setActiveRole('VISITOR');
-      setActiveTab('home');
-    }
-  }, [user, activeRole]);
-
-  const handleToggleTheme = () => {
-    const newMode = !isDarkMode;
-    setIsDarkMode(newMode);
-    localStorage.setItem('theme_mode', newMode ? 'dark' : 'light');
-  };
-
-  const handleOpenRegisterModal = (courseName?: string) => {
-    setRegisterCourseName(courseName);
-    setIsRegisterModalOpen(true);
-  };
-
-  const handleCloseRegisterModal = () => {
-    setIsRegisterModalOpen(false);
-    setRegisterCourseName(undefined);
-  };
-
-  const handleOpenBookingModal = (courseName?: string) => {
-    setRegisterCourseName(courseName);
-    setIsBookingModalOpen(true);
-  };
-
-  const handleCloseBookingModal = () => {
-    setIsBookingModalOpen(false);
-  };
-
-  const handleNavigateTab = (tab: string) => {
-    setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleLoginSuccess = (role: 'ADMIN' | 'STUDENT') => {
-    if (role === 'ADMIN') {
-      setActiveRole('ADMIN');
-      setActiveTab('admin');
-    } else {
-      setActiveRole('STUDENT');
-      setActiveTab('lms');
-    }
-  };
-
-  return (
-    <div 
-      className={`min-h-screen font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased transition-colors duration-300 ${
-        isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900 light-mode'
-      }`}
-    >
-      {/* Header Điều Hướng Toàn Cục */}
-      <Header
-        activeRole={activeRole}
-        setActiveRole={setActiveRole}
-        activeTab={activeTab}
-        setActiveTab={handleNavigateTab}
-        onOpenRegisterModal={handleOpenRegisterModal}
-        onOpenBookingModal={handleOpenBookingModal}
-        isDarkMode={isDarkMode}
-        onToggleTheme={handleToggleTheme}
-      />
-
-      {/* Chuyển Đổi Phân Hệ Theo Vai Trò */}
-      <main>
-        {activeRole === 'STUDENT' ? (
-          <LmsPortal />
-        ) : activeRole === 'ADMIN' ? (
-          <AdminCrm />
-        ) : (
-          <div>
-            {activeTab === 'home' && (
-              <>
-                <Hero 
-                  onOpenRegisterModal={handleOpenRegisterModal} 
-                  onOpenBookingModal={handleOpenBookingModal}
-                  onNavigateRoadmap={() => handleNavigateTab('roadmap')} 
-                />
-                <WhyChooseUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
-                <WorkflowSection onOpenRegisterModal={handleOpenRegisterModal} />
-                <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
-                <RoadmapTimeline onOpenRegisterModal={handleOpenRegisterModal} />
-                <StudentProjects />
-                <AboutUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
-                <AiAssistant onOpenRegisterModal={handleOpenRegisterModal} />
-                <FaqSection onOpenRegisterModal={() => handleOpenRegisterModal()} />
-              </>
-            )}
-
-            {activeTab === 'workflow' && (
-              <WorkflowSection onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'courses' && (
-              <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'about' && (
-              <AboutUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
-            )}
-
-            {activeTab === 'roadmap' && (
-              <RoadmapTimeline onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'projects' && (
-              <StudentProjects />
-            )}
-
-            {activeTab === 'ai-center' && (
-              <AiAssistant onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'faq' && (
-              <FaqSection onOpenRegisterModal={() => handleOpenRegisterModal()} />
-            )}
-          </div>
-        )}
-      </main>
-
-      {/* Footer Chân Trang */}
-      <Footer 
-        onNavigateTab={handleNavigateTab} 
-        onOpenRegisterModal={() => handleOpenRegisterModal()} 
-      />
-
-      {/* Modal Đăng Ký Khóa Học Tuyển Sinh */}
-      <RegistrationModal
-        isOpen={isRegisterModalOpen}
-        onClose={handleCloseRegisterModal}
-        preselectedCourse={registerCourseName}
-      />
-
-      {/* Modal Đặt Lịch Đánh Giá Năng Lực 1-1 */}
-      <BookingModal
-        isOpen={isBookingModalOpen}
-        onClose={handleCloseBookingModal}
-        initialCourse={registerCourseName}
-      />
-
-      {/* Modal Đăng Nhập Đa Vai Trò (Admin & Học Viên) */}
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={closeLoginModal}
-        onLoginSuccess={handleLoginSuccess}
-      />
-    </div>
-  );
-};
-
-export const App: React.FC = () => {
-  return (
-    <AuthProvider>
-      <MainLayout />
-    </AuthProvider>
-  );
-};
-
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('entered-viewport');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .12 });
+    document.querySelectorAll('.home-scroll-reveal, .discovery-card').forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  },[page]);
+  const legacy = !['home','huong-nghiep','luyen-thi','ai-center','kham-pha','test-dau-vao'].includes(page);
+  let content;
+  switch(page) {
+    case 'kham-pha': content=<Discovery register={register}/>; break;
+    case 'test-dau-vao': content=<div className="academy"><div className="academy-wrap"><PlacementTest register={register} standalone/></div></div>; break;
+    case 'huong-nghiep': content=<Careers register={register}/>; break;
+    case 'luyen-thi': content=<><ExamPrep register={register}/><OpenClasses register={register} program="hsg"/></>; break;
+    case 'lop-dang-mo': content=<OpenClasses register={register} program={new URLSearchParams(location.search).get('program')||undefined}/>; break;
+    case 'courses': content=<><OpenClasses register={register}/><CourseCatalog onOpenRegisterModal={register}/></>; break;
+    case 'workflow': content=<WorkflowSection onOpenRegisterModal={register}/>; break;
+    case 'roadmap': content=<RoadmapTimeline onOpenRegisterModal={register}/>; break;
+    case 'about': content=<AboutUs onOpenRegisterModal={register}/>; break;
+    case 'faq': content=<FaqSection onOpenRegisterModal={register}/>; break;
+    case 'ai-center': content=<ClassChat register={register}/>; break;
+    case 'projects': content=<StudentProjects onOpenRegisterModal={register}/>; break;
+    case 'lms': content=user?.role==='STUDENT' ? <StudentSchool/> : <div className="academy academy-inner"><h1>Cổng học viên</h1><p>Đăng nhập để xem bài học của em.</p><button className="primary" onClick={portal}>Đăng nhập</button></div>; break;
+    case 'admin': content=user && user.role!=='STUDENT' ? <><StaffSchool/>{user.role==='ADMIN'&&<details><summary className="school">Lịch hẹn đánh giá 1-1 &amp; Bảng dữ liệu CRM mở rộng</summary><AdminCrm/></details>}</> : <AdminCrm/>; break;
+    default: content=<AdmissionsHome register={register}/>;
+  }
+  const navItems: Array<[string, string]> = [
+    ['lop-dang-mo', 'Lớp đang mở'],
+    ['test-dau-vao', 'Test đầu vào'],
+    ['courses', 'Khóa học'],
+    ['luyen-thi', 'Luyện thi'],
+    ['huong-nghiep', 'Hướng nghiệp'],
+    ['kham-pha', 'Góc khám phá'],
+  ];
+  return <div className={dark ? 'min-h-screen theme-dark' : 'min-h-screen theme-light'}>
+    <header className="admission-header"><div><a href="/" className="academy-brand" aria-current={page==='home'?'page':undefined}><span>TA</span> Tech Academy</a>
+      <nav aria-label="Chương trình">{navItems.map(([slug, label]) => <a key={slug} href={'/'+slug} aria-current={page===slug?'page':undefined}>{label}</a>)}</nav>
+      <button className="portal-link" onClick={portal}>{user ? (user.role==='STUDENT' ? `Lớp của ${user.name.split(' ').slice(-1)[0]}` : `Quản trị (${user.role})`) : 'Cổng học viên'}</button>
+      <button
+        type="button"
+        className="theme-toggle-btn"
+        aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+        title={dark ? 'Giao diện sáng' : 'Giao diện tối'}
+        onClick={()=>{localStorage.setItem('theme_mode',dark?'light':'dark');setDark(!dark);}}
+      >
+        {dark ? '☀️ Sáng' : '🌙 Tối'}
+      </button>
+      <button className="header-register" onClick={()=>register()}>Đăng ký tư vấn</button>
+    </div></header>
+    <main className={legacy && !dark ? 'light-mode' : ''}>{content}</main>
+    <footer className="admission-footer">
+      <div className="footer-grid">
+        <div className="footer-contact">
+          <a href="/" className="footer-brand">TA Tech Academy</a>
+          <p>Học lập trình, luyện thi Tin học và khám phá ngành công nghệ.</p>
+          <a className="footer-phone" href="tel:0901315275">Gọi 0901 315 275</a>
+          <a href="https://zalo.me/0901315275">Nhắn Zalo</a>
+        </div>
+        <nav aria-labelledby="footer-classes">
+          <h2 id="footer-classes">Tìm lớp</h2>
+          <a className="footer-primary" href="/lop-dang-mo">Xem lớp đang mở →</a>
+          <a href="/roadmap">Lộ trình học</a><a href="/kham-pha">Góc khám phá Tin học</a>
+          <a href="/luyen-thi">Luyện thi HSG &amp; Olympic</a>
+          <a href="/faq">Câu hỏi thường gặp</a>
+        </nav>
+        <nav aria-labelledby="footer-academy">
+          <h2 id="footer-academy">Tìm hiểu học viện</h2>
+          {['about','workflow','projects'].map(key=><a key={key} href={'/'+key}>{titles[key]}</a>)}
+        </nav>
+      </div>
+      <div className="footer-utilities">
+        <button onClick={()=>{localStorage.setItem('theme_mode',dark?'light':'dark');setDark(!dark);}}>Giao diện {dark?'sáng':'tối'}</button>
+        {user && <button onClick={()=>{logout(); location.assign('/');}}>Đăng xuất</button>}
+      </div>
+    </footer>
+    {page!=='ai-center' && <QuickChat register={register} obscured={!!goal||isLoginModalOpen}/>}
+    {goal && <RegistrationModal context={context} goal={goal} onClose={()=>setGoal(null)}/>}
+    <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} onLoginSuccess={role=>location.assign(role==='STUDENT'?'/lms':'/admin')}/>
+  </div>;
+}
+export function App() { return <AuthProvider><MainLayout/></AuthProvider>; }
 export default App;

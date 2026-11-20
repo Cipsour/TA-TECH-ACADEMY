@@ -3,21 +3,16 @@ import path from "path";
 import crypto from "crypto";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI } from "@google/genai";
+import { academyStore } from "./server/academy";
 
 dotenv.config();
 
 import nodemailer from "nodemailer";
-import { 
-  getAllLeads, 
-  createLead, 
-  updateLead, 
+import {
   generateLeadsCsv, 
   getAllBookings,
-  createBooking,
+
   updateBookingStatus,
-  Lead,
-  Booking,
   findUserByEmail,
   findUserById,
   verifyPassword
@@ -91,9 +86,26 @@ function requireAuth(allowedRoles?: string[]) {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT || 3000);
+  const host = process.env.HOST || "0.0.0.0";
 
-  app.use(express.json());
+  const academy = await academyStore();
+  app.use(express.json({ limit: "2mb" }));
+  // Browsers refetch the public class list after a change. No student records travel over this stream.
+  const classListeners = new Set<express.Response>();
+  app.get('/api/classes/events', (req,res)=>{
+    res.set({'Content-Type':'text/event-stream','Cache-Control':'no-cache','X-Accel-Buffering':'no'});
+    res.flushHeaders(); res.write(': connected\n\n');
+    classListeners.add(res);
+    const heartbeat=setInterval(()=>res.write(': heartbeat\n\n'),25000);
+    res.on('close',()=>{clearInterval(heartbeat);classListeners.delete(res);});
+  });
+  app.use((req,res,next)=>{
+    if (['POST','PUT','PATCH','DELETE'].includes(req.method) && /^\/api\/(?:classes|requests|leads|bookings)(?:\/|$)/.test(req.path))
+      res.once('finish',()=>{if(res.statusCode<300)for(const listener of classListeners)listener.write('event: classes\ndata: {}\n\n');});
+    next();
+  });
+  academy.mount(app, requireAuth);
 
   // Health check endpoint
   app.get("/api/health", (req, res) => {
@@ -108,8 +120,9 @@ async function startServer() {
         return res.status(400).json({ success: false, error: "Vui lòng nhập đầy đủ Email và Mật khẩu." });
       }
 
-      const user = await findUserByEmail(email);
-      if (!user || !verifyPassword(password, user.passwordHash)) {
+      const existing = await findUserByEmail(email);
+      const user = existing && verifyPassword(password, existing.passwordHash) ? existing : academy.authenticate(email,password);
+      if (!user) {
         return res.status(401).json({ success: false, error: "Email hoặc mật khẩu không chính xác." });
       }
 
@@ -136,14 +149,14 @@ async function startServer() {
         user: safeUser
       });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
   // API Kiểm tra phiên đăng nhập hiện tại
   app.get("/api/auth/me", requireAuth(), async (req: any, res) => {
     try {
-      const user = await findUserById(req.user.userId);
+      const user = await findUserById(req.user.userId) || academy.studentById(req.user.userId);
       if (!user) {
         return res.status(404).json({ success: false, error: "Không tìm thấy thông tin tài khoản." });
       }
@@ -157,37 +170,52 @@ async function startServer() {
       };
       res.json({ success: true, user: safeUser });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
   // Get all leads (Bảo vệ: Chỉ ADMIN mới được xem danh sách tuyển sinh)
   app.get("/api/leads", requireAuth(['ADMIN']), async (req, res) => {
     try {
-      const leads = await getAllLeads();
+      const leads = academy.listLeads();
       res.json({ success: true, count: leads.length, leads });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
   // Xuất danh sách Lead ra file CSV chuẩn UTF-8 (Bảo vệ: Chỉ ADMIN)
   app.get("/api/leads/export/csv", requireAuth(['ADMIN']), async (req, res) => {
     try {
-      const csvData = await generateLeadsCsv();
+      const csvData = await generateLeadsCsv(academy.listLeads());
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename=leads-tuananhtinhoc-${new Date().toISOString().slice(0, 10)}.csv`);
       res.send(csvData);
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
+function notifyRegistrationEmail(lead: { name: string; phone: string; email?: string; grade?: string; desiredCourse: string; notes?: string; seat: string }) {
+  const cleanPhone = lead.phone.replace(/[^0-9]/g, "");
+  const details = [
+    "Họ tên: " + lead.name,
+    "Số điện thoại: " + lead.phone,
+    "Email: " + (lead.email || "Chưa cung cấp"),
+    "Khối lớp / Đối tượng: " + (lead.grade || "Mọi độ tuổi"),
+    "Lớp hoặc nhu cầu: " + lead.desiredCourse,
+    "Trạng thái chỗ: " + ({HELD:"Giữ chỗ", WAIT:"Danh sách chờ"}[lead.seat] ?? "Yêu cầu tư vấn"),
+    "Kết quả Test đầu vào / Ghi chú: " + (lead.notes || "Không có"),
+    "Chat Zalo ngay: https://zalo.me/" + cleanPhone,
+  ].join("\n");
+  void sendGmailNotification("[TA Tech Academy] Đăng ký mới - " + lead.name, details);
+}
+
 // Helper function to send instant Gmail notification to Teacher
-async function sendGmailNotification(subject: string, htmlContent: string) {
+async function sendGmailNotification(subject: string, textContent: string) {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
-  const receiver = process.env.NOTIFICATION_RECEIVER_EMAIL || user || "tuananh.tinhoc@gmail.com";
+  const receiver = process.env.NOTIFICATION_RECEIVER_EMAIL || "cipcola2@gmail.com";
 
   if (!user || !pass) {
     console.log('[GMAIL NOTIFICATION] GMAIL_USER or GMAIL_APP_PASSWORD not configured in .env, skipping Gmail alert.');
@@ -204,7 +232,7 @@ async function sendGmailNotification(subject: string, htmlContent: string) {
       from: `"TA TECH ACADEMY Notification" <${user}>`,
       to: receiver,
       subject: subject,
-      html: htmlContent
+      text: textContent
     });
     console.log(`[GMAIL NOTIFICATION SUCCESS] Sent email alert to ${receiver}`);
   } catch (err: any) {
@@ -254,44 +282,6 @@ async function sendTelegramBotNotification(lead: any) {
   }
 }
 
-// Helper function to send instant Telegram notification for Bookings
-async function sendTelegramBookingNotification(booking: any) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!token || !chatId) return;
-
-  const formatText = booking.format === 'ONLINE' ? '💻 Học Online qua Zoom' : '🏫 Học Trực tiếp tại Trung tâm';
-
-  const text = `📅 *LỊCH HẸN ĐÁNH GIÁ NĂNG LỰC 1-1 MỚI!*\n\n` +
-    `👤 *Phụ huynh/Học viên:* ${booking.name}\n` +
-    `📞 *SĐT:* ${booking.phone}\n` +
-    `📧 *Email:* ${booking.email || 'Chưa cung cấp'}\n` +
-    `🏫 *Khối lớp:* ${booking.grade || 'Mọi độ tuổi'}\n` +
-    `📚 *Khóa học quan tâm:* ${booking.desiredCourse}\n` +
-    `🗓 *Ngày hẹn:* ${booking.bookingDate}\n` +
-    `⏰ *Khung giờ:* ${booking.timeSlot}\n` +
-    `📍 *Hình thức:* ${formatText}\n` +
-    `📝 *Ghi chú:* ${booking.notes || 'Không có'}\n` +
-    `⏱ *Thời gian đặt:* ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}\n\n` +
-    `👉 *Chat Zalo xác nhận lịch:* https://zalo.me/${booking.phone.replace(/[^0-9]/g, '')}`;
-
-  try {
-    const telegramUrl = `https://api.telegram.org/bot${token}/sendMessage`;
-    await fetch(telegramUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: text,
-        parse_mode: 'Markdown'
-      })
-    });
-  } catch (err: any) {
-    console.error('[BOT BOOKING NOTIFICATION ERROR]', err.message);
-  }
-}
-
   // Create new lead (Public Registration Form - lưu trữ vĩnh viễn)
   app.post("/api/leads", async (req, res) => {
     try {
@@ -301,45 +291,21 @@ async function sendTelegramBookingNotification(booking: any) {
         return res.status(400).json({ success: false, error: "Name, phone, and desired course are required." });
       }
 
-      const newLead = await createLead({
-        name,
-        phone,
-        email: email || "",
-        grade: grade || "General",
-        desiredCourse,
-        notes: notes || "",
-        source: source || 'FORM'
-      });
-
+      const {lead:newLead,created} = academy.register(req.body);
+      if (!created) return res.json({success:true,lead:{id:newLead.id,seat:newLead.seat}});
       // Tự động gửi tin nhắn báo về điện thoại Thầy ngay lập tức qua Telegram Bot & Gmail
       sendTelegramBotNotification(newLead).catch(e => console.error("Notification trigger error:", e));
 
-      const emailSubject = `🔔 [TA TECH ACADEMY] Đăng ký mới từ ${name} (${phone})`;
-      const emailHtml = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0f172a; color: #ffffff; borderRadius: 12px;">
-          <h2 style="color: #38bdf8;">🔔 THÔNG BÁO HỌC VIÊN ĐĂNG KÝ MỚI</h2>
-          <hr style="border-color: #334155;" />
-          <p><strong>👤 Họ tên:</strong> ${name}</p>
-          <p><strong>📞 Số điện thoại:</strong> ${phone}</p>
-          <p><strong>📧 Email:</strong> ${email || 'Chưa cung cấp'}</p>
-          <p><strong>🏫 Khối lớp:</strong> ${grade || 'General'}</p>
-          <p><strong>📚 Khóa học đăng ký:</strong> ${desiredCourse}</p>
-          <p><strong>📝 Ghi chú:</strong> ${notes || 'Không có'}</p>
-          <p><strong>⏱ Thời gian:</strong> ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</p>
-          <br />
-          <a href="https://zalo.me/${phone.replace(/[^0-9]/g, '')}" style="background-color: #0284c7; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">👉 Chat Zalo Với Học Viên</a>
-        </div>
-      `;
-      sendGmailNotification(emailSubject, emailHtml).catch(e => console.error("Gmail trigger error:", e));
+      notifyRegistrationEmail(newLead);
 
       res.status(201).json({
         success: true,
         message: "Registration received successfully! Our academic advisor will contact you within 15 minutes.",
-        lead: newLead,
+        lead: { id: newLead.id, seat:newLead.seat },
         zaloRedirectUrl: `https://zalo.me/0901315275?text=${encodeURIComponent(`Xin chào Thầy Tuấn Anh, tôi vừa đăng ký khóa học ${desiredCourse} cho học viên ${name} (SĐT: ${phone}).`)}`
       });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
@@ -349,63 +315,18 @@ async function sendTelegramBookingNotification(booking: any) {
       const bookings = await getAllBookings();
       res.json({ success: true, bookings });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
-  // POST create new Booking slot
-  app.post("/api/bookings", async (req, res) => {
+  // Old clients cannot book arbitrary dates. Reservations use published class IDs.
+  app.post("/api/bookings", (req,res) => {
+    if (!req.body.classId) return res.status(409).json({error:"Chọn ca đã công bố trên trang Lớp đang mở.",path:"/lop-dang-mo"});
     try {
-      const { name, phone, email, grade, desiredCourse, bookingDate, timeSlot, format, notes } = req.body;
-
-      if (!name || !phone || !desiredCourse || !bookingDate || !timeSlot) {
-        return res.status(400).json({ success: false, error: "Name, phone, course, date and timeSlot are required." });
-      }
-
-      const newBooking = await createBooking({
-        name,
-        phone,
-        email: email || "",
-        grade: grade || "General",
-        desiredCourse,
-        bookingDate,
-        timeSlot,
-        format: format || "ONLINE",
-        notes: notes || ""
-      });
-
-      // Tự động bắn thông báo tức thì Telegram + Gmail
-      sendTelegramBookingNotification(newBooking).catch(e => console.error("Telegram booking error:", e));
-
-      const formatText = format === 'ONLINE' ? '💻 Học Online qua Zoom' : '🏫 Học Trực tiếp tại Trung tâm';
-      const emailSubject = `📅 [LỊCH HẸN] Đặt lịch Đánh giá Năng lực từ ${name} (${bookingDate} ${timeSlot})`;
-      const emailHtml = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0f172a; color: #ffffff; border-radius: 12px;">
-          <h2 style="color: #f59e0b;">📅 LỊCH HẸN ĐÁNH GIÁ NĂNG LỰC 1-1 MỚI</h2>
-          <hr style="border-color: #334155;" />
-          <p><strong>👤 Phụ huynh/Học viên:</strong> ${name}</p>
-          <p><strong>📞 Số điện thoại:</strong> ${phone}</p>
-          <p><strong>📧 Email:</strong> ${email || 'Chưa cung cấp'}</p>
-          <p><strong>🏫 Khối lớp:</strong> ${grade || 'General'}</p>
-          <p><strong>📚 Khóa học quan tâm:</strong> ${desiredCourse}</p>
-          <p><strong>🗓 Ngày hẹn:</strong> ${bookingDate}</p>
-          <p><strong>⏰ Khung giờ:</strong> ${timeSlot}</p>
-          <p><strong>📍 Hình thức:</strong> ${formatText}</p>
-          <p><strong>📝 Ghi chú:</strong> ${notes || 'Không có'}</p>
-          <br />
-          <a href="https://zalo.me/${phone.replace(/[^0-9]/g, '')}" style="background-color: #2563eb; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">👉 Chat Zalo Xác Nhận Lịch Hẹn</a>
-        </div>
-      `;
-      sendGmailNotification(emailSubject, emailHtml).catch(e => console.error("Gmail booking error:", e));
-
-      res.status(201).json({
-        success: true,
-        message: "Booking appointment scheduled successfully!",
-        booking: newBooking
-      });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
+      const {lead,created}=academy.register(req.body);
+      if (created) notifyRegistrationEmail(lead);
+      res.status(201).json({success:true,booking:{id:lead.id,classId:lead.classId,seat:lead.seat}});
+    } catch(e:any) {res.status(e.status||500).json({error:e.message});}
   });
 
   // PATCH update booking status
@@ -419,7 +340,7 @@ async function sendTelegramBookingNotification(booking: any) {
       }
       res.json({ success: true, booking: updated });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
@@ -429,44 +350,14 @@ async function sendTelegramBookingNotification(booking: any) {
       const { id } = req.params;
       const { status, notes } = req.body;
 
-      const updated = await updateLead(id, { status, notes });
+      const updated = academy.patchLead(id, { status, notes });
       if (!updated) {
         return res.status(404).json({ success: false, error: "Lead not found." });
       }
 
       res.json({ success: true, lead: updated });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  // AI Learning Assistant Advisor Endpoint (Gemini API Integration)
-  app.post("/api/ai/chat", async (req, res) => {
-    try {
-      const { prompt, studentAge, goal } = req.body;
-      const apiKey = process.env.GEMINI_API_KEY;
-
-      if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-        // Fallback intelligent response if key is missing or default placeholder
-        return res.json({
-          reply: `Based on a student interested in "${goal || 'technology & AI'}" (Age/Grade: ${studentAge || 'All ages'}), here is our recommended roadmap:\n\n1. **Foundations**: Start with IC3 Spark or Scratch Logic for visual problem solving.\n2. **Core Programming**: Advance into Python & Algorithm fundamentals (16 sessions).\n3. **Applied AI**: Master Prompt Engineering, ChatGPT tools, and Python AI automation.\n\nWould you like to schedule a free 1-on-1 assessment with our master teacher?`
-        });
-      }
-
-      const ai = new GoogleGenAI({ apiKey });
-      const systemInstruction = `You are TA TECH Academy's AI Academic Consultant. Your goal is to provide concise, friendly, encouraging advice for parents and students choosing Physics & IT/AI courses (Physics / Vật Lý, IC3 Spark, MOS, Python, Scratch, Algorithms, Applied AI). Keep answers clear and actionable. Recommend specific courses based on student age/goals.`;
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: `${systemInstruction}\n\nUser Question: ${prompt}\nStudent Context: Age/Grade = ${studentAge || 'Not specified'}, Goal = ${goal || 'Learn Physics/AI/IT'}`
-      });
-
-      res.json({ reply: response.text || "Thank you for your question! We recommend exploring our Physics & IT/AI Roadmap for maximum future readiness." });
-    } catch (err: any) {
-      console.error("Gemini API Error:", err);
-      res.json({
-        reply: "TA TECH Academy recommends starting with our Physics / Vật Lý roadmap, Primary/Middle School Scratch & Python, or Applied AI for Adults. Fill out our quick form for a personalized consultation!"
-      });
+      res.status(err.status || 500).json({ success: false, error: err.status ? err.message : "Không thể hoàn tất yêu cầu." });
     }
   });
 
@@ -489,8 +380,8 @@ async function sendTelegramBookingNotification(booking: any) {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`TA TECH Academy Server running on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, host, () => {
+    console.log(`TA TECH Academy Server running on http://${host}:${PORT}`);
   });
 }
 

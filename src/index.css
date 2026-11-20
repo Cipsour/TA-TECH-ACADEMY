@@ -6,10 +6,10 @@
    when switching to Light Mode across all components & modals.
    ========================================================= */
 
-/* Base Light Mode Container */
+/* Base Light Mode Container - Synchronized with TA Tech Academy Warm Paper & Forest Emerald Brand */
 .light-mode {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
+  background-color: #faf9f3 !important;
+  color: #193e38 !important;
 }
 
 /* Base Headings in Light Mode */
@@ -19,69 +19,67 @@
 .light-mode h4,
 .light-mode h5,
 .light-mode h6 {
-  color: #0f172a !important;
+  color: #193e38 !important;
 }
 
 /* Standard Body & Subtitle Text on Light Containers */
 .light-mode .text-white,
 .light-mode .text-slate-100,
 .light-mode .text-slate-200 {
-  color: #0f172a !important;
+  color: #193e38 !important;
 }
 
 .light-mode .text-slate-300 {
-  color: #1e293b !important;
+  color: #2c4f47 !important;
 }
 
 .light-mode .text-slate-400 {
-  color: #475569 !important;
+  color: #425e56 !important;
 }
 
 .light-mode .text-slate-500 {
-  color: #64748b !important;
+  color: #5a756c !important;
 }
 
-/* Deep High-Contrast Accent Colors for Light Mode */
+/* Deep High-Contrast Accent Colors for Light Mode (Forest Emerald & Warm Gold) */
 .light-mode .text-cyan-400,
 .light-mode .text-cyan-300,
-.light-mode .text-cyan-500 {
-  color: #0284c7 !important;
-}
-
+.light-mode .text-cyan-500,
 .light-mode .text-blue-400,
 .light-mode .text-blue-300,
 .light-mode .text-blue-500 {
-  color: #2563eb !important;
+  color: #116454 !important;
 }
 
 .light-mode .text-amber-400,
 .light-mode .text-amber-300,
 .light-mode .text-amber-500 {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 
 .light-mode .text-emerald-400,
 .light-mode .text-emerald-300,
 .light-mode .text-emerald-500 {
-  color: #059669 !important;
+  color: #0f6848 !important;
 }
 
 .light-mode .text-indigo-400,
 .light-mode .text-indigo-300,
 .light-mode .text-indigo-500 {
-  color: #4f46e5 !important;
+  color: #185c4d !important;
 }
 
 .light-mode .text-rose-400,
 .light-mode .text-rose-300 {
-  color: #e11d48 !important;
+  color: #be123c !important;
 }
 
 /* Text Headings Gradient in Light Mode */
 .light-mode .bg-gradient-to-r.from-white,
 .light-mode .bg-gradient-to-r.from-slate-100,
-.light-mode .bg-gradient-to-r.from-cyan-400 {
-  background-image: linear-gradient(to right, #0f172a, #1e293b, #0284c7) !important;
+.light-mode .bg-gradient-to-r.from-cyan-400,
+.light-mode .bg-gradient-to-r.from-blue-400 {
+  background-image: linear-gradient(to right, #193e38, #116454, #287561) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   color: transparent !important;
@@ -96,8 +94,8 @@
 .light-mode section,
 .light-mode footer,
 .light-mode header {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
+  background-color: #faf9f3 !important;
+  color: #193e38 !important;
 }
 
 /* Dark Containers & Cards -> Clean Crisp Light Cards */
@@ -107,9 +105,9 @@
 .light-mode [class*="bg-slate-950"],
 .light-mode [class*="bg-slate-900"],
 .light-mode [class*="bg-slate-800"] {
-  background-color: #f8fafc !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-color: #faf9f3 !important;
+  border-color: #cfdad2 !important;
+  color: #193e38 !important;
 }
 
 /* Secondary Cards & Card Panels */
@@ -120,11 +118,11 @@
 .light-mode article.bg-slate-950,
 .light-mode .card-light {
   background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  color: #0f172a !important;
+  border-color: #d5dfd6 !important;
+  color: #193e38 !important;
 }
 
-/* Overriding Dark Gradients to Soft Light Blue/Gray Gradients */
+/* Overriding Dark Gradients to Soft Sage/Paper Gradients */
 .light-mode [class*="from-blue-950"],
 .light-mode [class*="from-slate-950"],
 .light-mode [class*="from-slate-900"],
@@ -135,22 +133,22 @@
 .light-mode [class*="to-cyan-950"],
 .light-mode [class*="via-slate-950"],
 .light-mode [class*="via-slate-900"] {
-  background-image: linear-gradient(to bottom right, #f0f9ff, #f8fafc, #f1f5f9) !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-image: linear-gradient(to bottom right, #eff7f1, #ffffff, #f3f8f4) !important;
+  border-color: #c6d8cd !important;
+  color: #193e38 !important;
 }
 
 /* Soft Accent Badges & Chips in Light Mode */
 .light-mode [class*="bg-blue-950"],
 .light-mode [class*="bg-cyan-950"],
 .light-mode [class*="bg-sky-950"] {
-  background-color: #e0f2fe !important;
-  border-color: #bae6fd !important;
-  color: #0369a1 !important;
+  background-color: #e4f3e8 !important;
+  border-color: #b5d7c2 !important;
+  color: #145d4e !important;
 }
 .light-mode [class*="bg-blue-950"] *,
 .light-mode [class*="bg-cyan-950"] * {
-  color: #0369a1 !important;
+  color: #145d4e !important;
 }
 
 .light-mode [class*="bg-amber-950"] {
@@ -196,8 +194,10 @@
 .light-mode [class*="bg-emerald-600"],
 .light-mode button.bg-blue-600,
 .light-mode button.bg-emerald-600,
-.light-mode a.bg-blue-600 {
-  background-color: #2563eb !important;
+.light-mode a.bg-blue-600,
+.light-mode .from-blue-600 {
+  background-color: #126352 !important;
+  background-image: none !important;
   color: #ffffff !important;
 }
 
@@ -344,3 +344,4 @@
   background-color: #2563eb !important;
   color: #ffffff !important;
 }
+.course-image-shade { background: linear-gradient(to top, #0f172abc, transparent 68%); }
