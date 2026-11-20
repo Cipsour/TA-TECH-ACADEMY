@@ -8,7 +8,7 @@ conn.on('ready', () => {
   console.log('>>> SSH Connection Successful!');
   console.log('>>> Running deploy command on VPS...');
   
-  const command = 'cd /var/www/tuananhtinhoc-academy && git pull origin main && ./deploy-server.sh';
+  const command = 'cd /var/www/TA-TECH-ACADEMY && git fetch origin --tags && git reset --hard origin/main && ./deploy-server.sh';
   
   conn.exec(command, (err, stream) => {
     if (err) {
