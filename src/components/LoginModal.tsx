@@ -5,10 +5,8 @@ import {
   Mail, 
   ShieldCheck, 
   GraduationCap, 
-  Sparkles, 
   AlertCircle,
-  ArrowRight,
-  Check
+  ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 

@@ -23,7 +23,7 @@ export const FloatingZalo: React.FC<FloatingZaloProps> = ({ hidden }) => {
     <button
       type="button"
       onClick={() => openZalo('floating', { intent: 'ask' })}
-      className="md:hidden fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-900/50 active:scale-95 cursor-pointer"
+      className="md:hidden fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-zalo-500 px-5 min-h-14 text-base font-bold text-white shadow-xl shadow-slate-900/30 active:scale-95 cursor-pointer"
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
       aria-label={FLOATING_ZALO_LABEL}
     >

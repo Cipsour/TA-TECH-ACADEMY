@@ -69,3 +69,21 @@ test('normalizeVnPhone', () => {
   assert.equal(normalizeVnPhone('0123456789'), null);
   assert.equal(normalizeVnPhone('09013'), null);
 });
+
+import { validateLead } from '../leadSchema.ts';
+import { offeringsFor, minFee, earliestUpcoming } from '../../data/offerings.ts';
+test('validateLead', () => {
+  const ok = validateLead({ name: '  Trần Thị Hoa ', phone: '+84 901 315 275', grade: 'Lớp 7', desiredCourse: 'MOS' });
+  assert.ok(ok.ok);
+  if (ok.ok) assert.deepEqual(ok.data, { name: 'Trần Thị Hoa', phone: '0901315275', grade: 'Lớp 7', desiredCourse: 'MOS' });
+  const bad = validateLead({ name: 'A', phone: '123', grade: 'Lớp 13' as never, desiredCourse: 'MOS' });
+  assert.ok(!bad.ok);
+  if (!bad.ok) assert.deepEqual(Object.keys(bad.errors).sort(), ['grade', 'name', 'phone']);
+});
+test('offeringsFor / minFee / earliestUpcoming', () => {
+  assert.deepEqual(offeringsFor('primary').map((o) => o.courseId), ['course-ic3-spark']);
+  assert.equal(offeringsFor('all').length, 5);
+  assert.equal(minFee(), 1_500_000);
+  assert.equal(earliestUpcoming(undefined, '2026-12-10'), '2026-12-18');
+  assert.equal(earliestUpcoming(undefined, '2027-12-01'), undefined);
+});

@@ -28,16 +28,16 @@ export const ZaloToast: React.FC = () => {
   if (!detail) return null;
 
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-3 bottom-24 z-[70] mx-auto max-w-md rounded-2xl border border-blue-500 bg-slate-900 p-4 text-sm text-white shadow-2xl sm:bottom-6">
+    <div role="status" aria-live="polite" className="fixed inset-x-3 bottom-24 z-[70] mx-auto max-w-md rounded-2xl border-2 border-zalo-500 bg-white p-4 text-base text-ink shadow-2xl sm:bottom-6">
       {detail.copied ? (
         <p className="font-semibold">
-          Đã sao chép tin nhắn. Trong Zalo, <span className="text-amber-300">giữ ô chat → bấm "Dán"</span> rồi gửi.
+          Đã sao chép tin nhắn. Trong Zalo, <span className="text-zalo-600">giữ ô chat → bấm "Dán"</span> rồi gửi.
         </p>
       ) : (
         <p className="font-semibold">Không sao chép được. Anh/chị gửi nội dung này cho thầy:</p>
       )}
-      <pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-2 text-xs text-slate-300 font-sans">{detail.text}</pre>
-      <button type="button" onClick={() => setDetail(null)} className="mt-2 text-xs font-bold text-cyan-400 underline cursor-pointer">
+      <pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap rounded-lg bg-surface-muted p-2 text-sm text-ink-soft font-sans">{detail.text}</pre>
+      <button type="button" onClick={() => setDetail(null)} className="mt-2 min-h-11 font-bold text-brand-700 underline cursor-pointer">
         Đóng
       </button>
     </div>

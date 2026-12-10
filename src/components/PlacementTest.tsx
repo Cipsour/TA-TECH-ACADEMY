@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { X, ArrowLeft, MessageCircle, PhoneCall, CheckCircle2 } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, MessageCircle, CheckCircle2 } from 'lucide-react';
 import { track } from '../lib/analytics';
 import { openZalo } from '../lib/zalo';
 import { recommend, GRADE_GROUP_LABEL, type PlacementAnswers, type Recommendation } from '../lib/placement';
 import { getOffering, nextIntake, formatShortDate } from '../data/offerings';
-import { COURSES_DATA } from '../data/coursesData';
 import { TEST_RESULT_CTA } from '../content/copy';
 import { FeeBlock } from './FeeBlock';
+import { Modal } from './ui/Modal';
+import { buttonClass } from './ui/Button';
 
 interface Option {
   value: string;
@@ -95,29 +96,18 @@ function toPlacement(a: Answers): PlacementAnswers | null {
 }
 
 interface PlacementTestProps {
-  isOpen: boolean;
   onClose: () => void;
-  /** Mở form để lại SĐT, chọn sẵn khóa */
-  onRequestCallback: (courseTitle: string) => void;
+  /** Mở form để lại SĐT, chọn sẵn khóa (shortName) */
+  onRequestCallback: (courseName: string) => void;
   source: string;
 }
 
-export const PlacementTest: React.FC<PlacementTestProps> = ({ isOpen, onClose, onRequestCallback, source }) => {
+/** Mount khi mở, unmount khi đóng → state luôn mới cho mỗi lần làm test. */
+export const PlacementTest: React.FC<PlacementTestProps> = ({ onClose, onRequestCallback, source }) => {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<{ rec: Recommendation; placement: PlacementAnswers } | null>(null);
   const started = useRef(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setStep(0);
-    setAnswers({});
-    setResult(null);
-    started.current = false;
-  }, [isOpen]);
-
-  if (!isOpen) return null;
-
   const q = QUESTIONS[step];
 
   const choose = (value: string) => {
@@ -145,97 +135,84 @@ export const PlacementTest: React.FC<PlacementTestProps> = ({ isOpen, onClose, o
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-950/90 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-label="Test đầu vào 3 phút">
-      <div className="relative w-full max-w-lg max-h-[95vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-slate-900 border border-slate-700 p-5 sm:p-7 text-white">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng"
-          className="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {result ? (
-          <TestResult
-            rec={result.rec}
-            placement={result.placement}
-            onRequestCallback={onRequestCallback}
-            onRetry={() => {
-              setStep(0);
-              setAnswers({});
-              setResult(null);
-            }}
-          />
-        ) : (
-          <div className="space-y-5">
-            <div className="pr-12">
-              <div className="text-xs font-semibold text-cyan-400">
-                Câu {step + 1}/{QUESTIONS.length} · khoảng 3 phút
-              </div>
-              <div className="mt-2 h-2 w-full rounded-full bg-slate-800" aria-hidden="true">
-                <div className="h-2 rounded-full bg-amber-500 transition-all" style={{ width: `${(step / QUESTIONS.length) * 100}%` }} />
-              </div>
+    <Modal open onClose={onClose} title={result ? 'Kết quả test đầu vào' : 'Test đầu vào 3 phút'} hideTitle>
+      {result ? (
+        <TestResult
+          rec={result.rec}
+          placement={result.placement}
+          onRequestCallback={onRequestCallback}
+          onRetry={() => {
+            setStep(0);
+            setAnswers({});
+            setResult(null);
+          }}
+        />
+      ) : (
+        <div className="space-y-5">
+          <div>
+            <p className="font-semibold text-brand-700">
+              Câu {step + 1}/{QUESTIONS.length} · khoảng 3 phút
+            </p>
+            <div className="mt-2 h-2.5 w-full rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={QUESTIONS.length} aria-valuenow={step}>
+              <div className="h-2.5 rounded-full bg-cta-400 transition-all" style={{ width: `${(step / QUESTIONS.length) * 100}%` }} />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold leading-snug">{q.title}</h2>
-            <div className="space-y-3">
-              {q.options.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => choose(opt.value)}
-                  className={`w-full text-left rounded-2xl border px-4 py-4 text-base font-semibold transition-colors cursor-pointer ${
-                    answers[q.key] === opt.value ? 'border-amber-400 bg-amber-950 text-amber-200' : 'border-slate-700 bg-slate-950 hover:border-cyan-500'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            {step > 0 && (
-              <button type="button" onClick={() => setStep(step - 1)} className="flex items-center gap-1 text-sm text-slate-300 hover:text-white cursor-pointer">
-                <ArrowLeft className="w-4 h-4" /> Câu trước
-              </button>
-            )}
           </div>
-        )}
-      </div>
-    </div>
+          <h3 className="text-xl sm:text-2xl font-extrabold leading-snug" aria-live="polite">{q.title}</h3>
+          <div className="space-y-3">
+            {q.options.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => choose(opt.value)}
+                className={`w-full min-h-14 text-left rounded-2xl border-2 px-4 py-3 text-lg font-semibold transition-colors cursor-pointer ${
+                  answers[q.key] === opt.value ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-line bg-white hover:border-brand-600'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          {step > 0 && (
+            <button type="button" onClick={() => setStep(step - 1)} className="min-h-11 flex items-center gap-1 font-semibold text-ink-soft hover:text-ink cursor-pointer">
+              <ArrowLeft className="w-5 h-5" /> Câu trước
+            </button>
+          )}
+        </div>
+      )}
+    </Modal>
   );
 };
 
 interface TestResultProps {
   rec: Recommendation;
   placement: PlacementAnswers;
-  onRequestCallback: (courseTitle: string) => void;
+  onRequestCallback: (courseName: string) => void;
   onRetry: () => void;
 }
 
 const TestResult: React.FC<TestResultProps> = ({ rec, placement, onRequestCallback, onRetry }) => {
   const offering = getOffering(rec.courseId);
-  const course = COURSES_DATA.find((c) => c.id === rec.courseId);
   const intake = offering ? nextIntake(offering) : undefined;
-  const courseName = offering?.shortName ?? course?.title ?? 'khóa phù hợp';
+  const courseName = offering?.shortName ?? 'khóa phù hợp';
   const summary = `Gợi ý: ${courseName}${rec.startPoint ? ` – bắt đầu từ ${rec.startPoint}` : ''}.`;
 
   return (
     <div className="space-y-5">
-      <div className="pr-12">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950 border border-emerald-700 px-3 py-1 text-xs font-bold text-emerald-300">
-          <CheckCircle2 className="w-4 h-4" /> Kết quả test
-        </div>
-        <h2 className="mt-3 text-2xl font-extrabold">Gợi ý cho con: {courseName}</h2>
-        {rec.startPoint && <p className="mt-1 text-amber-300 font-semibold">Bắt đầu từ: {rec.startPoint}</p>}
-        <p className="mt-2 text-slate-300">{rec.reason}</p>
+      <div>
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-bold text-emerald-800">
+          <CheckCircle2 className="w-5 h-5" /> Kết quả test
+        </p>
+        <h3 className="mt-3 text-2xl font-extrabold">Gợi ý cho con: {courseName}</h3>
+        {rec.startPoint && <p className="mt-1 text-lg font-semibold text-brand-700">Bắt đầu từ: {rec.startPoint}</p>}
+        <p className="mt-2 text-ink-soft text-lg">{rec.reason}</p>
         {intake && (
-          <p className="mt-2 text-sm text-slate-200">
-            Lớp gần nhất: <strong className="text-amber-300">{formatShortDate(intake.startDate)}</strong> · {intake.schedule}
+          <p className="mt-2 text-ink">
+            Lớp gần nhất: <strong>{formatShortDate(intake.startDate)}</strong> · {intake.schedule}
           </p>
         )}
       </div>
 
-      {/* TestResultCta */}
-      <div className="space-y-3">
+      <div className="grid gap-2">
         <button
           type="button"
           onClick={() =>
@@ -246,24 +223,18 @@ const TestResult: React.FC<TestResultProps> = ({ rec, placement, onRequestCallba
               resultSummary: summary,
             })
           }
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-500 px-5 py-4 text-base font-bold text-white shadow-lg cursor-pointer"
+          className={buttonClass('zalo', 'lg', true)}
         >
           <MessageCircle className="w-5 h-5" /> {TEST_RESULT_CTA.primary}
         </button>
-        {course && (
-          <button
-            type="button"
-            onClick={() => onRequestCallback(course.title)}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl border border-slate-600 bg-slate-950 hover:border-slate-400 px-5 py-3.5 text-sm font-semibold text-slate-200 cursor-pointer"
-          >
-            <PhoneCall className="w-4 h-4 text-cyan-400" /> {TEST_RESULT_CTA.secondary}
-          </button>
-        )}
+        <button type="button" onClick={() => onRequestCallback(courseName)} className={buttonClass('outline', 'md', true)}>
+          {TEST_RESULT_CTA.secondary}
+        </button>
       </div>
 
       {offering && <FeeBlock offering={offering} compact />}
 
-      <button type="button" onClick={onRetry} className="w-full text-center text-sm text-slate-400 hover:text-white underline cursor-pointer">
+      <button type="button" onClick={onRetry} className="w-full min-h-11 text-center text-ink-muted hover:text-ink underline cursor-pointer">
         Làm lại test
       </button>
     </div>

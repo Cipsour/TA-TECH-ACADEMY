@@ -24,9 +24,23 @@ export interface Intake {
   note?: string;
 }
 
+export type Audience = 'primary' | 'thcs' | 'thpt' | 'adult';
+
+export const AUDIENCE_LABEL: Record<Audience, string> = {
+  primary: 'Tiểu học',
+  thcs: 'THCS (lớp 6–9)',
+  thpt: 'THPT',
+  adult: 'Sinh viên & người đi làm',
+};
+
 export interface Offering {
   courseId: CourseId;
   shortName: string;
+  /** 1 câu: học xong được gì – dùng trên thẻ khóa học */
+  tagline: string;
+  /** Hiển thị "Dành cho …" */
+  forWhom: string;
+  audiences: Audience[];
   /** Học phí (VNĐ) cho 1 đơn vị tính */
   fee: number;
   /** Ví dụ "học phần 10 buổi", "môn", "tháng (8 buổi)" */
@@ -64,6 +78,9 @@ export const OFFERINGS: Offering[] = [
   {
     courseId: 'course-ic3-spark',
     shortName: 'IC3 Spark',
+    tagline: 'Làm quen máy tính an toàn và có chứng chỉ quốc tế đầu tiên',
+    forWhom: 'Lớp 3–7',
+    audiences: ['primary', 'thcs'],
     fee: 1_500_000,
     feeUnit: 'khóa 10 buổi',
     sessionsPerUnit: 10,
@@ -79,6 +96,9 @@ export const OFFERINGS: Offering[] = [
   {
     courseId: 'course-middle-school-roadmap',
     shortName: 'Lập trình THCS',
+    tagline: 'Từ Scratch đến Python – mỗi học phần con làm ra 1 sản phẩm',
+    forWhom: 'Lớp 6–9',
+    audiences: ['thcs'],
     fee: 2_000_000,
     feeUnit: 'học phần 10 buổi',
     sessionsPerUnit: 10,
@@ -94,6 +114,9 @@ export const OFFERINGS: Offering[] = [
   {
     courseId: 'course-mos-mastery',
     shortName: 'MOS',
+    tagline: 'Dùng Word, Excel, PowerPoint thành thạo theo chuẩn đề MOS',
+    forWhom: 'Lớp 8–12, sinh viên, người đi làm',
+    audiences: ['thcs', 'thpt', 'adult'],
     fee: 1_500_000,
     feeUnit: 'môn (10 buổi)',
     sessionsPerUnit: 10,
@@ -109,6 +132,9 @@ export const OFFERINGS: Offering[] = [
   {
     courseId: 'course-applied-ai-pro',
     shortName: 'Applied AI',
+    tagline: 'Dùng AI để làm nhanh việc học và việc văn phòng hằng ngày',
+    forWhom: 'THPT, sinh viên, người đi làm',
+    audiences: ['thpt', 'adult'],
     fee: 3_000_000,
     feeUnit: 'khóa 12 buổi',
     sessionsPerUnit: 12,
@@ -130,6 +156,9 @@ export const OFFERINGS: Offering[] = [
   {
     courseId: 'course-hsg-tin',
     shortName: 'HSG Tin học',
+    tagline: 'Luyện thuật toán và đề thi học sinh giỏi Tin',
+    forWhom: 'Lớp 6–12, đã biết lập trình cơ bản',
+    audiences: ['thcs', 'thpt'],
     fee: 2_000_000,
     feeUnit: 'tháng (8 buổi)',
     sessionsPerUnit: 8,
@@ -227,4 +256,21 @@ export function claimText(id: Claim['id']): string {
   const c = CLAIMS.find((x) => x.id === id);
   if (!c) return '';
   return c.evidence ? c.claim : c.fallback;
+}
+
+/** Học phí thấp nhất trong các khóa – dùng cho câu "Học phí từ …" */
+export function minFee(list: Offering[] = OFFERINGS): number {
+  return Math.min(...list.map((o) => o.fee));
+}
+
+/** Khai giảng sớm nhất còn sắp tới */
+export function earliestUpcoming(list: Offering[] = OFFERINGS, today: string = todayVN()): string | undefined {
+  return list
+    .map((o) => nextIntake(o, today)?.startDate)
+    .filter((d): d is string => d !== undefined)
+    .sort()[0];
+}
+
+export function offeringsFor(audience: Audience | 'all', list: Offering[] = OFFERINGS): Offering[] {
+  return audience === 'all' ? list : list.filter((o) => o.audiences.includes(audience));
 }

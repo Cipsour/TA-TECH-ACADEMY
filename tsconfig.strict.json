@@ -1,23 +1,10 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "strict": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noUncheckedIndexedAccess": false
+    "noUnusedParameters": true
   },
   "include": [
-    "src/vite-env.d.ts",
-    "src/lib/**/*.ts",
-    "src/data/offerings.ts",
-    "src/content/**/*.ts",
-    "src/components/FeeBlock.tsx",
-    "src/components/IntakeSchedule.tsx",
-    "src/components/PlacementTest.tsx",
-    "src/components/FloatingZalo.tsx",
-    "src/components/ZaloToast.tsx",
-    "src/components/PendingValue.tsx",
-    "src/components/StudentProjects.tsx",
-    "src/components/Hero.tsx"
+    "src"
   ]
 }

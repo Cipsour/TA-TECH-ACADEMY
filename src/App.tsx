@@ -1,219 +1,119 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import { UserRole } from './types';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
-import { WhyChooseUs } from './components/WhyChooseUs';
-import { WorkflowSection } from './components/WorkflowSection';
-import { RoadmapTimeline } from './components/RoadmapTimeline';
-import { CourseCatalog } from './components/CourseCatalog';
-import { StudentProjects } from './components/StudentProjects';
-import { AiAssistant } from './components/AiAssistant';
-import { AboutUs } from './components/AboutUs';
-import { FaqSection } from './components/FaqSection';
-import { LmsPortal } from './components/LmsPortal';
-import { AdminCrm } from './components/AdminCrm';
-import { Footer } from './components/Footer';
-import { RegistrationModal } from './components/RegistrationModal';
-import { BookingModal } from './components/BookingModal';
-import { LoginModal } from './components/LoginModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { IntakeSchedule } from './components/IntakeSchedule';
-import { PlacementTest } from './components/PlacementTest';
+import { SiteActionsProvider, useSiteActions } from './context/SiteActions';
+import { SiteHeader } from './components/layout/SiteHeader';
+import { SiteFooter } from './components/layout/SiteFooter';
+import { HeroSection } from './components/home/HeroSection';
+import { QuickAnswers } from './components/home/QuickAnswers';
+import { CoursesSection } from './components/home/CoursesSection';
+import { HowItWorks } from './components/home/HowItWorks';
+import { ThcsRoadmap } from './components/home/ThcsRoadmap';
+import { TeacherSection } from './components/home/TeacherSection';
+import { FaqSection } from './components/home/FaqSection';
+import { FinalCta } from './components/home/FinalCta';
+import { StudentProjects } from './components/StudentProjects';
+import { SiteDialogs } from './components/dialogs/SiteDialogs';
 import { FloatingZalo } from './components/FloatingZalo';
 import { ZaloToast } from './components/ZaloToast';
+import { LmsPortal } from './components/LmsPortal';
+import { AdminCrm } from './components/AdminCrm';
+import { LoginModal } from './components/LoginModal';
+
+/** Trang công khai: 1 trang, 1 hành động chính (test 3 phút), Zalo là kênh phụ. */
+const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void; overlayOpen: boolean }> = ({
+  onStudentArea,
+  onAdminArea,
+  overlayOpen,
+}) => {
+  const { dialog } = useSiteActions();
+  return (
+    <>
+      <a href="#noi-dung" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold">
+        Bỏ qua tới nội dung
+      </a>
+      <SiteHeader />
+      <main id="noi-dung">
+        <HeroSection />
+        <QuickAnswers />
+        <CoursesSection />
+        <HowItWorks />
+        <ThcsRoadmap />
+        <StudentProjects />
+        <TeacherSection />
+        <FaqSection />
+        <FinalCta />
+      </main>
+      <SiteFooter onStudentArea={onStudentArea} onAdminArea={onAdminArea} />
+      <SiteDialogs />
+      <FloatingZalo hidden={dialog.kind !== 'none' || overlayOpen} />
+      <ZaloToast />
+    </>
+  );
+};
+
+/** Thanh trên cùng cho khu học viên/quản trị (giao diện tối cũ được giữ nguyên). */
+const AreaBar: React.FC<{ label: string; onBack: () => void; onLogout: () => void }> = ({ label, onBack, onLogout }) => (
+  <div className="sticky top-0 z-50 bg-slate-900 border-b border-slate-800 text-white">
+    <div className="mx-auto max-w-7xl px-4 h-14 flex items-center gap-3">
+      <button type="button" onClick={onBack} className="min-h-11 flex items-center gap-2 font-semibold hover:text-cyan-300 cursor-pointer">
+        <ArrowLeft className="w-5 h-5" /> Trang chủ
+      </button>
+      <span className="ml-2 text-slate-400">{label}</span>
+      <button type="button" onClick={onLogout} className="ml-auto min-h-11 flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer">
+        <LogOut className="w-5 h-5" /> Đăng xuất
+      </button>
+    </div>
+  </div>
+);
 
 const MainLayout: React.FC = () => {
-  const { user, isLoginModalOpen, closeLoginModal } = useAuth();
-  const [activeRole, setActiveRole] = useState<UserRole>('VISITOR');
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState<boolean>(false);
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState<boolean>(false);
-  const [registerCourseName, setRegisterCourseName] = useState<string | undefined>(undefined);
-  const [testSource, setTestSource] = useState<string | null>(null);
+  const { user, logout, isLoginModalOpen, openLoginModal, closeLoginModal } = useAuth();
+  const [role, setRole] = useState<UserRole>('VISITOR');
 
-  const handleStartTest = (source: string) => setTestSource(source);
-
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('theme_mode');
-    return saved ? saved === 'dark' : true;
-  });
-
-  // Tự động chuyển về vai trò VISITOR nếu tài khoản đăng xuất
+  // Đăng xuất → về trang công khai
   useEffect(() => {
-    if (!user && (activeRole === 'ADMIN' || activeRole === 'STUDENT')) {
-      setActiveRole('VISITOR');
-      setActiveTab('home');
-    }
-  }, [user, activeRole]);
+    if (!user && role !== 'VISITOR') setRole('VISITOR');
+  }, [user, role]);
 
-  const handleToggleTheme = () => {
-    const newMode = !isDarkMode;
-    setIsDarkMode(newMode);
-    localStorage.setItem('theme_mode', newMode ? 'dark' : 'light');
+  const goStudent = () => (user ? setRole('STUDENT') : openLoginModal('STUDENT'));
+  const goAdmin = () => (user?.role === 'ADMIN' ? setRole('ADMIN') : openLoginModal('ADMIN'));
+  const backHome = () => {
+    setRole('VISITOR');
+    window.scrollTo({ top: 0 });
   };
-
-  const handleOpenRegisterModal = (courseName?: string) => {
-    setRegisterCourseName(courseName);
-    setIsRegisterModalOpen(true);
-  };
-
-  const handleCloseRegisterModal = () => {
-    setIsRegisterModalOpen(false);
-    setRegisterCourseName(undefined);
-  };
-
-  const handleOpenBookingModal = (courseName?: string) => {
-    setRegisterCourseName(courseName);
-    setIsBookingModalOpen(true);
-  };
-
-  const handleCloseBookingModal = () => {
-    setIsBookingModalOpen(false);
-  };
-
-  const handleNavigateTab = (tab: string) => {
-    setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleLoginSuccess = (role: 'ADMIN' | 'STUDENT') => {
-    if (role === 'ADMIN') {
-      setActiveRole('ADMIN');
-      setActiveTab('admin');
-    } else {
-      setActiveRole('STUDENT');
-      setActiveTab('lms');
-    }
+  const doLogout = () => {
+    logout();
+    backHome();
   };
 
   return (
-    <div 
-      className={`min-h-screen font-sans selection:bg-cyan-500 selection:text-slate-950 antialiased transition-colors duration-300 ${
-        isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900 light-mode'
-      }`}
-    >
-      {/* Header Điều Hướng Toàn Cục */}
-      <Header
-        activeRole={activeRole}
-        setActiveRole={setActiveRole}
-        activeTab={activeTab}
-        setActiveTab={handleNavigateTab}
-        onOpenRegisterModal={handleOpenRegisterModal}
-        onOpenBookingModal={handleOpenBookingModal}
-        isDarkMode={isDarkMode}
-        onToggleTheme={handleToggleTheme}
-      />
-
-      {/* Chuyển Đổi Phân Hệ Theo Vai Trò */}
-      <main>
-        {activeRole === 'STUDENT' ? (
-          <LmsPortal />
-        ) : activeRole === 'ADMIN' ? (
-          <AdminCrm />
-        ) : (
-          <div>
-            {activeTab === 'home' && (
-              <>
-                <Hero onStartTest={() => handleStartTest('hero')} />
-                <IntakeSchedule />
-                <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
-                <WhyChooseUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
-                <WorkflowSection onOpenRegisterModal={handleOpenRegisterModal} />
-                <RoadmapTimeline onOpenRegisterModal={handleOpenRegisterModal} />
-                <StudentProjects hideWhenEmpty />
-                <AboutUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
-                <AiAssistant onOpenRegisterModal={handleOpenRegisterModal} />
-                <FaqSection onOpenRegisterModal={() => handleOpenRegisterModal()} />
-              </>
-            )}
-
-            {activeTab === 'workflow' && (
-              <WorkflowSection onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'courses' && (
-              <>
-                <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
-                <IntakeSchedule />
-              </>
-            )}
-
-            {activeTab === 'about' && (
-              <AboutUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
-            )}
-
-            {activeTab === 'roadmap' && (
-              <RoadmapTimeline onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'projects' && (
-              <StudentProjects />
-            )}
-
-            {activeTab === 'ai-center' && (
-              <AiAssistant onOpenRegisterModal={handleOpenRegisterModal} />
-            )}
-
-            {activeTab === 'faq' && (
-              <FaqSection onOpenRegisterModal={() => handleOpenRegisterModal()} />
-            )}
-          </div>
-        )}
-      </main>
-
-      {/* Footer Chân Trang */}
-      <Footer 
-        onNavigateTab={handleNavigateTab} 
-        onOpenRegisterModal={() => handleOpenRegisterModal()} 
-      />
-
-      {/* Modal Đăng Ký Khóa Học Tuyển Sinh */}
-      <RegistrationModal
-        isOpen={isRegisterModalOpen}
-        onClose={handleCloseRegisterModal}
-        defaultCourseName={registerCourseName}
-      />
-
-      {/* Modal Đặt Lịch Đánh Giá Năng Lực 1-1 */}
-      <BookingModal
-        isOpen={isBookingModalOpen}
-        onClose={handleCloseBookingModal}
-        initialCourse={registerCourseName}
-      />
-
-      {/* Test đầu vào 3 phút */}
-      <PlacementTest
-        isOpen={testSource !== null}
-        source={testSource ?? 'unknown'}
-        onClose={() => setTestSource(null)}
-        onRequestCallback={(courseTitle) => {
-          setTestSource(null);
-          handleOpenRegisterModal(courseTitle);
-        }}
-      />
-
-      {/* Nút Zalo nổi (mobile) + nhắc dán tin nhắn */}
-      {activeRole === 'VISITOR' && (
-        <FloatingZalo hidden={testSource !== null || isRegisterModalOpen || isBookingModalOpen || isLoginModalOpen} />
+    <div className="min-h-screen bg-white text-ink">
+      {role === 'VISITOR' ? (
+        <SiteActionsProvider>
+          <PublicSite onStudentArea={goStudent} onAdminArea={goAdmin} overlayOpen={isLoginModalOpen} />
+        </SiteActionsProvider>
+      ) : (
+        <div className="min-h-screen bg-slate-950 text-slate-100">
+          <AreaBar label={role === 'ADMIN' ? 'Quản trị tuyển sinh' : 'Khu học viên'} onBack={backHome} onLogout={doLogout} />
+          {role === 'ADMIN' ? <AdminCrm /> : <LmsPortal />}
+        </div>
       )}
-      <ZaloToast />
 
-      {/* Modal Đăng Nhập Đa Vai Trò (Admin & Học Viên) */}
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={closeLoginModal}
-        onLoginSuccess={handleLoginSuccess}
+        onLoginSuccess={(r: 'ADMIN' | 'STUDENT') => setRole(r)}
       />
     </div>
   );
 };
 
-export const App: React.FC = () => {
-  return (
-    <AuthProvider>
-      <MainLayout />
-    </AuthProvider>
-  );
-};
+export const App: React.FC = () => (
+  <AuthProvider>
+    <MainLayout />
+  </AuthProvider>
+);
 
 export default App;
