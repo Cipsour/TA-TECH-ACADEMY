@@ -7,3 +7,7 @@ coverage/
 .env*
 !.env.example
 *.tmp*
+
+# Dữ liệu runtime (file storage khi không có DATABASE_URL) – không commit
+data/*.json
+!data/*.example.json
