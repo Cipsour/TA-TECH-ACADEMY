@@ -66,6 +66,43 @@ sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'MatKhauCuaBan123';"
 
 ---
 
+## ⚠️ BẢO MẬT: Dữ liệu `data/*.json` & Đổi Mật Khẩu Admin (BẮT BUỘC)
+
+Từ phiên bản này, `data/users.json`, `data/leads.json`, `data/bookings.json` **không còn nằm trong git** (`.gitignore` chặn `data/*.json`). Mẫu cấu trúc: `data/users.example.json`.
+
+### 1. Sao lưu dữ liệu TRƯỚC khi `git pull` lần đầu sau bản cập nhật này
+
+Commit gỡ 2 file khỏi git sẽ khiến `git pull` **xoá** `data/users.json` và `data/leads.json` trên VPS (mất lead thật đã thu). Làm theo đúng thứ tự:
+
+```bash
+cd /var/www/tuananhtinhoc-academy
+mkdir -p ~/backup-data && cp -a data/*.json ~/backup-data/
+git pull origin main
+cp -a ~/backup-data/*.json data/
+pm2 restart all
+```
+
+Nếu thiếu `data/users.json`, server tự tạo lại tài khoản mẫu với mật khẩu mặc định ghi trong `server/db.ts` → **ai đọc mã nguồn cũng đăng nhập được admin**. Luôn khôi phục file hoặc đổi mật khẩu ngay.
+
+### 2. Đổi mật khẩu admin (hash cũ đã nằm trong lịch sử git)
+
+`passwordHash` của admin đã từng được commit, salt mặc định cũng công khai trong `server/db.ts` → coi như mật khẩu cũ đã lộ (brute-force offline được). Cần:
+
+1. Đặt `AUTH_SALT` riêng trong `.env` (chuỗi ngẫu nhiên ≥ 32 ký tự, ví dụ `openssl rand -hex 32`). Đặt luôn `JWT_SECRET` riêng để vô hiệu hoá mọi token cũ.
+2. Tạo hash mới cho mật khẩu mạnh (chạy trên VPS, trong thư mục app):
+   ```bash
+   read -s -p "Mật khẩu mới: " PW; echo
+   AUTH_SALT=$(grep '^AUTH_SALT=' .env | cut -d= -f2-) PW="$PW" \
+     node -e 'console.log(require("crypto").createHmac("sha256",process.env.AUTH_SALT).update(process.env.PW).digest("hex"))'
+   unset PW
+   ```
+3. Dán hash vào `passwordHash` của admin trong `data/users.json` (và bảng `User` nếu dùng PostgreSQL). Đổi `AUTH_SALT` làm **mọi** hash cũ mất hiệu lực, nên cập nhật hash cho từng tài khoản còn dùng.
+4. `pm2 restart all` rồi đăng nhập thử.
+
+(Tuỳ chọn) Xoá hẳn file khỏi lịch sử git bằng `git filter-repo --path data/users.json --path data/leads.json --invert-paths` + force-push — chỉ làm khi đã thống nhất, vì phải clone lại ở mọi máy. Đổi mật khẩu vẫn là bước bắt buộc kể cả khi đã xoá lịch sử.
+
+---
+
 ## BƯỚC 4: Chạy Tự Động Build & Khởi Chạy Server (Port 3000)
 
 Cấp quyền thực thi và chạy script tự động đã tạo sẵn:

@@ -22,6 +22,7 @@ import {
   findUserById,
   verifyPassword
 } from "./server/db";
+import { escapeHtml, isInvalid, validateLeadInput, validateBookingInput } from "./server/validation";
 
 const JWT_SECRET = process.env.JWT_SECRET || "ta_tech_academy_jwt_secret_key_2026";
 
@@ -212,8 +213,10 @@ async function sendGmailNotification(subject: string, htmlContent: string) {
   }
 }
 
-// Helper function to send instant Telegram notification to Teacher's phone for Leads
-async function sendTelegramBotNotification(lead: any) {
+const nowVN = () => new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+
+// Gửi tin nhắn Telegram dạng HTML: mọi giá trị người dùng nhập đều phải qua escapeHtml
+async function sendTelegramMessage(html: string): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
@@ -222,112 +225,100 @@ async function sendTelegramBotNotification(lead: any) {
     return;
   }
 
-  const text = `🔔 *THÔNG BÁO HỌC VIÊN ĐĂNG KÝ MỚI!*\n\n` +
-    `👤 *Họ tên:* ${lead.name}\n` +
-    `📞 *SĐT:* ${lead.phone}\n` +
-    `📧 *Email:* ${lead.email || 'Chưa cung cấp'}\n` +
-    `🏫 *Khối lớp:* ${lead.grade || 'Mọi độ tuổi'}\n` +
-    `📚 *Khóa học:* ${lead.desiredCourse}\n` +
-    `📝 *Ghi chú:* ${lead.notes || 'Không có'}\n` +
-    `⏱ *Thời gian:* ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}\n\n` +
-    `👉 *Chat Zalo ngay với học viên:* https://zalo.me/${lead.phone.replace(/[^0-9]/g, '')}`;
-
   try {
-    const telegramUrl = `https://api.telegram.org/bot${token}/sendMessage`;
-    const response = await fetch(telegramUrl, {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
-        text: text,
-        parse_mode: 'Markdown'
+        text: html,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
       })
     });
-    const result = await response.json();
+    const result = await response.json() as { ok: boolean; description?: string };
     if (result.ok) {
-      console.log(`[BOT NOTIFICATION SUCCESS] Sent lead alert for ${lead.name} (${lead.phone}) to Telegram.`);
+      console.log('[BOT NOTIFICATION SUCCESS] Sent alert to Telegram.');
     } else {
-      console.error('[BOT NOTIFICATION FAILED]', result);
+      console.error('[BOT NOTIFICATION FAILED]', result.description ?? result);
     }
   } catch (err: any) {
     console.error('[BOT NOTIFICATION ERROR]', err.message);
   }
 }
 
+// Helper function to send instant Telegram notification to Teacher's phone for Leads
+async function sendTelegramBotNotification(lead: Lead) {
+  const e = escapeHtml;
+  const text = `🔔 <b>THÔNG BÁO HỌC VIÊN ĐĂNG KÝ MỚI!</b>\n\n` +
+    `👤 <b>Họ tên:</b> ${e(lead.name)}\n` +
+    `📞 <b>SĐT:</b> ${e(lead.phone)}\n` +
+    `📧 <b>Email:</b> ${e(lead.email || 'Chưa cung cấp')}\n` +
+    `🏫 <b>Khối lớp:</b> ${e(lead.grade || 'Mọi độ tuổi')}\n` +
+    `📚 <b>Khóa học:</b> ${e(lead.desiredCourse)}\n` +
+    `📝 <b>Ghi chú:</b> ${e(lead.notes || 'Không có')}\n` +
+    `⏱ <b>Thời gian:</b> ${e(nowVN())}\n\n` +
+    `👉 <b>Chat Zalo ngay với học viên:</b> https://zalo.me/${lead.phone}`;
+  await sendTelegramMessage(text);
+}
+
 // Helper function to send instant Telegram notification for Bookings
-async function sendTelegramBookingNotification(booking: any) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!token || !chatId) return;
-
+async function sendTelegramBookingNotification(booking: Booking) {
+  const e = escapeHtml;
   const formatText = booking.format === 'ONLINE' ? '💻 Học Online qua Zoom' : '🏫 Học Trực tiếp tại Trung tâm';
 
-  const text = `📅 *LỊCH HẸN ĐÁNH GIÁ NĂNG LỰC 1-1 MỚI!*\n\n` +
-    `👤 *Phụ huynh/Học viên:* ${booking.name}\n` +
-    `📞 *SĐT:* ${booking.phone}\n` +
-    `📧 *Email:* ${booking.email || 'Chưa cung cấp'}\n` +
-    `🏫 *Khối lớp:* ${booking.grade || 'Mọi độ tuổi'}\n` +
-    `📚 *Khóa học quan tâm:* ${booking.desiredCourse}\n` +
-    `🗓 *Ngày hẹn:* ${booking.bookingDate}\n` +
-    `⏰ *Khung giờ:* ${booking.timeSlot}\n` +
-    `📍 *Hình thức:* ${formatText}\n` +
-    `📝 *Ghi chú:* ${booking.notes || 'Không có'}\n` +
-    `⏱ *Thời gian đặt:* ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}\n\n` +
-    `👉 *Chat Zalo xác nhận lịch:* https://zalo.me/${booking.phone.replace(/[^0-9]/g, '')}`;
-
-  try {
-    const telegramUrl = `https://api.telegram.org/bot${token}/sendMessage`;
-    await fetch(telegramUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: text,
-        parse_mode: 'Markdown'
-      })
-    });
-  } catch (err: any) {
-    console.error('[BOT BOOKING NOTIFICATION ERROR]', err.message);
-  }
+  const text = `📅 <b>LỊCH HẸN ĐÁNH GIÁ NĂNG LỰC 1-1 MỚI!</b>\n\n` +
+    `👤 <b>Phụ huynh/Học viên:</b> ${e(booking.name)}\n` +
+    `📞 <b>SĐT:</b> ${e(booking.phone)}\n` +
+    `📧 <b>Email:</b> ${e(booking.email || 'Chưa cung cấp')}\n` +
+    `🏫 <b>Khối lớp:</b> ${e(booking.grade || 'Mọi độ tuổi')}\n` +
+    `📚 <b>Khóa học quan tâm:</b> ${e(booking.desiredCourse)}\n` +
+    `🗓 <b>Ngày hẹn:</b> ${e(booking.bookingDate)}\n` +
+    `⏰ <b>Khung giờ:</b> ${e(booking.timeSlot)}\n` +
+    `📍 <b>Hình thức:</b> ${formatText}\n` +
+    `📝 <b>Ghi chú:</b> ${e(booking.notes || 'Không có')}\n` +
+    `⏱ <b>Thời gian đặt:</b> ${e(nowVN())}\n\n` +
+    `👉 <b>Chat Zalo xác nhận lịch:</b> https://zalo.me/${booking.phone}`;
+  await sendTelegramMessage(text);
 }
 
   // Create new lead (Public Registration Form - lưu trữ vĩnh viễn)
   app.post("/api/leads", async (req, res) => {
     try {
-      const { name, phone, email, grade, desiredCourse, notes, source } = req.body;
-      
-      if (!name || !phone || !desiredCourse) {
-        return res.status(400).json({ success: false, error: "Name, phone, and desired course are required." });
+      const parsed = validateLeadInput(req.body);
+      if (isInvalid(parsed)) {
+        return res.status(400).json({ success: false, error: parsed.error });
       }
+      const { name, phone, email, grade, desiredCourse, notes, source } = parsed.data;
 
       const newLead = await createLead({
         name,
         phone,
-        email: email || "",
+        email,
         grade: grade || "General",
         desiredCourse,
-        notes: notes || "",
-        source: source || 'FORM'
+        notes,
+        source
       });
 
       // Tự động gửi tin nhắn báo về điện thoại Thầy ngay lập tức qua Telegram Bot & Gmail
       sendTelegramBotNotification(newLead).catch(e => console.error("Notification trigger error:", e));
 
+      const e = escapeHtml;
       const emailSubject = `🔔 [TA TECH ACADEMY] Đăng ký mới từ ${name} (${phone})`;
       const emailHtml = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0f172a; color: #ffffff; borderRadius: 12px;">
+        <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0f172a; color: #ffffff; border-radius: 12px;">
           <h2 style="color: #38bdf8;">🔔 THÔNG BÁO HỌC VIÊN ĐĂNG KÝ MỚI</h2>
           <hr style="border-color: #334155;" />
-          <p><strong>👤 Họ tên:</strong> ${name}</p>
-          <p><strong>📞 Số điện thoại:</strong> ${phone}</p>
-          <p><strong>📧 Email:</strong> ${email || 'Chưa cung cấp'}</p>
-          <p><strong>🏫 Khối lớp:</strong> ${grade || 'General'}</p>
-          <p><strong>📚 Khóa học đăng ký:</strong> ${desiredCourse}</p>
-          <p><strong>📝 Ghi chú:</strong> ${notes || 'Không có'}</p>
-          <p><strong>⏱ Thời gian:</strong> ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</p>
+          <p><strong>👤 Họ tên:</strong> ${e(name)}</p>
+          <p><strong>📞 Số điện thoại:</strong> ${e(phone)}</p>
+          <p><strong>📧 Email:</strong> ${e(email || 'Chưa cung cấp')}</p>
+          <p><strong>🏫 Khối lớp:</strong> ${e(grade || 'General')}</p>
+          <p><strong>📚 Khóa học đăng ký:</strong> ${e(desiredCourse)}</p>
+          <p style="white-space: pre-wrap;"><strong>📝 Ghi chú:</strong> ${e(notes || 'Không có')}</p>
+          <p><strong>⏱ Thời gian:</strong> ${e(nowVN())}</p>
           <br />
-          <a href="https://zalo.me/${phone.replace(/[^0-9]/g, '')}" style="background-color: #0284c7; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">👉 Chat Zalo Với Học Viên</a>
+          <a href="https://zalo.me/${phone}" style="background-color: #0284c7; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">👉 Chat Zalo Với Học Viên</a>
         </div>
       `;
       sendGmailNotification(emailSubject, emailHtml).catch(e => console.error("Gmail trigger error:", e));
@@ -356,44 +347,45 @@ async function sendTelegramBookingNotification(booking: any) {
   // POST create new Booking slot
   app.post("/api/bookings", async (req, res) => {
     try {
-      const { name, phone, email, grade, desiredCourse, bookingDate, timeSlot, format, notes } = req.body;
-
-      if (!name || !phone || !desiredCourse || !bookingDate || !timeSlot) {
-        return res.status(400).json({ success: false, error: "Name, phone, course, date and timeSlot are required." });
+      const parsed = validateBookingInput(req.body);
+      if (isInvalid(parsed)) {
+        return res.status(400).json({ success: false, error: parsed.error });
       }
+      const { name, phone, email, grade, desiredCourse, bookingDate, timeSlot, format, notes } = parsed.data;
 
       const newBooking = await createBooking({
         name,
         phone,
-        email: email || "",
+        email,
         grade: grade || "General",
         desiredCourse,
         bookingDate,
         timeSlot,
-        format: format || "ONLINE",
-        notes: notes || ""
+        format,
+        notes
       });
 
       // Tự động bắn thông báo tức thì Telegram + Gmail
       sendTelegramBookingNotification(newBooking).catch(e => console.error("Telegram booking error:", e));
 
+      const e = escapeHtml;
       const formatText = format === 'ONLINE' ? '💻 Học Online qua Zoom' : '🏫 Học Trực tiếp tại Trung tâm';
       const emailSubject = `📅 [LỊCH HẸN] Đặt lịch Đánh giá Năng lực từ ${name} (${bookingDate} ${timeSlot})`;
       const emailHtml = `
         <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0f172a; color: #ffffff; border-radius: 12px;">
           <h2 style="color: #f59e0b;">📅 LỊCH HẸN ĐÁNH GIÁ NĂNG LỰC 1-1 MỚI</h2>
           <hr style="border-color: #334155;" />
-          <p><strong>👤 Phụ huynh/Học viên:</strong> ${name}</p>
-          <p><strong>📞 Số điện thoại:</strong> ${phone}</p>
-          <p><strong>📧 Email:</strong> ${email || 'Chưa cung cấp'}</p>
-          <p><strong>🏫 Khối lớp:</strong> ${grade || 'General'}</p>
-          <p><strong>📚 Khóa học quan tâm:</strong> ${desiredCourse}</p>
-          <p><strong>🗓 Ngày hẹn:</strong> ${bookingDate}</p>
-          <p><strong>⏰ Khung giờ:</strong> ${timeSlot}</p>
+          <p><strong>👤 Phụ huynh/Học viên:</strong> ${e(name)}</p>
+          <p><strong>📞 Số điện thoại:</strong> ${e(phone)}</p>
+          <p><strong>📧 Email:</strong> ${e(email || 'Chưa cung cấp')}</p>
+          <p><strong>🏫 Khối lớp:</strong> ${e(grade || 'General')}</p>
+          <p><strong>📚 Khóa học quan tâm:</strong> ${e(desiredCourse)}</p>
+          <p><strong>🗓 Ngày hẹn:</strong> ${e(bookingDate)}</p>
+          <p><strong>⏰ Khung giờ:</strong> ${e(timeSlot)}</p>
           <p><strong>📍 Hình thức:</strong> ${formatText}</p>
-          <p><strong>📝 Ghi chú:</strong> ${notes || 'Không có'}</p>
+          <p style="white-space: pre-wrap;"><strong>📝 Ghi chú:</strong> ${e(notes || 'Không có')}</p>
           <br />
-          <a href="https://zalo.me/${phone.replace(/[^0-9]/g, '')}" style="background-color: #2563eb; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">👉 Chat Zalo Xác Nhận Lịch Hẹn</a>
+          <a href="https://zalo.me/${phone}" style="background-color: #2563eb; color: white; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">👉 Chat Zalo Xác Nhận Lịch Hẹn</a>
         </div>
       `;
       sendGmailNotification(emailSubject, emailHtml).catch(e => console.error("Gmail booking error:", e));

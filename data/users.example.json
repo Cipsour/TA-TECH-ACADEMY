@@ -1,0 +1,11 @@
+[
+  {
+    "id": "user-admin-01",
+    "email": "admin@example.com",
+    "name": "Quản trị viên",
+    "role": "ADMIN",
+    "passwordHash": "<chạy lệnh tạo hash trong DEPLOYMENT_GUIDE.md rồi dán vào đây>",
+    "phone": "",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]
