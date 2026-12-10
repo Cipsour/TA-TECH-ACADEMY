@@ -82,22 +82,37 @@ cp -a ~/backup-data/*.json data/
 pm2 restart all
 ```
 
-Nếu thiếu `data/users.json`, server tự tạo lại tài khoản mẫu với mật khẩu mặc định ghi trong `server/db.ts` → **ai đọc mã nguồn cũng đăng nhập được admin**. Luôn khôi phục file hoặc đổi mật khẩu ngay.
+Server **không còn tự tạo tài khoản với mật khẩu mặc định**. Nếu thiếu `data/users.json`, chỉ tạo admin khi `.env` có `ADMIN_EMAIL` + `ADMIN_PASSWORD`; nếu không thì không ai đăng nhập được cho tới khi chạy `npm run set-password` (xem dưới).
 
-### 2. Đổi mật khẩu admin (hash cũ đã nằm trong lịch sử git)
+### 2. Biến môi trường bảo mật bắt buộc trong `.env`
 
-`passwordHash` của admin đã từng được commit, salt mặc định cũng công khai trong `server/db.ts` → coi như mật khẩu cũ đã lộ (brute-force offline được). Cần:
+```bash
+JWT_SECRET=<chuỗi ngẫu nhiên ≥ 32 ký tự>   # tạo bằng: openssl rand -hex 32
+```
 
-1. Đặt `AUTH_SALT` riêng trong `.env` (chuỗi ngẫu nhiên ≥ 32 ký tự, ví dụ `openssl rand -hex 32`). Đặt luôn `JWT_SECRET` riêng để vô hiệu hoá mọi token cũ.
-2. Tạo hash mới cho mật khẩu mạnh (chạy trên VPS, trong thư mục app):
-   ```bash
-   read -s -p "Mật khẩu mới: " PW; echo
-   AUTH_SALT=$(grep '^AUTH_SALT=' .env | cut -d= -f2-) PW="$PW" \
-     node -e 'console.log(require("crypto").createHmac("sha256",process.env.AUTH_SALT).update(process.env.PW).digest("hex"))'
-   unset PW
-   ```
-3. Dán hash vào `passwordHash` của admin trong `data/users.json` (và bảng `User` nếu dùng PostgreSQL). Đổi `AUTH_SALT` làm **mọi** hash cũ mất hiệu lực, nên cập nhật hash cho từng tài khoản còn dùng.
-4. `pm2 restart all` rồi đăng nhập thử.
+- Thiếu `JWT_SECRET` (hoặc < 32 ký tự) khi `NODE_ENV=production` → server **dừng ngay khi khởi động**. Đặt secret mới cũng vô hiệu hoá mọi token đăng nhập cũ.
+- **Không** đặt/đổi `AUTH_SALT`: biến này giờ chỉ dùng để xác minh hash kiểu cũ; đổi nó sẽ khiến tài khoản chưa nâng cấp không đăng nhập được.
+
+### 3. Đổi mật khẩu admin (BẮT BUỘC – mật khẩu cũ đã lộ)
+
+Hash từng commit trong git ứng với mật khẩu mặc định `Admin@123456` / `Hocvien@123456` (cũng ghi trong mã nguồn cũ) → ai cũng đăng nhập được admin trên bản đang chạy. Bản mới **chặn đăng nhập** bằng 2 mật khẩu này (HTTP 403), nên cần đặt mật khẩu mới ngay sau khi deploy:
+
+```bash
+cd /var/www/tuananhtinhoc-academy
+npm run set-password -- admin@tuananhtinhoc.info.vn
+```
+
+Script hỏi mật khẩu 2 lần (nhập ẩn, tối thiểu 10 ký tự), lưu bằng **scrypt + salt riêng từng tài khoản**, ghi vào PostgreSQL nếu có `DATABASE_URL`, ngược lại ghi `data/users.json` (quyền file `600`). Không cần restart PM2.
+
+- Tạo tài khoản mới: `npm run set-password -- email@domain.vn --create --role ADMIN --name "Tên hiển thị"` (`--role`: ADMIN | TEACHER | STUDENT).
+- Tài khoản học viên mẫu `hocvien@tuananhtinhoc.info.vn` không còn cần: xoá khỏi `data/users.json` hoặc đặt mật khẩu mới.
+- Hash kiểu cũ (HMAC-SHA256) với mật khẩu không phải mặc định vẫn đăng nhập được và **tự nâng cấp sang scrypt** ở lần đăng nhập thành công đầu tiên.
+
+### 4. Ghi chú khác
+
+- Khi dùng PostgreSQL: nếu bảng `users` đã có ít nhất 1 tài khoản, server **chỉ** dùng DB (không đọc `users.json` nữa). Bảng trống thì tạm dùng `users.json`.
+- Lỗi 500 chỉ trả thông báo chung cho client; chi tiết xem bằng `pm2 logs`.
+- Xuất CSV không còn nhận token qua URL (`?token=`); ô bắt đầu bằng `= + - @` được thêm dấu `'` để Excel không chạy công thức.
 
 (Tuỳ chọn) Xoá hẳn file khỏi lịch sử git bằng `git filter-repo --path data/users.json --path data/leads.json --invert-paths` + force-push — chỉ làm khi đã thống nhất, vì phải clone lại ở mọi máy. Đổi mật khẩu vẫn là bước bắt buộc kể cả khi đã xoá lịch sử.
 

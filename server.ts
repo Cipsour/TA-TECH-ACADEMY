@@ -20,11 +20,25 @@ import {
   Booking,
   findUserByEmail,
   findUserById,
-  verifyPassword
+  updateUserPasswordHash
 } from "./server/db";
+import { hashPassword, verifyPassword, isLeakedDefaultPassword } from "./server/password";
 import { escapeHtml, isInvalid, validateLeadInput, validateBookingInput } from "./server/validation";
 
-const JWT_SECRET = process.env.JWT_SECRET || "ta_tech_academy_jwt_secret_key_2026";
+// JWT_SECRET bắt buộc ở production. Dev: sinh ngẫu nhiên mỗi lần chạy (token cũ mất hiệu lực khi restart).
+const JWT_SECRET: string = (() => {
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    console.error("❌ JWT_SECRET chưa đặt hoặc ngắn hơn 32 ký tự. Tạo bằng: openssl rand -hex 32");
+    process.exit(1);
+  }
+  console.warn("⚠️ [AUTH] JWT_SECRET chưa đặt – dùng secret ngẫu nhiên tạm thời (chỉ cho môi trường dev).");
+  return crypto.randomBytes(32).toString('hex');
+})();
+
+// Hash giả để so sánh khi email không tồn tại → thời gian phản hồi như nhau, tránh dò email.
+const DUMMY_PASSWORD_HASH = hashPassword(crypto.randomBytes(16).toString('hex'));
 
 interface TokenPayload {
   userId: string;
@@ -51,25 +65,31 @@ function verifyToken(token: string): TokenPayload | null {
     const parts = token.split('.');
     if (parts.length !== 2) return null;
     const [data, signature] = parts;
-    const expectedSignature = crypto.createHmac('sha256', JWT_SECRET).update(data).digest('base64url');
-    if (signature !== expectedSignature) return null;
+    const expected = crypto.createHmac('sha256', JWT_SECRET).update(data).digest();
+    const actual = Buffer.from(signature, 'base64url');
+    if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
     const payload: TokenPayload = JSON.parse(Buffer.from(data, 'base64url').toString('utf-8'));
-    if (payload.exp < Date.now()) return null;
+    if (typeof payload.exp !== 'number' || payload.exp < Date.now()) return null;
     return payload;
   } catch {
     return null;
   }
 }
 
+// Ghi log chi tiết ở server, chỉ trả thông báo chung cho client (không lộ lỗi DB/stack)
+function sendServerError(res: express.Response, err: unknown): void {
+  console.error('[API ERROR]', err);
+  res.status(500).json({ success: false, error: "Đã có lỗi máy chủ, vui lòng thử lại sau." });
+}
+
 // Middleware xác thực và phân quyền truy cập
 function requireAuth(allowedRoles?: string[]) {
   return (req: any, res: any, next: any) => {
+    // Chỉ nhận token qua header – không nhận qua URL (?token=) vì sẽ lọt vào log Nginx/lịch sử trình duyệt.
     let token = '';
     const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
+    if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
       token = authHeader.substring(7);
-    } else if (req.query && typeof req.query.token === 'string') {
-      token = req.query.token; // Cho phép tải file qua URL query (như xuất CSV)
     }
 
     if (!token) {
@@ -104,14 +124,37 @@ async function startServer() {
   // API Đăng nhập
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { email, password } = req.body;
-      if (!email || !password) {
+      const { email, password } = req.body ?? {};
+      if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
         return res.status(400).json({ success: false, error: "Vui lòng nhập đầy đủ Email và Mật khẩu." });
+      }
+      if (email.length > 254 || password.length > 200) {
+        return res.status(400).json({ success: false, error: "Email hoặc mật khẩu quá dài." });
       }
 
       const user = await findUserByEmail(email);
-      if (!user || !verifyPassword(password, user.passwordHash)) {
+      const check = verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+      if (!user || !check.valid) {
         return res.status(401).json({ success: false, error: "Email hoặc mật khẩu không chính xác." });
+      }
+
+      // Mật khẩu mặc định từng nằm trong mã nguồn → coi như đã lộ, buộc đặt lại.
+      if (isLeakedDefaultPassword(password)) {
+        console.warn(`[AUTH] Chặn đăng nhập ${user.email}: đang dùng mật khẩu mặc định đã bị lộ.`);
+        return res.status(403).json({
+          success: false,
+          error: "Tài khoản đang dùng mật khẩu mặc định đã bị lộ. Quản trị viên cần đặt lại bằng lệnh `npm run set-password` trên server."
+        });
+      }
+
+      // Tự nâng cấp hash cũ (HMAC-SHA256) sang scrypt
+      if (check.needsRehash) {
+        try {
+          await updateUserPasswordHash(user.id, hashPassword(password));
+          console.log(`[AUTH] Đã nâng cấp hash mật khẩu của ${user.email} sang scrypt.`);
+        } catch (err) {
+          console.error('[AUTH] Không thể nâng cấp hash mật khẩu:', err);
+        }
       }
 
       const token = generateToken({
@@ -137,7 +180,7 @@ async function startServer() {
         user: safeUser
       });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -158,7 +201,7 @@ async function startServer() {
       };
       res.json({ success: true, user: safeUser });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -168,7 +211,7 @@ async function startServer() {
       const leads = await getAllLeads();
       res.json({ success: true, count: leads.length, leads });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -180,7 +223,7 @@ async function startServer() {
       res.setHeader('Content-Disposition', `attachment; filename=leads-tuananhtinhoc-${new Date().toISOString().slice(0, 10)}.csv`);
       res.send(csvData);
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -330,7 +373,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
         zaloRedirectUrl: `https://zalo.me/0901315275?text=${encodeURIComponent(`Xin chào Thầy Tuấn Anh, tôi vừa đăng ký khóa học ${desiredCourse} cho học viên ${name} (SĐT: ${phone}).`)}`
       });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -340,7 +383,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
       const bookings = await getAllBookings();
       res.json({ success: true, bookings });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -396,7 +439,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
         booking: newBooking
       });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -411,7 +454,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
       }
       res.json({ success: true, booking: updated });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 
@@ -428,7 +471,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
 
       res.json({ success: true, lead: updated });
     } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
+      sendServerError(res, err);
     }
   });
 

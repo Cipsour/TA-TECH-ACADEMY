@@ -63,25 +63,24 @@ export interface StudentProject {
   id: string;
   title: string;
   studentName: string;
-  studentAge: string;
-  courseTitle: string;
+  studentAge: number;
+  projectType: string;
   thumbnail: string;
-  category: string;
-  likes: number;
-  demoUrl?: string;
   description: string;
+  techStack: string[];
+  likesCount: number;
+  demoUrl?: string;
 }
 
-export interface RoadmapItem {
+export interface RoadmapStage {
   id: string;
-  stage: string;
+  stageNumber: number;
   title: string;
   targetAge: string;
   duration: string;
   description: string;
-  skills: string[];
-  iconName: string;
-  highlightColor: string;
+  skillsLearned: string[];
+  isCore: boolean;
 }
 
 export interface Testimonial {

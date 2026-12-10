@@ -64,9 +64,30 @@ export const AdminCrm: React.FC<AdminCrmProps> = () => {
     }
   };
 
-  const handleExportCsv = () => {
-    const url = token ? `/api/leads/export/csv?token=${encodeURIComponent(token)}` : '/api/leads/export/csv';
-    window.open(url, '_blank');
+  // Tải CSV bằng fetch + header Authorization (không đưa token lên URL)
+  const handleExportCsv = async () => {
+    if (!token) return;
+    try {
+      const res = await fetch('/api/leads/export/csv', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        alert('Không thể xuất CSV. Vui lòng đăng nhập lại và thử lần nữa.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `leads-tuananhtinhoc-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Lỗi xuất CSV:', err);
+      alert('Không thể kết nối máy chủ để xuất CSV.');
+    }
   };
 
   useEffect(() => {

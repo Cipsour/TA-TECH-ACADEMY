@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { hashPassword, checkPasswordStrength } from './password';
 
 export type UserRole = 'ADMIN' | 'TEACHER' | 'STUDENT';
 
@@ -93,43 +94,29 @@ const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 
 /**
- * Băm mật khẩu bằng HMAC-SHA256 với Salt an toàn
+ * Tài khoản khởi tạo: KHÔNG hardcode mật khẩu. Chỉ tạo admin khi có ADMIN_EMAIL + ADMIN_PASSWORD trong .env.
  */
-export function hashPassword(password: string): string {
-  const salt = process.env.AUTH_SALT || "ta_tech_academy_auth_salt_2026";
-  return crypto.createHmac('sha256', salt).update(password).digest('hex');
-}
-
-/**
- * Xác minh mật khẩu nhập vào có trùng khớp với hash lưu trữ không
- */
-export function verifyPassword(password: string, hash: string): boolean {
-  return hashPassword(password) === hash;
-}
-
-// Danh sách tài khoản người dùng mẫu ban đầu
-const INITIAL_USERS: User[] = [
-  {
-    id: "user-admin-01",
-    email: "admin@tuananhtinhoc.info.vn",
-    name: "Thầy Tuấn Anh (Admin)",
-    role: "ADMIN",
-    passwordHash: hashPassword("Admin@123456"),
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
-    phone: "0988888888",
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: "user-student-01",
-    email: "hocvien@tuananhtinhoc.info.vn",
-    name: "Nguyễn Minh Quân (Học viên)",
-    role: "STUDENT",
-    passwordHash: hashPassword("Hocvien@123456"),
-    avatarUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop&q=80",
-    phone: "0912345678",
-    createdAt: new Date().toISOString()
+function buildSeedUsersFromEnv(): User[] {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.warn("⚠️ [AUTH] Chưa có tài khoản nào. Đặt ADMIN_EMAIL + ADMIN_PASSWORD trong .env hoặc chạy `npm run set-password -- <email> --create`.");
+    return [];
   }
-];
+  const weak = checkPasswordStrength(password);
+  if (weak) {
+    console.error(`❌ [AUTH] ADMIN_PASSWORD không đạt yêu cầu: ${weak} Bỏ qua tạo admin.`);
+    return [];
+  }
+  return [{
+    id: `user-admin-${crypto.randomUUID()}`,
+    email,
+    name: process.env.ADMIN_NAME?.trim() || "Quản trị viên",
+    role: "ADMIN",
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString()
+  }];
+}
 
 // Khởi tạo Prisma Client an toàn (nếu đã cài đặt và có DATABASE_URL)
 let prismaInstance: any = null;
@@ -331,9 +318,12 @@ export async function generateLeadsCsv(): Promise<string> {
   
   const headers = ["Mã Lead", "Họ và Tên", "Số Điện Thoại", "Email", "Khối Lớp / Đối Tượng", "Khóa Học Đăng Ký", "Nguồn", "Trạng Thái", "Ghi Chú", "Thời Gian Tạo"];
   
+  // Chống CSV/Formula injection: ô bắt đầu bằng = + - @ (hoặc tab/CR) bị Excel coi là công thức
+  // → thêm dấu ' phía trước để Excel hiển thị như văn bản.
   const escapeCsv = (str?: string) => {
     if (!str) return '""';
-    return `"${str.replace(/"/g, '""')}"`;
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
   };
 
   const rows = leads.map(l => [
@@ -353,96 +343,128 @@ export async function generateLeadsCsv(): Promise<string> {
   return '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
 }
 
+async function saveUsersToFile(users: User[]): Promise<void> {
+  if (!fsSync.existsSync(DATA_DIR)) {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+  }
+  await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), { encoding: 'utf-8', mode: 0o600 });
+}
+
 /**
- * Đảm bảo file users.json luôn tồn tại và có tài khoản mẫu
+ * Đọc users.json. Nếu chưa có (hoặc rỗng) → tạo admin từ .env (nếu được cấu hình).
+ * Lỗi đọc/parse → trả về [] (fail closed: không ai đăng nhập được, thay vì dùng tài khoản mặc định).
  */
 async function ensureUsersStorage(): Promise<User[]> {
   try {
-    if (!fsSync.existsSync(DATA_DIR)) {
-      await fs.mkdir(DATA_DIR, { recursive: true });
+    let parsed: unknown = [];
+    if (fsSync.existsSync(USERS_FILE)) {
+      const content = await fs.readFile(USERS_FILE, 'utf-8');
+      parsed = content.trim() ? JSON.parse(content) : [];
     }
-
-    if (!fsSync.existsSync(USERS_FILE)) {
-      await fs.writeFile(USERS_FILE, JSON.stringify(INITIAL_USERS, null, 2), 'utf-8');
-      return INITIAL_USERS;
+    if (!Array.isArray(parsed)) {
+      console.error("❌ [AUTH] users.json không phải mảng JSON – từ chối mọi đăng nhập từ file.");
+      return [];
     }
-
-    const content = await fs.readFile(USERS_FILE, 'utf-8');
-    if (!content.trim()) {
-      await fs.writeFile(USERS_FILE, JSON.stringify(INITIAL_USERS, null, 2), 'utf-8');
-      return INITIAL_USERS;
+    if (parsed.length === 0) {
+      const seeds = buildSeedUsersFromEnv();
+      if (seeds.length > 0) await saveUsersToFile(seeds);
+      return seeds;
     }
-
-    const parsed = JSON.parse(content);
-    return Array.isArray(parsed) ? parsed : INITIAL_USERS;
+    return parsed as User[];
   } catch (err) {
-    console.error("Lỗi khi đọc file users.json, fallback INITIAL_USERS:", err);
-    return INITIAL_USERS;
+    console.error("❌ [AUTH] Lỗi đọc users.json – từ chối mọi đăng nhập từ file:", err);
+    return [];
   }
+}
+
+function mapDbUser(dbUser: any): User {
+  return {
+    id: dbUser.id,
+    email: dbUser.email,
+    name: dbUser.name,
+    role: dbUser.role as UserRole,
+    passwordHash: dbUser.passwordHash,
+    avatarUrl: dbUser.avatarUrl || undefined,
+    phone: dbUser.phone || undefined,
+    createdAt: dbUser.createdAt instanceof Date ? dbUser.createdAt.toISOString() : dbUser.createdAt
+  };
+}
+
+/**
+ * Khi PostgreSQL đang hoạt động, bảng users là nguồn duy nhất.
+ * Chỉ dùng users.json nếu: không có DB, hoặc bảng users trong DB còn trống (chưa migrate tài khoản).
+ * Lỗi truy vấn DB → ném lỗi (500), không âm thầm chuyển sang file.
+ */
+async function findUser(where: { email: string } | { id: string }): Promise<User | null> {
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    const dbUser = await prisma.user.findUnique({ where });
+    if (dbUser) return mapDbUser(dbUser);
+    const dbUserCount: number = await prisma.user.count();
+    if (dbUserCount > 0) return null;
+  }
+
+  const users = await ensureUsersStorage();
+  if ('email' in where) return users.find(u => u.email.toLowerCase() === where.email) || null;
+  return users.find(u => u.id === where.id) || null;
 }
 
 /**
  * Tìm kiếm người dùng bằng email (cho luồng đăng nhập)
  */
 export async function findUserByEmail(email: string): Promise<User | null> {
-  const normalizedEmail = email.trim().toLowerCase();
-
-  const prisma = await getPrismaClient();
-  if (prisma) {
-    try {
-      const dbUser = await prisma.user.findUnique({
-        where: { email: normalizedEmail }
-      });
-      if (dbUser) {
-        return {
-          id: dbUser.id,
-          email: dbUser.email,
-          name: dbUser.name,
-          role: dbUser.role as UserRole,
-          passwordHash: dbUser.passwordHash,
-          avatarUrl: dbUser.avatarUrl || undefined,
-          phone: dbUser.phone || undefined,
-          createdAt: dbUser.createdAt instanceof Date ? dbUser.createdAt.toISOString() : dbUser.createdAt
-        };
-      }
-    } catch (err) {
-      console.warn("Lỗi tìm kiếm user trong Prisma, fallback về file:", err);
-    }
-  }
-
-  const users = await ensureUsersStorage();
-  return users.find(u => u.email.toLowerCase() === normalizedEmail) || null;
+  if (typeof email !== 'string') return null;
+  return findUser({ email: email.trim().toLowerCase() });
 }
 
 /**
  * Tìm kiếm người dùng bằng ID
  */
 export async function findUserById(id: string): Promise<User | null> {
+  if (typeof id !== 'string') return null;
+  return findUser({ id });
+}
+
+/**
+ * Cập nhật hash mật khẩu (dùng khi nâng cấp hash cũ hoặc đặt lại mật khẩu).
+ * Trả về true nếu tìm thấy user để cập nhật.
+ */
+export async function updateUserPasswordHash(id: string, passwordHash: string): Promise<boolean> {
   const prisma = await getPrismaClient();
   if (prisma) {
-    try {
-      const dbUser = await prisma.user.findUnique({
-        where: { id }
-      });
-      if (dbUser) {
-        return {
-          id: dbUser.id,
-          email: dbUser.email,
-          name: dbUser.name,
-          role: dbUser.role as UserRole,
-          passwordHash: dbUser.passwordHash,
-          avatarUrl: dbUser.avatarUrl || undefined,
-          phone: dbUser.phone || undefined,
-          createdAt: dbUser.createdAt instanceof Date ? dbUser.createdAt.toISOString() : dbUser.createdAt
-        };
-      }
-    } catch (err) {
-      console.warn("Lỗi tìm user by ID trong Prisma, fallback về file:", err);
+    const existing = await prisma.user.findUnique({ where: { id } });
+    if (existing) {
+      await prisma.user.update({ where: { id }, data: { passwordHash } });
+      return true;
     }
   }
 
   const users = await ensureUsersStorage();
-  return users.find(u => u.id === id) || null;
+  const idx = users.findIndex(u => u.id === id);
+  if (idx === -1) return false;
+  users[idx] = { ...users[idx], passwordHash, updatedAt: new Date().toISOString() };
+  await saveUsersToFile(users);
+  return true;
+}
+
+/**
+ * Tạo tài khoản mới (dùng cho script set-password). Ghi vào DB nếu có, ngược lại ghi users.json.
+ */
+export async function createUser(data: { email: string; name: string; role: UserRole; passwordHash: string }): Promise<User> {
+  const email = data.email.trim().toLowerCase();
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    const dbUser = await prisma.user.create({ data: { ...data, email } });
+    return mapDbUser(dbUser);
+  }
+
+  const users = await ensureUsersStorage();
+  if (users.some(u => u.email.toLowerCase() === email)) {
+    throw new Error(`Email ${email} đã tồn tại.`);
+  }
+  const user: User = { id: `user-${crypto.randomUUID()}`, ...data, email, createdAt: new Date().toISOString() };
+  await saveUsersToFile([...users, user]);
+  return user;
 }
 
 /**
