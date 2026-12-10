@@ -370,7 +370,7 @@ export const WorkflowSection: React.FC<WorkflowSectionProps> = ({ onOpenRegister
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h4 className="font-bold text-sm text-white">Đào Tạo Trực Tuyến & Hybrid</h4>
+              <h4 className="font-bold text-sm text-white">Học Online Qua Google Meet</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Không giới hạn khoảng cách địa lý, học sinh ở bất kỳ đâu cũng có thể tham gia lớp học chất lượng cao và thi lấy chứng chỉ quốc tế.
               </p>

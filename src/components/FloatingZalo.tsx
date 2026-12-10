@@ -1,0 +1,34 @@
+import React, { useEffect, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
+import { openZalo } from '../lib/zalo';
+import { FLOATING_ZALO_LABEL } from '../content/copy';
+
+interface FloatingZaloProps {
+  hidden: boolean;
+}
+
+/** Nút Zalo nổi – chỉ hiện trên mobile (< md), ẩn khi đang làm test/mở form. */
+export const FloatingZalo: React.FC<FloatingZaloProps> = ({ hidden }) => {
+  // Không đè lên CTA của Hero: chỉ hiện khi đã cuộn qua màn hình đầu.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  if (hidden || !scrolled) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => openZalo('floating', { intent: 'ask' })}
+      className="md:hidden fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-900/50 active:scale-95 cursor-pointer"
+      style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      aria-label={FLOATING_ZALO_LABEL}
+    >
+      <MessageCircle className="h-5 w-5" />
+      <span>{FLOATING_ZALO_LABEL}</span>
+    </button>
+  );
+};

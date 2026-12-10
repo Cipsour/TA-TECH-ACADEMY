@@ -12,7 +12,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onOpenRegisterModal })
   const [messages, setMessages] = useState<Array<{ sender: 'ai' | 'user'; text: string }>>([
     {
       sender: 'ai',
-      text: "Xin chào! Tôi là Trợ lý AI Tư vấn Giáo dục của Học viện TA TECH. Hãy chia sẻ độ tuổi, khối lớp hoặc mục tiêu học tập của bạn, tôi sẽ đề xuất lộ trình Vật Lý & IT/AI tối ưu nhất!"
+      text: "Xin chào! Tôi là Trợ lý AI Tư vấn Giáo dục của Học viện TA TECH. Hãy chia sẻ độ tuổi, khối lớp hoặc mục tiêu học tập của bạn, tôi sẽ đề xuất lộ trình Tin học & AI phù hợp!"
     }
   ]);
   const [loading, setLoading] = useState(false);
@@ -42,7 +42,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onOpenRegisterModal })
     } catch (err) {
       setMessages(prev => [...prev, {
         sender: 'ai',
-        text: "Học viện TA TECH khuyến nghị bạn bắt đầu với Lộ trình Chuyên Lý / Lập trình & AI THCS 72 buổi hoặc Khóa luyện thi Chứng chỉ IC3 Spark! Bạn có muốn đăng ký một buổi học thử 1-1 miễn phí không?"
+        text: "Gợi ý: IC3 Spark cho tiểu học, Lập trình THCS 72 buổi cho lớp 6–9, HSG Tin cho bạn đã biết lập trình, Applied AI cho THPT và người đi làm. Anh/chị muốn đăng ký buổi học thử miễn phí không?"
       }]);
     } finally {
       setLoading(false);

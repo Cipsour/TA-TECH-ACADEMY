@@ -1,4 +1,5 @@
 import React from 'react';
+import { track } from '../lib/analytics';
 import { Sparkles, Building2, Award, Users, ShieldCheck, MapPin, PhoneCall, Mail, UserCheck, QrCode, Globe } from 'lucide-react';
 import { ZaloQrCode } from './ZaloQrCode';
 
@@ -107,7 +108,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({ onOpenRegisterModal }) => {
             <div>
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <Globe className="w-5 h-5 text-cyan-400" />
-                <span>Mô Hình Đào Tạo Trực Tuyến & Hybrid Linh Hoạt</span>
+                <span>Học Online Qua Google Meet – Tối Đa 5 Bạn/Lớp</span>
               </h3>
               <p className="text-xs text-slate-400 mt-1">
                 Lớp học tương tác trực tiếp qua hệ thống Gamified LMS & Trợ lý AI Mentor 24/7.
@@ -146,6 +147,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({ onOpenRegisterModal }) => {
                   href="https://zalo.me/0901315275" 
                   target="_blank" 
                   rel="noreferrer"
+                  onClick={() => track('zalo_click', { location: 'about' })}
                   className="inline-block text-[11px] font-bold text-amber-400 hover:underline"
                 >
                   Chat Zalo Trực Tiếp &rarr;

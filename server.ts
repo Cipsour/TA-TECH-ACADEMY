@@ -261,7 +261,7 @@ async function sendTelegramBookingNotification(booking: any) {
 
   if (!token || !chatId) return;
 
-  const formatText = booking.format === 'ONLINE' ? '💻 Học Online qua Zoom' : '🏫 Học Trực tiếp tại Trung tâm';
+  const formatText = booking.format === 'ONLINE' ? '💻 Online qua Google Meet' : '🏫 Trực tiếp';
 
   const text = `📅 *LỊCH HẸN ĐÁNH GIÁ NĂNG LỰC 1-1 MỚI!*\n\n` +
     `👤 *Phụ huynh/Học viên:* ${booking.name}\n` +
@@ -377,7 +377,7 @@ async function sendTelegramBookingNotification(booking: any) {
       // Tự động bắn thông báo tức thì Telegram + Gmail
       sendTelegramBookingNotification(newBooking).catch(e => console.error("Telegram booking error:", e));
 
-      const formatText = format === 'ONLINE' ? '💻 Học Online qua Zoom' : '🏫 Học Trực tiếp tại Trung tâm';
+      const formatText = format === 'ONLINE' ? '💻 Online qua Google Meet' : '🏫 Trực tiếp';
       const emailSubject = `📅 [LỊCH HẸN] Đặt lịch Đánh giá Năng lực từ ${name} (${bookingDate} ${timeSlot})`;
       const emailHtml = `
         <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0f172a; color: #ffffff; border-radius: 12px;">
@@ -454,18 +454,18 @@ async function sendTelegramBookingNotification(booking: any) {
       }
 
       const ai = new GoogleGenAI({ apiKey });
-      const systemInstruction = `You are TA TECH Academy's AI Academic Consultant. Your goal is to provide concise, friendly, encouraging advice for parents and students choosing Physics & IT/AI courses (Physics / Vật Lý, IC3 Spark, MOS, Python, Scratch, Algorithms, Applied AI). Keep answers clear and actionable. Recommend specific courses based on student age/goals.`;
+      const systemInstruction = `You are TA TECH Academy's AI Academic Consultant. Your goal is to provide concise, friendly, encouraging advice for parents and students choosing IT/AI courses (IC3 Spark, MOS, Middle-school programming with Scratch & Python, HSG Informatics olympiad training, Applied AI). All classes are online via Google Meet, max 5 students, free trial lesson. Never invent statistics, pass rates or student results. Reply in Vietnamese. Keep answers clear and actionable. Recommend specific courses based on student age/goals.`;
 
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
-        contents: `${systemInstruction}\n\nUser Question: ${prompt}\nStudent Context: Age/Grade = ${studentAge || 'Not specified'}, Goal = ${goal || 'Learn Physics/AI/IT'}`
+        contents: `${systemInstruction}\n\nUser Question: ${prompt}\nStudent Context: Age/Grade = ${studentAge || 'Not specified'}, Goal = ${goal || 'Learn IT/AI'}`
       });
 
-      res.json({ reply: response.text || "Thank you for your question! We recommend exploring our Physics & IT/AI Roadmap for maximum future readiness." });
+      res.json({ reply: response.text || "Cảm ơn câu hỏi! Anh/chị có thể cho con làm test 3 phút trên website để nhận gợi ý khóa phù hợp." });
     } catch (err: any) {
       console.error("Gemini API Error:", err);
       res.json({
-        reply: "TA TECH Academy recommends starting with our Physics / Vật Lý roadmap, Primary/Middle School Scratch & Python, or Applied AI for Adults. Fill out our quick form for a personalized consultation!"
+        reply: "Gợi ý: IC3 Spark cho tiểu học, Lập trình THCS (Scratch → Python) cho lớp 6–9, HSG Tin cho bạn đã biết lập trình, Applied AI cho THPT và người đi làm. Làm test 3 phút hoặc nhắn Zalo để thầy tư vấn."
       });
     }
   });

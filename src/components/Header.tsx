@@ -98,12 +98,15 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Top Banner Notice */}
       <div className="bg-gradient-to-r from-blue-700 via-indigo-600 to-cyan-600 text-xs py-1.5 px-4 text-center font-medium text-white flex items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 animate-pulse text-amber-300" />
-        <span>🔥 Trải nghiệm Lập trình & Trí Tuệ Nhân Tạo (AI) Miễn phí cho Học sinh Cấp 1, 2, 3!</span>
+        <span>Lớp tháng 12 & tháng 1 đang nhận đăng ký · Học thử miễn phí</span>
         <button 
-          onClick={() => (onOpenBookingModal ? onOpenBookingModal("Đánh giá Năng lực & Học thử AI Miễn phí") : onOpenRegisterModal("Đánh giá Năng lực & Học thử AI Miễn phí"))} 
-          className="underline hover:text-amber-200 ml-2 font-semibold cursor-pointer"
+          onClick={() => {
+            setActiveTab('home');
+            window.setTimeout(() => document.getElementById('lich-khai-giang')?.scrollIntoView({ behavior: 'smooth' }), 50);
+          }} 
+          className="underline hover:text-amber-200 ml-2 font-semibold cursor-pointer whitespace-nowrap"
         >
-          Đăng Ký Học Thử 1-1 &rarr;
+          Xem lịch &rarr;
         </button>
       </div>
 

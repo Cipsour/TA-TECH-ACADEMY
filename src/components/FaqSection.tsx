@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { openZalo } from '../lib/zalo';
 import { HelpCircle, ChevronDown, MessageCircle, PhoneCall, QrCode } from 'lucide-react';
 import { CUSTOM_FAQS } from '../data/projectsData';
 import { ZaloQrCode } from './ZaloQrCode';
@@ -73,7 +74,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onOpenRegisterModal }) =
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <button
-              onClick={() => window.open('https://zalo.me/0901315275', '_blank')}
+              onClick={() => openZalo('faq', { intent: 'ask' })}
               className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-white" />

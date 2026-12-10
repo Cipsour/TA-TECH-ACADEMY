@@ -103,7 +103,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             Đăng Nhập Hệ Thống
           </h3>
           <p className="text-xs text-slate-400 mt-1">
-            Học viện Đào tạo Vật Lý & CNTT / AI - TA TECH
+            TA Tech Academy – Tin học & AI
           </p>
         </div>
 

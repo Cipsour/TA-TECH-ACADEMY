@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { COURSES_DATA } from '../data/coursesData';
+import { getOffering, formatVnd } from '../data/offerings';
+import { FeeBlock } from './FeeBlock';
 import { Course } from '../types';
 import { 
   Clock, 
@@ -36,7 +38,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
             Danh Mục <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Khóa Học & Chứng Chỉ</span>
           </h2>
           <p className="text-slate-300 text-sm sm:text-base">
-            Luyện thi chứng chỉ quốc tế Certiport IC3 Spark, MOS Specialist, Lộ trình Lập trình 72 buổi THCS và AI Ứng dụng Bứt phá cho Người đi làm.
+            IC3 Spark, MOS, Lập trình THCS 72 buổi, luyện thi HSG Tin và AI ứng dụng. Học online qua Google Meet, tối đa 5 bạn/lớp, học thử miễn phí.
           </p>
         </div>
 
@@ -88,13 +90,9 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
                   {/* Pricing Tag */}
                   <div className="absolute bottom-3 right-4 bg-slate-900/95 border border-slate-700 px-3 py-1.5 rounded-xl text-right backdrop-blur-md">
                     <div className="text-sm font-extrabold text-cyan-400">
-                      {course.price.toLocaleString('vi-VN')} VNĐ
+                      {formatVnd(getOffering(course.id)?.fee ?? course.price)}
                     </div>
-                    {course.originalPrice && (
-                      <div className="text-[10px] text-slate-400 line-through">
-                        {course.originalPrice.toLocaleString('vi-VN')} VNĐ
-                      </div>
-                    )}
+                    <div className="text-[10px] text-slate-300">/ {getOffering(course.id)?.feeUnit ?? 'khóa'}</div>
                   </div>
                 </div>
 
@@ -121,6 +119,11 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
                   <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">
                     {course.description}
                   </p>
+
+                  {(() => {
+                    const offering = getOffering(course.id);
+                    return offering ? <FeeBlock offering={offering} compact /> : null;
+                  })()}
 
                   {/* Highlights */}
                   <div className="space-y-1.5 pt-2">
@@ -149,7 +152,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
                   onClick={() => onOpenRegisterModal(course.title)}
                   className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-xs text-center shadow-md shadow-blue-600/20 transition-all cursor-pointer"
                 >
-                  Đăng Ký Khóa Học
+                  Đăng Ký Học Thử
                 </button>
               </div>
 
@@ -176,7 +179,11 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
                 Chi Tiết Khung Đào Tạo - {selectedCourseForDetail.category}
               </span>
               <h3 className="text-2xl font-bold">{selectedCourseForDetail.title}</h3>
-              <p className="text-xs text-slate-300">{selectedCourseForDetail.description}</p>
+              <p className="text-sm text-slate-300">{selectedCourseForDetail.description}</p>
+              {(() => {
+                const offering = getOffering(selectedCourseForDetail.id);
+                return offering ? <FeeBlock offering={offering} /> : null;
+              })()}
 
               <div className="pt-4 space-y-4">
                 <div className="font-bold text-sm text-cyan-400 uppercase tracking-wider">
@@ -216,7 +223,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
                   }}
                   className="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-lg"
                 >
-                  Đăng Ký Khóa Học Này
+                  Đăng Ký Học Thử Khóa Này
                 </button>
               </div>
 

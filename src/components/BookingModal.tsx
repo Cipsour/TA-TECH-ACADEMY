@@ -15,6 +15,10 @@ import {
   MessageCircle,
   ChevronRight
 } from 'lucide-react';
+import { COURSES_DATA } from '../data/coursesData';
+import { track } from '../lib/analytics';
+import { openZalo } from '../lib/zalo';
+import { normalizeVnPhone } from '../lib/validate';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -48,13 +52,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     { id: 'slot-evening', label: '19:30 - 21:00', period: 'Tối' }
   ];
 
-  const courses = [
-    "Chứng chỉ Quốc tế IC3 Spark & Năng lực Số",
-    "Lộ trình Lập trình THCS 72 Buổi (Python & AI)",
-    "Luyện thi Chứng chỉ MOS Quốc tế (Word/Excel/PowerPoint)",
-    "Chương trình Ứng dụng AI Thực chiến (Applied AI)",
-    "Chuyên Toán - Lý - Tin Học Thầy Tuấn Anh"
-  ];
+  const courses = [...COURSES_DATA.map((c) => c.title), 'Chưa rõ – nhờ thầy tư vấn'];
 
   const grades = [
     "Cấp 1 (Tiểu học: Lớp 1 - 5)",
@@ -65,7 +63,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const [selectedDate, setSelectedDate] = useState<string>(availableDays[0].dateStr);
   const [selectedSlot, setSelectedSlot] = useState<string>(timeSlots[0].label);
-  const [format, setFormat] = useState<'ONLINE' | 'OFFLINE'>('ONLINE');
+  // Hiện chỉ dạy online qua Google Meet.
+  const format = 'ONLINE' as const;
   const [desiredCourse, setDesiredCourse] = useState<string>(initialCourse || courses[0]);
   const [grade, setGrade] = useState<string>(grades[1]);
 
@@ -82,8 +81,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) {
-      setError('Vui lòng nhập Họ tên và Số điện thoại liên hệ!');
+    const normalizedPhone = normalizeVnPhone(phone);
+    if (!name.trim() || !normalizedPhone) {
+      setError(!name.trim() ? 'Vui lòng nhập họ tên.' : 'Số điện thoại chưa đúng (10 số, ví dụ 0901 315 275).');
       return;
     }
 
@@ -96,7 +96,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
-          phone: phone.trim(),
+          phone: normalizedPhone,
           email: email.trim(),
           grade,
           desiredCourse,
@@ -108,7 +108,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       });
 
       const data = await res.json();
-      if (data.success && data.booking) {
+      if (res.ok && data.success && data.booking) {
+        track('lead_submit', { form: 'booking', course: desiredCourse, grade });
         setBookingSuccess(data.booking);
       } else {
         setError(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
@@ -187,21 +188,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Hình thức:</span>
                 <span className="font-semibold text-cyan-400">
-                  {bookingSuccess.format === 'ONLINE' ? '💻 Online qua Zoom' : '🏫 Trực tiếp tại Trung tâm'}
+                  Online qua Google Meet
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-              <a
-                href={`https://zalo.me/0901315275?text=${encodeURIComponent(`Xin chào Thầy Tuấn Anh, tôi vừa đặt lịch đánh giá năng lực 1-1 cho học viên ${bookingSuccess.name} vào ngày ${bookingSuccess.bookingDate} (${bookingSuccess.timeSlot}).`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xl shadow-blue-600/30 cursor-pointer transition-all"
+              <button
+                type="button"
+                onClick={() => openZalo('booking_success', { intent: 'booking', course: bookingSuccess.desiredCourse, grade: bookingSuccess.grade })}
+                className="py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xl shadow-blue-600/30 cursor-pointer transition-all"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Chat Zalo Xác Nhận Lịch Ngay</span>
-              </a>
+                <span>Nhắn Zalo xác nhận lịch</span>
+              </button>
 
               <button
                 onClick={handleReset}
@@ -219,7 +219,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-400 text-xs font-semibold mb-2">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>ĐÁNH GIÁ NĂNG LỰC & HỌC THỬ 1-1</span>
+                <span>HỌC THỬ MIỄN PHÍ</span>
               </div>
               <h2 className="text-2xl font-extrabold text-white">
                 Đặt Lịch Đánh Giá Trực Tiếp
@@ -235,47 +235,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
             )}
 
-            {/* 1. Select Format (Online vs Offline) */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                <span>1. Hình Thức Học Thử & Test Năng Lực</span>
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFormat('ONLINE')}
-                  className={`p-3 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
-                    format === 'ONLINE'
-                      ? 'bg-blue-950/80 border-blue-500 text-white shadow-lg shadow-blue-950/50'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                  }`}
-                >
-                  <div className={`p-2 rounded-xl ${format === 'ONLINE' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-400'}`}>
-                    <Video className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold">Online qua Zoom</div>
-                    <div className="text-[10px] opacity-75">Tiện lợi, linh hoạt từ xa</div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFormat('OFFLINE')}
-                  className={`p-3 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
-                    format === 'OFFLINE'
-                      ? 'bg-cyan-950/80 border-cyan-500 text-white shadow-lg shadow-cyan-950/50'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                  }`}
-                >
-                  <div className={`p-2 rounded-xl ${format === 'OFFLINE' ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-400'}`}>
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold">Tại Trung Tâm</div>
-                    <div className="text-[10px] opacity-75">Trực tiếp với máy tính chuẩn</div>
-                  </div>
-                </button>
+            {/* 1. Hình thức: chỉ online */}
+            <div className="p-3 rounded-2xl border border-blue-700 bg-blue-950/60 flex items-center gap-3 text-white">
+              <div className="p-2 rounded-xl bg-blue-600"><Video className="w-5 h-5" /></div>
+              <div>
+                <div className="text-sm font-bold">1. Học thử online qua Google Meet – miễn phí</div>
+                <div className="text-xs text-slate-300">Thầy gửi link Meet qua Zalo trước giờ học.</div>
               </div>
             </div>
 

@@ -296,7 +296,7 @@ export const AdminCrm: React.FC<AdminCrmProps> = () => {
                             b.format === 'ONLINE' ? 'bg-blue-950 border-blue-800 text-cyan-300' : 'bg-cyan-950 border-cyan-800 text-emerald-300'
                           }`}>
                             {b.format === 'ONLINE' ? <Video className="w-3 h-3" /> : <MapPin className="w-3 h-3" />}
-                            <span>{b.format === 'ONLINE' ? 'Online Zoom' : 'Trực tiếp'}</span>
+                            <span>{b.format === 'ONLINE' ? 'Online Google Meet' : 'Trực tiếp'}</span>
                           </span>
                         </td>
                         <td className="p-4 text-slate-400 text-[11px]">

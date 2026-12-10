@@ -17,6 +17,10 @@ import { RegistrationModal } from './components/RegistrationModal';
 import { BookingModal } from './components/BookingModal';
 import { LoginModal } from './components/LoginModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { IntakeSchedule } from './components/IntakeSchedule';
+import { PlacementTest } from './components/PlacementTest';
+import { FloatingZalo } from './components/FloatingZalo';
+import { ZaloToast } from './components/ZaloToast';
 
 const MainLayout: React.FC = () => {
   const { user, isLoginModalOpen, closeLoginModal } = useAuth();
@@ -25,6 +29,9 @@ const MainLayout: React.FC = () => {
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState<boolean>(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState<boolean>(false);
   const [registerCourseName, setRegisterCourseName] = useState<string | undefined>(undefined);
+  const [testSource, setTestSource] = useState<string | null>(null);
+
+  const handleStartTest = (source: string) => setTestSource(source);
 
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem('theme_mode');
@@ -107,16 +114,13 @@ const MainLayout: React.FC = () => {
           <div>
             {activeTab === 'home' && (
               <>
-                <Hero 
-                  onOpenRegisterModal={handleOpenRegisterModal} 
-                  onOpenBookingModal={handleOpenBookingModal}
-                  onNavigateRoadmap={() => handleNavigateTab('roadmap')} 
-                />
+                <Hero onStartTest={() => handleStartTest('hero')} />
+                <IntakeSchedule />
+                <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
                 <WhyChooseUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
                 <WorkflowSection onOpenRegisterModal={handleOpenRegisterModal} />
-                <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
                 <RoadmapTimeline onOpenRegisterModal={handleOpenRegisterModal} />
-                <StudentProjects />
+                <StudentProjects hideWhenEmpty />
                 <AboutUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
                 <AiAssistant onOpenRegisterModal={handleOpenRegisterModal} />
                 <FaqSection onOpenRegisterModal={() => handleOpenRegisterModal()} />
@@ -128,7 +132,10 @@ const MainLayout: React.FC = () => {
             )}
 
             {activeTab === 'courses' && (
-              <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
+              <>
+                <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
+                <IntakeSchedule />
+              </>
             )}
 
             {activeTab === 'about' && (
@@ -164,7 +171,7 @@ const MainLayout: React.FC = () => {
       <RegistrationModal
         isOpen={isRegisterModalOpen}
         onClose={handleCloseRegisterModal}
-        preselectedCourse={registerCourseName}
+        defaultCourseName={registerCourseName}
       />
 
       {/* Modal Đặt Lịch Đánh Giá Năng Lực 1-1 */}
@@ -173,6 +180,23 @@ const MainLayout: React.FC = () => {
         onClose={handleCloseBookingModal}
         initialCourse={registerCourseName}
       />
+
+      {/* Test đầu vào 3 phút */}
+      <PlacementTest
+        isOpen={testSource !== null}
+        source={testSource ?? 'unknown'}
+        onClose={() => setTestSource(null)}
+        onRequestCallback={(courseTitle) => {
+          setTestSource(null);
+          handleOpenRegisterModal(courseTitle);
+        }}
+      />
+
+      {/* Nút Zalo nổi (mobile) + nhắc dán tin nhắn */}
+      {activeRole === 'VISITOR' && (
+        <FloatingZalo hidden={testSource !== null || isRegisterModalOpen || isBookingModalOpen || isLoginModalOpen} />
+      )}
+      <ZaloToast />
 
       {/* Modal Đăng Nhập Đa Vai Trò (Admin & Học Viên) */}
       <LoginModal

@@ -12,6 +12,9 @@ import {
 } from 'lucide-react';
 import { COURSES_DATA } from '../data/coursesData';
 import { ZaloQrCode } from './ZaloQrCode';
+import { track } from '../lib/analytics';
+import { openZalo } from '../lib/zalo';
+import { normalizeVnPhone } from '../lib/validate';
 
 interface RegistrationModalProps {
   isOpen: boolean;
@@ -28,16 +31,24 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 }) => {
   const [step, setStep] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string>('');
 
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     email: '',
-    grade: 'THCS (Lớp 6 - Lớp 9)',
+    grade: 'THCS (Lớp 6 - 9)',
     desiredCourse: defaultCourseName || COURSES_DATA[1].title,
     notes: '',
     source: 'FORM'
   });
+
+  useEffect(() => {
+    if (isOpen) {
+      setStep(1);
+      setSubmitError('');
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (defaultCourseName) {
@@ -50,39 +61,37 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setSubmitError('');
 
     try {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, name: formData.name.trim(), phone: normalizeVnPhone(formData.phone) ?? formData.phone })
       });
 
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        track('lead_submit', { form: 'registration', course: formData.desiredCourse, grade: formData.grade });
         if (onLeadCreated) onLeadCreated(data.lead);
         setStep(3); // Success & Zalo QR screen
       } else {
-        alert(data.error || 'Đăng ký thất bại, vui lòng thử lại.');
+        setSubmitError(data.error || 'Đăng ký chưa gửi được. Anh/chị thử lại hoặc nhắn Zalo cho thầy.');
       }
-    } catch (err) {
-      // Fallback local lead simulation
-      const mockLead = {
-        id: `lead-${Date.now()}`,
-        ...formData,
-        status: 'NEW',
-        createdAt: new Date().toISOString()
-      };
-      if (onLeadCreated) onLeadCreated(mockLead);
-      setStep(3);
+    } catch {
+      // Không giả lập thành công: lead sẽ bị mất. Báo lỗi + gợi ý Zalo.
+      setSubmitError('Mạng đang lỗi nên đăng ký chưa gửi được. Anh/chị bấm "Nhắn Zalo" bên dưới để thầy nhận thông tin ngay.');
     } finally {
       setLoading(false);
     }
   };
 
   const handleZaloChat = () => {
-    const text = encodeURIComponent(`Xin chào TA Tech Academy (Thầy Tuấn Anh), tôi vừa đăng ký tư vấn khóa học "${formData.desiredCourse}" cho học viên ${formData.name} (SĐT: ${formData.phone}).`);
-    window.open(`https://zalo.me/0901315275?text=${text}`, '_blank');
+    openZalo(step === 3 ? 'registration_success' : 'registration_error', {
+      intent: 'registration',
+      course: formData.desiredCourse,
+      grade: formData.grade,
+    });
   };
 
   return (
@@ -130,6 +139,17 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         )}
 
         {/* Form Body */}
+        {submitError && step < 3 && (
+          <div role="alert" className="p-3 rounded-xl bg-rose-950 border border-rose-700 text-rose-200 text-sm space-y-2">
+            <p>{submitError}</p>
+            {step === 2 && (
+              <button type="button" onClick={handleZaloChat} className="font-bold text-cyan-300 underline cursor-pointer">
+                Nhắn Zalo cho thầy
+              </button>
+            )}
+          </div>
+        )}
+
         {step === 1 && (
           <div className="space-y-4">
             <div>
@@ -181,10 +201,15 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
             <button
               onClick={() => {
-                if (!formData.name || !formData.phone) {
-                  alert("Vui lòng nhập cả Họ tên và Số điện thoại.");
+                if (!formData.name.trim()) {
+                  setSubmitError('Vui lòng nhập họ tên.');
                   return;
                 }
+                if (!normalizeVnPhone(formData.phone)) {
+                  setSubmitError('Số điện thoại chưa đúng (10 số, ví dụ 0901 315 275).');
+                  return;
+                }
+                setSubmitError('');
                 setStep(2);
               }}
               className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition-all cursor-pointer"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { track } from '../lib/analytics';
 import { Sparkles, Globe, PhoneCall, Mail, ShieldCheck, Award, QrCode, Zap } from 'lucide-react';
 import { ZaloQrCode } from './ZaloQrCode';
 
@@ -104,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab, onOpenRegisterMod
             <ul className="space-y-2 text-slate-400">
               <li className="flex items-start gap-2">
                 <Globe className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                <span><strong>Hình thức:</strong> Đào tạo Trực tuyến & Hybrid Toàn quốc</span>
+                <span><strong>Hình thức:</strong> Online qua Google Meet, toàn quốc</span>
               </li>
               <li className="flex items-center gap-2">
                 <PhoneCall className="w-4 h-4 text-amber-400 shrink-0" />
@@ -130,6 +131,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab, onOpenRegisterMod
                     href="https://zalo.me/0901315275" 
                     target="_blank" 
                     rel="noreferrer"
+                    onClick={() => track('zalo_click', { location: 'footer' })}
                     className="inline-block text-[10px] font-bold text-cyan-400 hover:underline"
                   >
                     Chat Zalo 0901315275 &rarr;

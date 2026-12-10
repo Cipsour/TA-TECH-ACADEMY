@@ -16,16 +16,16 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ onOpenRegisterModal })
     },
     {
       icon: Laptop,
-      title: "100% Thực Hành Dự Án",
+      title: "Học Bằng Dự Án",
       description: "Học sinh học thông qua việc tự chế tạo sản phẩm thật: Game 2D Scratch, phần mềm Python, và Bot AI tích hợp Gemini API.",
       badge: "Học Theo Dự Án",
       color: "from-indigo-500 to-blue-500"
     },
     {
       icon: Users,
-      title: "Đội Ngũ Giảng Viên Giỏi",
-      description: "Giảng dạy bởi kỹ sư phần mềm & chuyên gia sư phạm. Sĩ số nhỏ tối đa 10 học sinh/lớp để theo sát từng em.",
-      badge: "Kèm Cặp 1-1",
+      title: "Thầy Dạy Trực Tiếp",
+      description: "Thầy Tuấn Anh – kỹ sư phần mềm, giáo viên Tin học – trực tiếp dạy. Lớp online tối đa 5 học sinh để thầy theo sát từng em.",
+      badge: "Lớp Tối Đa 5 Bạn",
       color: "from-purple-500 to-indigo-500"
     },
     {
@@ -102,7 +102,7 @@ export const WhyChooseUs: React.FC<WhyChooseUsProps> = ({ onOpenRegisterModal })
         <div className="mt-12 p-6 rounded-2xl bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/80 border border-blue-900/50 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
             <div className="text-sm font-bold text-white">Chưa rõ khóa học nào phù hợp nhất với con hoặc bản thân?</div>
-            <div className="text-xs text-slate-400">Đăng ký ngay buổi test năng lực 20 phút miễn phí cùng Giám đốc Đào tạo.</div>
+            <div className="text-xs text-slate-400">Đăng ký buổi học thử miễn phí cùng thầy Tuấn Anh qua Google Meet.</div>
           </div>
           <button
             onClick={onOpenRegisterModal}

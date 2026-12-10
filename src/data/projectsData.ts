@@ -1,45 +1,18 @@
 import { StudentProject } from '../types';
 
-export const STUDENT_PROJECTS_DATA: StudentProject[] = [
-  {
-    id: "proj-1",
-    title: "Game 2D Bắn Máy Bay Tránh Thiên Thạch",
-    studentName: "Nguyễn Minh Triết",
-    studentAge: 12,
-    projectType: "SCRATCH 2D GAME",
-    thumbnail: "/assets/images/space-shooter.jpg",
-    description: "Trò chơi không gian với hiệu ứng va chạm nhân bản (cloning), lưu điểm cao kỷ lục và nhạc nền tự tạo.",
-    techStack: ["Scratch 3.0", "Cloning", "Variables"],
-    likesCount: 142
-  },
-  {
-    id: "proj-2",
-    title: "Phần Mềm Nhận Diện Học Sinh Đi Học Bằng Camera AI",
-    studentName: "Trần Đức Hoàng",
-    studentAge: 15,
-    projectType: "PYTHON & AI AGENT",
-    thumbnail: "/assets/images/face-recognize.jpg",
-    description: "Sử dụng OpenCV Python và Gemini AI API để tự động điểm danh khuôn mặt học sinh và gửi tin nhắn báo về Zalo phụ huynh.",
-    techStack: ["Python 3.12", "OpenCV", "Gemini API"],
-    likesCount: 289
-  },
-  {
-    id: "proj-3",
-    title: "Trợ Lý Ảo Ôn Thi Chứng Chỉ IC3 Spark",
-    studentName: "Lê Ngọc Bảo An",
-    studentAge: 10,
-    projectType: "AI CHATBOT APP",
-    thumbnail: "/assets/images/AI-assistant.jpg",
-    description: "Ứng dụng trắc nghiệm kiến thức máy tính IC3 Spark tự động chấm điểm và đưa ra giải thích đáp án bằng AI.",
-    techStack: ["Python", "Tkinter", "AI Prompting"],
-    likesCount: 198
-  }
-];
+/**
+ * Sản phẩm học viên THẬT. Chỉ thêm khi:
+ *  1. có link/video sản phẩm (demoUrl),
+ *  2. phụ huynh đồng ý (parentConsent: true).
+ * Tên nhập đầy đủ, site tự hiển thị dạng viết tắt "Minh N.".
+ * Danh sách trống → khối "Sản phẩm học viên" tự ẩn ở trang chủ.
+ */
+export const STUDENT_PROJECTS_DATA: StudentProject[] = [];
 
 export const CUSTOM_FAQS = [
   {
     q: "Khóa học Lập trình THCS 72 buổi có yêu cầu kiến thức đầu vào không?",
-    a: "Không, lộ trình 72 buổi hoàn toàn không yêu cầu kiến thức đầu vào. Các em học sinh sẽ được hướng dẫn từ nền tảng tư duy lập trình căn bản (8 buổi đầu) trước khi đi sâu vào thực hành sáng tạo."
+    a: "Không, lộ trình 72 buổi hoàn toàn không yêu cầu kiến thức đầu vào. Các em học sinh sẽ được hướng dẫn từ nền tảng tư duy lập trình căn bản (học phần 1, 10 buổi) trước khi đi sâu vào thực hành sáng tạo."
   },
   {
     q: "Các chứng chỉ như IC3 hay MOS dành cho độ tuổi nào?",
