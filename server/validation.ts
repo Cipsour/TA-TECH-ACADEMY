@@ -163,3 +163,51 @@ export function validateBookingInput(body: unknown): ValidationResult<BookingInp
     data: { ...contact.data, bookingDate: bookingDate.value, timeSlot: timeSlot.value, format },
   };
 }
+
+// ===== Cập nhật từ trang Admin (PATCH) =====
+
+const LEAD_STATUSES = ['NEW', 'CONTACTED', 'CONVERTED'] as const;
+const BOOKING_STATUSES = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] as const;
+
+export interface StatusUpdate<S extends string> {
+  status?: S;
+  notes?: string;
+}
+
+function validateStatusUpdate<S extends string>(
+  body: unknown,
+  allowed: readonly S[],
+): ValidationResult<StatusUpdate<S>> {
+  if (!body || typeof body !== 'object') return { ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' };
+  const b = body as Record<string, unknown>;
+  const result: StatusUpdate<S> = {};
+
+  if (b.status !== undefined) {
+    const status = allowed.find((s) => s === b.status);
+    if (!status) return { ok: false, error: `Trạng thái phải là một trong: ${allowed.join(', ')}.` };
+    result.status = status;
+  }
+  if (b.notes !== undefined) {
+    if (typeof b.notes !== 'string') return { ok: false, error: 'Ghi chú không hợp lệ.' };
+    const notes = b.notes.replace(CONTROL_CHARS, '').trim();
+    if (notes.length > LIMITS.notes) return { ok: false, error: `Ghi chú tối đa ${LIMITS.notes} ký tự.` };
+    result.notes = notes;
+  }
+  if (result.status === undefined && result.notes === undefined) {
+    return { ok: false, error: 'Không có gì để cập nhật (cần status hoặc notes).' };
+  }
+  return { ok: true, data: result };
+}
+
+export function validateLeadUpdate(body: unknown) {
+  return validateStatusUpdate(body, LEAD_STATUSES);
+}
+
+export function validateBookingUpdate(body: unknown) {
+  return validateStatusUpdate(body, BOOKING_STATUSES);
+}
+
+/** ID dạng `lead-...`, `book-...` hoặc UUID: chỉ chữ, số, gạch; tối đa 100 ký tự. */
+export function isValidId(id: unknown): id is string {
+  return typeof id === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(id);
+}

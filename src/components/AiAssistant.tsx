@@ -37,8 +37,10 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onOpenRegisterModal })
         })
       });
 
-      const data = await res.json();
-      setMessages(prev => [...prev, { sender: 'ai', text: data.reply }]);
+      const data: { reply?: string; error?: string } = await res.json();
+      // 429 (hỏi quá nhiều) / 400 trả về `error` thay vì `reply`
+      const text = data.reply || data.error || 'Xin lỗi, trợ lý đang bận. Vui lòng thử lại sau.';
+      setMessages(prev => [...prev, { sender: 'ai', text }]);
     } catch (err) {
       setMessages(prev => [...prev, {
         sender: 'ai',

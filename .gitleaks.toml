@@ -1,0 +1,30 @@
+# Cấu hình gitleaks: dùng bộ luật mặc định + luật riêng cho dự án.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hardcoded-password-literal"
+description = "Mật khẩu viết thẳng trong code (password: '...', pass = \"...\")"
+regex = '''(?i)\b(password|passwd|pass|pwd)\s*[:=]\s*['"`]([^'"`\s$<{]{6,})['"`]'''
+secretGroup = 2
+keywords = ["password", "passwd", "pass", "pwd"]
+
+[[rules]]
+id = "password-hash-in-json"
+description = "passwordHash trong file JSON"
+regex = '''"passwordHash"\s*:\s*"([0-9a-f]{64}|scrypt\$[^"]+)"'''
+secretGroup = 1
+keywords = ["passwordhash"]
+
+[allowlist]
+description = "Giá trị mẫu/placeholder"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)tests/''',
+  '''\.example(\.json)?$''',
+  '''DEPLOYMENT_GUIDE\.md$''',
+]
+regexes = [
+  '''(?i)(your_|MY_|example|placeholder|MatKhau|changeme)''',
+  '''\*\*\*REMOVED\*\*\*''',
+]

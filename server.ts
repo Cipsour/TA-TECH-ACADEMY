@@ -23,7 +23,22 @@ import {
   updateUserPasswordHash
 } from "./server/db";
 import { hashPassword, verifyPassword, isLeakedDefaultPassword } from "./server/password";
-import { escapeHtml, isInvalid, validateLeadInput, validateBookingInput } from "./server/validation";
+import {
+  escapeHtml,
+  isInvalid,
+  isValidId,
+  validateLeadInput,
+  validateBookingInput,
+  validateLeadUpdate,
+  validateBookingUpdate
+} from "./server/validation";
+import { RateLimiter, rateLimit, clientIp } from "./server/rateLimit";
+
+// Giới hạn tần suất (tính theo IP thật của khách, xem 'trust proxy' bên dưới)
+const loginFailByIp = new RateLimiter(20, 15 * 60 * 1000);       // 20 lần sai / 15 phút / IP
+const loginFailByAccount = new RateLimiter(5, 15 * 60 * 1000);   // 5 lần sai / 15 phút / IP + email
+const publicFormLimiter = new RateLimiter(10, 60 * 60 * 1000);   // 10 lần gửi form / giờ / IP
+const aiChatLimiter = new RateLimiter(20, 60 * 60 * 1000);       // 20 câu hỏi AI / giờ / IP
 
 // JWT_SECRET bắt buộc ở production. Dev: sinh ngẫu nhiên mỗi lần chạy (token cũ mất hiệu lực khi restart).
 const JWT_SECRET: string = (() => {
@@ -114,7 +129,11 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json());
+  // Sau Nginx: chỉ tin header X-Forwarded-For từ proxy trên cùng máy → req.ip là IP thật của khách.
+  // Lưu ý: Nginx phải gửi `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`
+  app.set('trust proxy', 'loopback');
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '20kb' }));
 
   // Health check endpoint
   app.get("/api/health", (req, res) => {
@@ -125,6 +144,16 @@ async function startServer() {
   app.post("/api/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body ?? {};
+      const ip = clientIp(req);
+      const accountKey = `${ip}|${typeof email === 'string' ? email.trim().toLowerCase() : ''}`;
+      const wait = Math.max(loginFailByIp.retryAfter(ip), loginFailByAccount.retryAfter(accountKey));
+      if (wait > 0) {
+        res.setHeader('Retry-After', String(wait));
+        return res.status(429).json({
+          success: false,
+          error: `Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ${Math.ceil(wait / 60)} phút.`
+        });
+      }
       if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
         return res.status(400).json({ success: false, error: "Vui lòng nhập đầy đủ Email và Mật khẩu." });
       }
@@ -135,6 +164,8 @@ async function startServer() {
       const user = await findUserByEmail(email);
       const check = verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
       if (!user || !check.valid) {
+        loginFailByIp.hit(ip);
+        loginFailByAccount.hit(accountKey);
         return res.status(401).json({ success: false, error: "Email hoặc mật khẩu không chính xác." });
       }
 
@@ -146,6 +177,8 @@ async function startServer() {
           error: "Tài khoản đang dùng mật khẩu mặc định đã bị lộ. Quản trị viên cần đặt lại bằng lệnh `npm run set-password` trên server."
         });
       }
+
+      loginFailByAccount.reset(accountKey);
 
       // Tự nâng cấp hash cũ (HMAC-SHA256) sang scrypt
       if (check.needsRehash) {
@@ -326,7 +359,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
 }
 
   // Create new lead (Public Registration Form - lưu trữ vĩnh viễn)
-  app.post("/api/leads", async (req, res) => {
+  app.post("/api/leads", rateLimit(publicFormLimiter, "Bạn gửi quá nhiều lần. Vui lòng thử lại sau hoặc liên hệ Zalo 0901315275."), async (req, res) => {
     try {
       const parsed = validateLeadInput(req.body);
       if (isInvalid(parsed)) {
@@ -388,7 +421,7 @@ async function sendTelegramBookingNotification(booking: Booking) {
   });
 
   // POST create new Booking slot
-  app.post("/api/bookings", async (req, res) => {
+  app.post("/api/bookings", rateLimit(publicFormLimiter, "Bạn gửi quá nhiều lần. Vui lòng thử lại sau hoặc liên hệ Zalo 0901315275."), async (req, res) => {
     try {
       const parsed = validateBookingInput(req.body);
       if (isInvalid(parsed)) {
@@ -447,8 +480,14 @@ async function sendTelegramBookingNotification(booking: Booking) {
   app.patch("/api/bookings/:id", requireAuth(['ADMIN']), async (req, res) => {
     try {
       const { id } = req.params;
-      const { status, notes } = req.body;
-      const updated = await updateBookingStatus(id, status, notes);
+      if (!isValidId(id)) {
+        return res.status(400).json({ success: false, error: "ID không hợp lệ." });
+      }
+      const parsed = validateBookingUpdate(req.body);
+      if (isInvalid(parsed)) {
+        return res.status(400).json({ success: false, error: parsed.error });
+      }
+      const updated = await updateBookingStatus(id, parsed.data.status, parsed.data.notes);
       if (!updated) {
         return res.status(404).json({ success: false, error: "Booking not found." });
       }
@@ -462,9 +501,15 @@ async function sendTelegramBookingNotification(booking: Booking) {
   app.patch("/api/leads/:id", requireAuth(['ADMIN']), async (req, res) => {
     try {
       const { id } = req.params;
-      const { status, notes } = req.body;
+      if (!isValidId(id)) {
+        return res.status(400).json({ success: false, error: "ID không hợp lệ." });
+      }
+      const parsed = validateLeadUpdate(req.body);
+      if (isInvalid(parsed)) {
+        return res.status(400).json({ success: false, error: parsed.error });
+      }
 
-      const updated = await updateLead(id, { status, notes });
+      const updated = await updateLead(id, parsed.data);
       if (!updated) {
         return res.status(404).json({ success: false, error: "Lead not found." });
       }
@@ -476,9 +521,13 @@ async function sendTelegramBookingNotification(booking: Booking) {
   });
 
   // AI Learning Assistant Advisor Endpoint (Gemini API Integration)
-  app.post("/api/ai/chat", async (req, res) => {
+  app.post("/api/ai/chat", rateLimit(aiChatLimiter, "Bạn đã hỏi quá nhiều trong 1 giờ. Vui lòng thử lại sau."), async (req, res) => {
     try {
-      const { prompt, studentAge, goal } = req.body;
+      const { prompt, studentAge, goal } = req.body ?? {};
+      const tooLong = (v: unknown, max: number) => v !== undefined && (typeof v !== 'string' || v.length > max);
+      if (typeof prompt !== 'string' || !prompt.trim() || tooLong(prompt, 1000) || tooLong(studentAge, 100) || tooLong(goal, 200)) {
+        return res.status(400).json({ reply: "Câu hỏi không hợp lệ hoặc quá dài (tối đa 1000 ký tự)." });
+      }
       const apiKey = process.env.GEMINI_API_KEY;
 
       if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {

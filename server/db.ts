@@ -94,6 +94,27 @@ const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 
 /**
+ * Khoá ghi theo file trong 1 process: các thao tác đọc → sửa → ghi cùng file chạy tuần tự,
+ * tránh 2 request đồng thời ghi đè mất dữ liệu của nhau.
+ * Lưu ý: chỉ an toàn khi chạy 1 process (PM2 instances = 1) ở chế độ File Storage.
+ */
+const fileLocks = new Map<string, Promise<unknown>>();
+function withFileLock<T>(file: string, task: () => Promise<T>): Promise<T> {
+  const previous = fileLocks.get(file) ?? Promise.resolve();
+  const run = previous.catch(() => undefined).then(task);
+  fileLocks.set(file, run.catch(() => undefined));
+  return run;
+}
+
+/** Ghi atomic: ghi file tạm rồi rename (không bao giờ để lại file JSON ghi dở). */
+async function writeJsonAtomic(file: string, data: unknown, mode = 0o644): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${file}.tmp.${crypto.randomUUID()}`;
+  await fs.writeFile(tempFile, JSON.stringify(data, null, 2), { encoding: 'utf-8', mode });
+  await fs.rename(tempFile, file);
+}
+
+/**
  * Tài khoản khởi tạo: KHÔNG hardcode mật khẩu. Chỉ tạo admin khi có ADMIN_EMAIL + ADMIN_PASSWORD trong .env.
  */
 function buildSeedUsersFromEnv(): User[] {
@@ -176,12 +197,7 @@ async function ensureFileStorage(): Promise<Lead[]> {
  * Ghi danh sách Leads vào file an toàn (Atomic Write)
  */
 async function saveLeadsToFile(leads: Lead[]): Promise<void> {
-  if (!fsSync.existsSync(DATA_DIR)) {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-  }
-  const tempFile = `${LEADS_FILE}.tmp.${Date.now()}`;
-  await fs.writeFile(tempFile, JSON.stringify(leads, null, 2), 'utf-8');
-  await fs.rename(tempFile, LEADS_FILE);
+  await writeJsonAtomic(LEADS_FILE, leads);
 }
 
 /**
@@ -221,7 +237,7 @@ export async function getAllLeads(): Promise<Lead[]> {
  */
 export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt' | 'status'>): Promise<Lead> {
   const newLead: Lead = {
-    id: `lead-${Date.now()}`,
+    id: `lead-${crypto.randomUUID()}`,
     name: leadData.name,
     phone: leadData.phone,
     email: leadData.email || '',
@@ -260,10 +276,12 @@ export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt' | 'stat
   }
 
   // Ghi vào file storage bền vững
-  const currentLeads = await ensureFileStorage();
-  currentLeads.unshift(newLead);
-  await saveLeadsToFile(currentLeads);
-  return newLead;
+  return withFileLock(LEADS_FILE, async () => {
+    const currentLeads = await ensureFileStorage();
+    currentLeads.unshift(newLead);
+    await saveLeadsToFile(currentLeads);
+    return newLead;
+  });
 }
 
 /**
@@ -298,16 +316,18 @@ export async function updateLead(id: string, updates: { status?: Lead['status'];
     }
   }
 
-  const currentLeads = await ensureFileStorage();
-  const leadIndex = currentLeads.findIndex(l => l.id === id);
-  if (leadIndex === -1) return null;
+  return withFileLock(LEADS_FILE, async () => {
+    const currentLeads = await ensureFileStorage();
+    const leadIndex = currentLeads.findIndex(l => l.id === id);
+    if (leadIndex === -1) return null;
 
-  if (updates.status) currentLeads[leadIndex].status = updates.status;
-  if (updates.notes !== undefined) currentLeads[leadIndex].notes = updates.notes;
-  currentLeads[leadIndex].updatedAt = new Date().toISOString();
+    if (updates.status) currentLeads[leadIndex].status = updates.status;
+    if (updates.notes !== undefined) currentLeads[leadIndex].notes = updates.notes;
+    currentLeads[leadIndex].updatedAt = new Date().toISOString();
 
-  await saveLeadsToFile(currentLeads);
-  return currentLeads[leadIndex];
+    await saveLeadsToFile(currentLeads);
+    return currentLeads[leadIndex];
+  });
 }
 
 /**
@@ -344,10 +364,7 @@ export async function generateLeadsCsv(): Promise<string> {
 }
 
 async function saveUsersToFile(users: User[]): Promise<void> {
-  if (!fsSync.existsSync(DATA_DIR)) {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-  }
-  await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), { encoding: 'utf-8', mode: 0o600 });
+  await writeJsonAtomic(USERS_FILE, users, 0o600);
 }
 
 /**
@@ -439,12 +456,14 @@ export async function updateUserPasswordHash(id: string, passwordHash: string): 
     }
   }
 
-  const users = await ensureUsersStorage();
-  const idx = users.findIndex(u => u.id === id);
-  if (idx === -1) return false;
-  users[idx] = { ...users[idx], passwordHash, updatedAt: new Date().toISOString() };
-  await saveUsersToFile(users);
-  return true;
+  return withFileLock(USERS_FILE, async () => {
+    const users = await ensureUsersStorage();
+    const idx = users.findIndex(u => u.id === id);
+    if (idx === -1) return false;
+    users[idx] = { ...users[idx], passwordHash, updatedAt: new Date().toISOString() };
+    await saveUsersToFile(users);
+    return true;
+  });
 }
 
 /**
@@ -458,13 +477,15 @@ export async function createUser(data: { email: string; name: string; role: User
     return mapDbUser(dbUser);
   }
 
-  const users = await ensureUsersStorage();
-  if (users.some(u => u.email.toLowerCase() === email)) {
-    throw new Error(`Email ${email} đã tồn tại.`);
-  }
-  const user: User = { id: `user-${crypto.randomUUID()}`, ...data, email, createdAt: new Date().toISOString() };
-  await saveUsersToFile([...users, user]);
-  return user;
+  return withFileLock(USERS_FILE, async () => {
+    const users = await ensureUsersStorage();
+    if (users.some(u => u.email.toLowerCase() === email)) {
+      throw new Error(`Email ${email} đã tồn tại.`);
+    }
+    const user: User = { id: `user-${crypto.randomUUID()}`, ...data, email, createdAt: new Date().toISOString() };
+    await saveUsersToFile([...users, user]);
+    return user;
+  });
 }
 
 /**
@@ -502,12 +523,7 @@ async function ensureBookingsStorage(): Promise<Booking[]> {
  * Ghi danh sách Bookings vào file an toàn
  */
 async function saveBookingsToFile(bookings: Booking[]): Promise<void> {
-  if (!fsSync.existsSync(DATA_DIR)) {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-  }
-  const tempFile = `${BOOKINGS_FILE}.tmp.${Date.now()}`;
-  await fs.writeFile(tempFile, JSON.stringify(bookings, null, 2), 'utf-8');
-  await fs.rename(tempFile, BOOKINGS_FILE);
+  await writeJsonAtomic(BOOKINGS_FILE, bookings);
 }
 
 /**
@@ -522,7 +538,7 @@ export async function getAllBookings(): Promise<Booking[]> {
  */
 export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'status'>): Promise<Booking> {
   const newBooking: Booking = {
-    id: `book-${Date.now()}`,
+    id: `book-${crypto.randomUUID()}`,
     name: data.name,
     phone: data.phone,
     email: data.email || '',
@@ -536,24 +552,28 @@ export async function createBooking(data: Omit<Booking, 'id' | 'createdAt' | 'st
     createdAt: new Date().toISOString()
   };
 
-  const currentBookings = await ensureBookingsStorage();
-  currentBookings.unshift(newBooking);
-  await saveBookingsToFile(currentBookings);
-  return newBooking;
+  return withFileLock(BOOKINGS_FILE, async () => {
+    const currentBookings = await ensureBookingsStorage();
+    currentBookings.unshift(newBooking);
+    await saveBookingsToFile(currentBookings);
+    return newBooking;
+  });
 }
 
 /**
  * Cập nhật trạng thái Lịch hẹn
  */
-export async function updateBookingStatus(id: string, status: Booking['status'], notes?: string): Promise<Booking | null> {
-  const currentBookings = await ensureBookingsStorage();
-  const index = currentBookings.findIndex(b => b.id === id);
-  if (index === -1) return null;
+export async function updateBookingStatus(id: string, status: Booking['status'] | undefined, notes?: string): Promise<Booking | null> {
+  return withFileLock(BOOKINGS_FILE, async () => {
+    const currentBookings = await ensureBookingsStorage();
+    const index = currentBookings.findIndex(b => b.id === id);
+    if (index === -1) return null;
 
-  currentBookings[index].status = status;
-  if (notes !== undefined) currentBookings[index].notes = notes;
-  currentBookings[index].updatedAt = new Date().toISOString();
+    if (status) currentBookings[index].status = status;
+    if (notes !== undefined) currentBookings[index].notes = notes;
+    currentBookings[index].updatedAt = new Date().toISOString();
 
-  await saveBookingsToFile(currentBookings);
-  return currentBookings[index];
+    await saveBookingsToFile(currentBookings);
+    return currentBookings[index];
+  });
 }

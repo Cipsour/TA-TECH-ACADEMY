@@ -38,7 +38,7 @@ git clone https://github.com/<your-username>/tuananhtinhoc-academy.git
 cd tuananhtinhoc-academy
 ```
 
-*(Nếu nâng cấp phiên bản sau này, chỉ cần chạy `git pull origin main` trong thư mục này).*
+*(Nâng cấp phiên bản sau này: chạy `./deploy-server.sh` hoặc `node deploy_vps.js` từ máy local – không `git pull` tay để tránh mất dữ liệu `data/`).*
 
 ---
 
@@ -70,17 +70,22 @@ sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'MatKhauCuaBan123';"
 
 Từ phiên bản này, `data/users.json`, `data/leads.json`, `data/bookings.json` **không còn nằm trong git** (`.gitignore` chặn `data/*.json`). Mẫu cấu trúc: `data/users.example.json`.
 
-### 1. Sao lưu dữ liệu TRƯỚC khi `git pull` lần đầu sau bản cập nhật này
+### 1. Dữ liệu được tự sao lưu & khôi phục khi deploy
 
-Commit gỡ 2 file khỏi git sẽ khiến `git pull` **xoá** `data/users.json` và `data/leads.json` trên VPS (mất lead thật đã thu). Làm theo đúng thứ tự:
+Commit gỡ 2 file khỏi git khiến `git pull` **xoá** `data/users.json`, `data/leads.json` trên VPS. `deploy-server.sh` (bản mới) đã xử lý tự động: sao lưu `data/*.json` vào `~/backup-data/<thời-gian>/` (giữ 30 bản) → pull → khôi phục.
+
+**Lần deploy đầu tiên** sau bản cập nhật này, VPS vẫn còn `deploy-server.sh` cũ (không sao lưu) → **không** chạy `git pull` hay `./deploy-server.sh` trực tiếp. Dùng 1 trong 2 cách:
 
 ```bash
+# Cách A – từ máy local (khuyên dùng, xem mục "Deploy 1 lệnh" bên dưới)
+node deploy_vps.js
+
+# Cách B – trên VPS: chạy bản script mới nhất lấy thẳng từ GitHub
 cd /var/www/tuananhtinhoc-academy
-mkdir -p ~/backup-data && cp -a data/*.json ~/backup-data/
-git pull origin main
-cp -a ~/backup-data/*.json data/
-pm2 restart all
+git fetch origin main && git show origin/main:deploy-server.sh > /tmp/deploy.sh && APP_DIR=$PWD bash /tmp/deploy.sh
 ```
+
+Từ lần sau chạy `./deploy-server.sh` hoặc `node deploy_vps.js` như bình thường.
 
 Server **không còn tự tạo tài khoản với mật khẩu mặc định**. Nếu thiếu `data/users.json`, chỉ tạo admin khi `.env` có `ADMIN_EMAIL` + `ADMIN_PASSWORD`; nếu không thì không ai đăng nhập được cho tới khi chạy `npm run set-password` (xem dưới).
 
@@ -114,7 +119,7 @@ Script hỏi mật khẩu 2 lần (nhập ẩn, tối thiểu 10 ký tự), lưu
 - Lỗi 500 chỉ trả thông báo chung cho client; chi tiết xem bằng `pm2 logs`.
 - Xuất CSV không còn nhận token qua URL (`?token=`); ô bắt đầu bằng `= + - @` được thêm dấu `'` để Excel không chạy công thức.
 
-(Tuỳ chọn) Xoá hẳn file khỏi lịch sử git bằng `git filter-repo --path data/users.json --path data/leads.json --invert-paths` + force-push — chỉ làm khi đã thống nhất, vì phải clone lại ở mọi máy. Đổi mật khẩu vẫn là bước bắt buộc kể cả khi đã xoá lịch sử.
+(Tuỳ chọn) Xoá hẳn secret khỏi lịch sử git: xem mục "Xoá secret khỏi lịch sử git" ở BƯỚC 4. Đổi mật khẩu vẫn là bước bắt buộc kể cả khi đã xoá lịch sử.
 
 ---
 
@@ -127,11 +132,45 @@ chmod +x deploy-server.sh
 ./deploy-server.sh
 ```
 
-Script sẽ tự động:
-1. Cài đặt các thư viện Node.js (`npm install`)
-2. Khởi tạo Prisma ORM Client & đồng bộ database (`prisma generate` & `prisma db push`)
-3. Biên dịch Frontend & Backend thành tệp `dist/server.cjs` (`npm run build`)
-4. Khởi chạy ứng dụng chạy ngầm bằng PM2 (`pm2 start ecosystem.config.cjs`)
+Script sẽ tự động (dừng ngay nếu bước nào lỗi):
+1. Sao lưu `data/*.json` vào `~/backup-data/<thời-gian>/`
+2. `git pull --ff-only` và khôi phục file dữ liệu
+3. Tạo `.env` từ mẫu nếu chưa có; **tự sinh `JWT_SECRET`** nếu thiếu; `chmod 600 .env`
+4. `npm ci`, `prisma generate` (+ `prisma db push` nếu có `DATABASE_URL`)
+5. `npm run build`
+6. PM2 `startOrReload` (mặc định **1 instance**, đặt `PM2_INSTANCES=2` trong `.env` chỉ khi đã dùng PostgreSQL)
+7. Health check `/api/health`; cảnh báo nếu còn tài khoản dùng mật khẩu mặc định đã lộ
+
+### Deploy 1 lệnh từ máy local (Windows PowerShell / macOS / Linux)
+
+`deploy_vps.js` dùng **SSH key** (không còn mật khẩu trong code). Thiết lập 1 lần:
+
+```powershell
+ssh-keygen -t ed25519 -f $HOME\.ssh\ta_vps
+type $HOME\.ssh\ta_vps.pub | ssh root@14.225.46.204 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Sau đó mỗi lần deploy: `node deploy_vps.js`. Tuỳ chỉnh qua biến môi trường `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_APP_DIR`, `DEPLOY_BRANCH`.
+
+Khi đăng nhập bằng key đã chạy được, **tắt đăng nhập SSH bằng mật khẩu** trên VPS:
+
+```bash
+sudo sed -i 's/^#\?PasswordAuthentication .*/PasswordAuthentication no/; s/^#\?PermitRootLogin .*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+### Kiểm tra tự động (CI)
+
+Mỗi lần push/PR, GitHub Actions (`.github/workflows/ci.yml`) chạy: typecheck, `npm test`, build, `npm audit`, chặn commit `data/*.json`, và gitleaks quét secret trong commit mới (`.gitleaks.toml`). Chạy local: `npm run lint && npm test`.
+
+### Xoá secret khỏi lịch sử git (tuỳ chọn, ghi đè lịch sử)
+
+```bash
+pip install git-filter-repo
+bash scripts/purge-secrets-from-history.sh https://github.com/cipsour/ta-tech-academy.git          # kiểm tra, chưa push
+bash scripts/purge-secrets-from-history.sh https://github.com/cipsour/ta-tech-academy.git --push   # ghi đè GitHub
+```
+Sau `--push`: clone lại repo ở mọi máy; trên VPS chạy `git fetch origin && git reset --hard origin/main` (dữ liệu `data/*.json` và `.env` không bị ảnh hưởng vì không nằm trong git).
 
 ---
 
