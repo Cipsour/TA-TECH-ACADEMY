@@ -22,14 +22,46 @@ function countingUser() {
 describe('Hành trình phụ huynh', () => {
   it('màn hình đầu trả lời đủ: dạy gì, học phí, lịch, học ở đâu, có 1 nút chính', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Con tự làm game và app đầu tiên');
-    expect(screen.getByText(/Từ 1\.500\.000đ\/khóa 10 buổi/)).toBeInTheDocument();
-    expect(screen.getByText(/Lớp gần nhất khai giảng T6 18\/12/)).toBeInTheDocument();
-    expect(screen.getByText(/Online qua Google Meet, học ở nhà/)).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Cho con làm test 3 phút/ }).length).toBeGreaterThan(0);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1).toHaveTextContent('Con học Tin học đúng lộ trình.');
+    expect(h1.querySelectorAll('.mark')).toHaveLength(1);
+    const hero = document.getElementById('top')!;
+    expect(within(hero).getByText(/IC3, MOS, lập trình THCS/)).toBeInTheDocument(); // dạy gì
+    expect(within(hero).getByText(/Google Meet/)).toBeInTheDocument(); // học ở đâu
+    expect(within(hero).getByText('1,5 triệu')).toBeInTheDocument(); // học phí
+    expect(within(hero).getByText('học phí từ / khóa 10 buổi')).toBeInTheDocument();
+    // Lịch gần nhất: 3 đợt, sớm nhất trước
+    const rows = within(hero).getAllByRole('button', { name: /^Giữ chỗ .*, khai giảng/ });
+    expect(rows.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Giữ chỗ HSG Tin học, khai giảng T6 18/12',
+      'Giữ chỗ IC3 Spark, khai giảng T7 26/12',
+      'Giữ chỗ Lập trình THCS, khai giảng T7 02/01',
+    ]);
+    // Chỉ 1 nút chính trong hero
+    expect(within(hero).getAllByRole('button', { name: /Cho con làm test 3 phút/ })).toHaveLength(1);
     // Không còn số liệu chưa có bằng chứng, không còn "Vật lý", không lộ mật khẩu
     const text = document.body.textContent ?? '';
-    for (const bad of ['900+', '98%', '4.95', '1,200+', 'x10', 'Vật lý', 'Vật Lý', 'đặt cọc', 'Admin@123456']) expect(text).not.toContain(bad);
+    for (const bad of ['900+', '98%', '4.95', '1,200+', 'x10', '100%', 'Vật lý', 'Vật Lý', 'đặt cọc', 'không mất phí', 'Admin@123456']) expect(text).not.toContain(bad);
+  });
+
+  it('mỗi section có eyebrow + tiêu đề, mỗi tiêu đề tô nổi đúng 1 cụm từ', () => {
+    render(<App />);
+    const h2s = screen.getAllByRole('heading', { level: 2 }).filter((h) => h.closest('main'));
+    expect(h2s.length).toBeGreaterThanOrEqual(7);
+    for (const h of h2s) expect(h.querySelectorAll('.mark').length, h.textContent ?? '').toBe(1);
+    for (const id of ['khoa-hoc', 'lich-khai-giang', 'cach-dang-ky', 'lo-trinh', 've-thay', 'hoi-dap']) {
+      expect(document.getElementById(id), id).not.toBeNull();
+      expect(document.getElementById(id)!.querySelector('.eyebrow'), id).not.toBeNull();
+    }
+  });
+
+  it('menu trên cùng trỏ đúng tới các section có thật', () => {
+    render(<App />);
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
+    for (const a of within(nav).getAllByRole('link')) {
+      const id = a.getAttribute('href')!.slice(1);
+      expect(document.getElementById(id), id).not.toBeNull();
+    }
   });
 
   it('A. Làm test → để lại SĐT → đăng ký thành công (≤ 13 thao tác)', async () => {
@@ -64,7 +96,7 @@ describe('Hành trình phụ huynh', () => {
     const messages = captureZaloMessages();
     const u = countingUser();
     render(<App />);
-    await u.click(screen.getByRole('button', { name: /^Tiểu học/ }));
+    await u.click(screen.getByRole('radio', { name: 'Tiểu học' }));
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(1);
     await u.click(within(cards[0]).getByRole('button', { name: 'Giữ chỗ qua Zalo' }));
@@ -78,11 +110,24 @@ describe('Hành trình phụ huynh', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('giữ ô chat → bấm "Dán"');
   });
 
+  it('B2. Từ lịch ở màn hình đầu → giữ chỗ IC3 (3 thao tác)', async () => {
+    const messages = captureZaloMessages();
+    const u = countingUser();
+    render(<App />);
+    await u.click(screen.getAllByRole('button', { name: 'Giữ chỗ IC3 Spark, khai giảng T7 26/12' })[0]);
+    expect(screen.getByRole('dialog', { name: 'Giữ chỗ khóa IC3 Spark' })).toBeInTheDocument();
+    await u.select(screen.getByLabelText('Con học lớp mấy?'), 'Lớp 5');
+    await u.click(screen.getByRole('button', { name: 'Mở Zalo để giữ chỗ' }));
+    expect(u.actions).toBe(3);
+    await vi.waitFor(() => expect(messages).toHaveLength(1));
+    expect(messages[0]).toContain('IC3 Spark – đợt Khai giảng 26/12');
+  });
+
   it('C. Mạng lỗi khi gửi form → phụ huynh vẫn có đường liên hệ (Zalo), không mất thông tin đã nhập', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
     const user = userEvent.setup();
     render(<App />);
-    await user.click(within(screen.getAllByRole('article')[3]).getByRole('button', { name: 'Xem chương trình chi tiết' }));
+    await user.click(within(screen.getAllByRole('article')[3]).getByRole('button', { name: /^Xem chi tiết khóa/ }));
     await user.click(screen.getByRole('button', { name: 'Để lại SĐT, thầy gọi lại' }));
     await user.type(screen.getByLabelText('Họ tên phụ huynh'), 'Lê Văn Bình');
     await user.type(screen.getByLabelText('Số điện thoại / Zalo'), '0987654321');

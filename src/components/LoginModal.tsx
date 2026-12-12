@@ -48,13 +48,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin
     onClose();
   };
 
-  const field = 'w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-ink focus:border-brand-600';
+  const field = 'w-full min-h-12 rounded-xl border border-control bg-card px-3 text-base text-ink focus:border-brand-600';
 
   return (
     <Modal open onClose={onClose} title={loginTargetRole === 'ADMIN' ? 'Đăng nhập quản trị' : 'Đăng nhập học viên'}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {error && (
-          <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-rose-800">
+          <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-danger">
             {error}
           </p>
         )}

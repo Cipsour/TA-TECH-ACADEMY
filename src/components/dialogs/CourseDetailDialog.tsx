@@ -42,7 +42,7 @@ export const CourseDetailDialog: React.FC<{ courseId: CourseId }> = ({ courseId 
           </ol>
         </div>
 
-        <div className="sticky bottom-0 -mx-5 sm:-mx-7 px-5 sm:px-7 pt-3 pb-1 bg-white border-t border-line grid gap-2 sm:grid-cols-2">
+        <div className="sticky bottom-0 -mx-5 sm:-mx-7 px-5 sm:px-7 pt-3 pb-1 bg-card border-t border-line grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => holdSeat(courseId)} className={buttonClass('zalo', 'md', true)}>
             <MessageCircle className="w-5 h-5" /> Giữ chỗ qua Zalo
           </button>

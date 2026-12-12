@@ -3,10 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e40af" />
+    <meta name="theme-color" content="#f6f3ec" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+    <script>
+      /* Áp giao diện đã lưu trước khi vẽ trang (tránh nháy màu). Key khớp src/lib/theme.ts */
+      try { if (localStorage.getItem("ta-theme") === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').setAttribute("content", "#081526"); } } catch (e) {}
+    </script>
     <title>TA Tech Academy – Lớp Tin học online cùng thầy Tuấn Anh</title>
     <meta name="description" content="Lớp Tin học online cùng thầy Tuấn Anh: IC3 Spark, MOS, lập trình Scratch & Python THCS, luyện thi HSG Tin, AI ứng dụng. Tối đa 5 bạn/lớp, học thử miễn phí, test đầu vào 3 phút." />
     <meta name="keywords" content="TA Tech Academy, thầy Tuấn Anh tin học, học lập trình online cho học sinh, IC3 Spark, MOS, Python, Scratch, HSG Tin học" />
@@ -18,7 +22,7 @@
     <meta property="og:title" content="TA Tech Academy – Lớp Tin học online cùng thầy Tuấn Anh" />
     <meta property="og:description" content="Lớp Tin học online tối đa 5 bạn: IC3, MOS, lập trình THCS, HSG Tin, AI ứng dụng. Cho con làm test 3 phút để nhận gợi ý khóa học." />
   </head>
-  <body class="bg-white text-ink antialiased">
+  <body class="bg-paper text-ink antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -274,3 +274,34 @@ export function earliestUpcoming(list: Offering[] = OFFERINGS, today: string = t
 export function offeringsFor(audience: Audience | 'all', list: Offering[] = OFFERINGS): Offering[] {
   return audience === 'all' ? list : list.filter((o) => o.audiences.includes(audience));
 }
+
+export interface ScheduleRow {
+  offering: Offering;
+  intake: Intake;
+}
+
+/** Các đợt khai giảng còn sắp tới, sớm nhất trước – dùng cho hero và section Lịch khai giảng. */
+export function upcomingSchedule(list: Offering[] = OFFERINGS, today: string = todayVN()): ScheduleRow[] {
+  return list
+    .flatMap((offering) => offering.intakes.filter((i) => intakeStatus(i, today) === 'upcoming').map((intake) => ({ offering, intake })))
+    .sort((a, b) => a.intake.startDate.localeCompare(b.intake.startDate) || a.offering.shortName.localeCompare(b.offering.shortName, 'vi'));
+}
+
+/** Khóa chưa có đợt sắp tới (đang xếp lớp mới). */
+export function arrangingOfferings(list: Offering[] = OFFERINGS, today: string = todayVN()): Offering[] {
+  return list.filter((o) => !nextIntake(o, today));
+}
+
+/** 1500000 → "1,5 triệu"; 2400000 → "2,4 triệu"; 900000 → "900 nghìn". Dùng cho số liệu ngắn. */
+export function formatMillions(n: number): string {
+  if (!Number.isFinite(n) || n < 0) return '';
+  if (n < 1_000_000) return `${Math.round(n / 1000).toLocaleString('vi-VN')} nghìn`;
+  const m = Math.round((n / 1_000_000) * 10) / 10;
+  return `${m.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu`;
+}
+
+/** '2026-12-26' → '26/12' */
+export function formatDayMonth(iso: string): string {
+  const [, m, d] = iso.split('-');
+  return `${d}/${m}`;
+}

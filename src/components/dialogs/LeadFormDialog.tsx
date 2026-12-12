@@ -60,7 +60,7 @@ export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ 
     return (
       <Modal open onClose={closeDialog} title="Đã nhận thông tin">
         <div className="space-y-4 text-center">
-          <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-600" />
+          <CheckCircle2 className="w-14 h-14 mx-auto text-success" />
           <p className="text-lg text-ink-soft">Thầy Tuấn Anh sẽ gọi hoặc nhắn Zalo cho anh/chị để hẹn buổi học thử miễn phí.</p>
           <button type="button" onClick={zaloFallback} className={buttonClass('zalo', 'md', true)}>
             <MessageCircle className="w-5 h-5" /> Nhắn Zalo cho thầy ngay
@@ -71,9 +71,9 @@ export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ 
     );
   }
 
-  const field = 'w-full min-h-12 rounded-xl border bg-white px-3 text-base text-ink focus:border-brand-600';
+  const field = 'w-full min-h-12 rounded-xl border bg-card px-3 text-base text-ink focus:border-brand-600';
   const err = (k: keyof LeadInput) =>
-    errors[k] ? <p id={`lead-${k}-err`} role="alert" className="mt-1.5 font-semibold text-rose-700">{errors[k]}</p> : null;
+    errors[k] ? <p id={`lead-${k}-err`} role="alert" className="mt-1.5 font-semibold text-danger">{errors[k]}</p> : null;
   const aria = (k: keyof LeadInput) => (errors[k] ? { 'aria-invalid': true, 'aria-describedby': `lead-${k}-err` } : {});
 
   return (
@@ -81,7 +81,7 @@ export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ 
       <form onSubmit={submit} noValidate className="space-y-4">
         <p className="text-ink-soft">Điền 3 thông tin, thầy sẽ liên hệ để xếp buổi học thử qua Google Meet.</p>
         {status === 'error' && (
-          <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-rose-800">
+          <div role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-danger">
             Chưa gửi được (mạng hoặc máy chủ lỗi).{' '}
             <button type="button" onClick={zaloFallback} className="font-bold underline cursor-pointer">Nhắn Zalo cho thầy</button> để không bị lỡ.
           </div>
@@ -89,21 +89,21 @@ export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ 
         <div>
           <label htmlFor="lead-name" className="block font-semibold mb-1.5">Họ tên phụ huynh</label>
           <input id="lead-name" autoComplete="name" value={values.name} onChange={(e) => set('name', e.target.value)} maxLength={60}
-            className={`${field} ${errors.name ? 'border-rose-500' : 'border-slate-300'}`} {...aria('name')} />
+            className={`${field} ${errors.name ? 'border-danger' : 'border-control'}`} {...aria('name')} />
           {err('name')}
         </div>
         <div>
           <label htmlFor="lead-phone" className="block font-semibold mb-1.5">Số điện thoại / Zalo</label>
           <input id="lead-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0901 315 275" value={values.phone}
             onChange={(e) => set('phone', e.target.value)} maxLength={20}
-            className={`${field} ${errors.phone ? 'border-rose-500' : 'border-slate-300'}`} {...aria('phone')} />
+            className={`${field} ${errors.phone ? 'border-danger' : 'border-control'}`} {...aria('phone')} />
           {err('phone')}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="lead-grade" className="block font-semibold mb-1.5">Khối lớp</label>
             <select id="lead-grade" value={values.grade} onChange={(e) => set('grade', e.target.value as LeadInput['grade'])}
-              className={`${field} ${errors.grade ? 'border-rose-500' : 'border-slate-300'}`} {...aria('grade')}>
+              className={`${field} ${errors.grade ? 'border-danger' : 'border-control'}`} {...aria('grade')}>
               <option value="">— Chọn —</option>
               {GRADE_OPTIONS.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
@@ -111,7 +111,7 @@ export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ 
           </div>
           <div>
             <label htmlFor="lead-course" className="block font-semibold mb-1.5">Khóa quan tâm</label>
-            <select id="lead-course" value={values.desiredCourse} onChange={(e) => set('desiredCourse', e.target.value)} className={`${field} border-slate-300`}>
+            <select id="lead-course" value={values.desiredCourse} onChange={(e) => set('desiredCourse', e.target.value)} className={`${field} border-control`}>
               {courseOptions.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>

@@ -1,53 +1,117 @@
 @import "tailwindcss";
 
 /* =========================================================
-   TA Tech Academy – Design tokens
-   Nền sáng, tương phản cao (AA), chữ thân ≥ 16px, nút ≥ 48px.
-   Đổi màu thương hiệu: chỉ sửa các biến dưới đây.
+   TA Tech Academy – Design tokens v2 (docs/design/UI-SPEC-v2.md)
+   Nền kem + chữ xanh đen + 1 màu nhấn xanh dương TA.
+   Có 2 giao diện: sáng (mặc định) và tối – đổi bằng <html data-theme="dark">.
+   Mọi cặp chữ/nền ≥ 4.5:1 (WCAG AA), số đo nằm cạnh từng biến.
    ========================================================= */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 @theme {
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /* Màu thương hiệu */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
-  --color-brand-900: #172554;
+  /* Nền */
+  --color-paper: #f6f3ec;
+  --color-paper-sunken: #ede7da;
+  --color-card: #fffdf8;
 
-  /* CTA chính: vàng cam + chữ tối (tương phản ~10:1) */
-  --color-cta-300: #fcd34d;
-  --color-cta-400: #fbbf24;
-  --color-cta-500: #f59e0b;
+  /* Chữ */
+  --color-ink: #0f1b2d;        /* 15.6:1 trên paper */
+  --color-ink-soft: #334155;   /*  9.3:1 */
+  --color-ink-muted: #4a5568;  /*  6.8:1 */
 
-  /* Zalo */
+  /* Đường kẻ & viền điều khiển */
+  --color-rule: #ddd5c4;
+  --color-control: #857b69;    /* 4.1:1 – viền ô nhập, nút viền */
+
+  /* Màu nhấn duy nhất */
+  --color-accent: #1d4ed8;       /* nền nút chính; chữ on-accent 6.7:1 */
+  --color-accent-hover: #1e3a8a;
+  --color-accent-ink: #1e40af;   /* link, nhãn, số liệu – 7.9:1 */
+  --color-accent-soft: #e6edfb;  /* nền nhạt khi chọn */
+  --color-on-accent: #ffffff;
+  --color-highlight: #bfdbfe;    /* dải bút dạ quang sau cụm từ */
+
+  /* Trạng thái */
+  --color-success: #15803d;
+  --color-success-soft: #e3f3e8;
+  --color-warn: #b45309;
+  --color-warn-soft: #fbefdc;
+  --color-danger: #b91c1c;
+
+  /* Zalo – chỉ dùng cho nút Zalo */
   --color-zalo-500: #0068ff;
   --color-zalo-600: #0052cc;
 
-  /* Chữ & nền */
-  --color-ink: #0f172a;
-  --color-ink-soft: #334155;
-  --color-ink-muted: #475569;
-  --color-line: #e2e8f0;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
+  /* Tên cũ (giữ để các dialog không phải sửa hàng loạt) */
+  --color-brand-50: #e6edfb;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-brand-900: #0f1b2d;
+  --color-line: #ddd5c4;
+  --color-surface: #fffdf8;
+  --color-surface-muted: #ede7da;
+
+  --radius-btn: 10px;
+  --radius-row: 14px;
+  --radius-card: 20px;
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* Giao diện tối */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #081526;
+  --color-paper-sunken: #0b1c31;
+  --color-card: #0e2139;
+  --color-ink: #efe7d4;        /* 14.9:1 */
+  --color-ink-soft: #c9d2de;   /* 12.0:1 */
+  --color-ink-muted: #9eabbc;  /*  7.9:1 */
+  --color-rule: #1e3350;
+  --color-control: #61799c;    /* 3.7:1 */
+  --color-accent: #60a5fa;     /* chữ on-accent 7.3:1 */
+  --color-accent-hover: #93c5fd;
+  --color-accent-ink: #93c5fd; /* 10.2:1 */
+  --color-accent-soft: #13294a;
+  --color-on-accent: #061323;
+  --color-highlight: #1e3a8a;  /* chữ ink trên dải 8.4:1 */
+  --color-success: #4ade80;
+  --color-success-soft: #0f2e24;
+  --color-warn: #fbbf24;
+  --color-warn-soft: #2e2410;
+  --color-danger: #f87171;
+  --color-brand-50: #13294a;
+  --color-brand-100: #1b335a;
+  --color-brand-600: #60a5fa;
+  --color-brand-700: #93c5fd;
+  --color-brand-900: #efe7d4;
+  --color-line: #1e3350;
+  --color-surface: #0e2139;
+  --color-surface-muted: #0b1c31;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    color-scheme: light;
   }
   body {
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.65;
+    background: var(--color-paper);
+    color: var(--color-ink);
   }
   /* Neo section không bị header sticky che */
   section[id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 4.5rem;
   }
   :focus-visible {
-    outline: 3px solid var(--color-brand-600);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -60,5 +124,37 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@layer components {
+  /* Dải bút dạ quang – mỗi tiêu đề chỉ 1 cụm */
+  .mark {
+    background-image: linear-gradient(
+      transparent 58%,
+      var(--color-highlight) 58%,
+      var(--color-highlight) 94%,
+      transparent 94%
+    );
+    padding-inline: 0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* Nhãn nhỏ phía trên tiêu đề */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--color-ink-muted);
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-muted);
   }
 }

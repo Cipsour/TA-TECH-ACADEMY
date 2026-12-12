@@ -6,8 +6,8 @@ import { SiteActionsProvider, useSiteActions } from './context/SiteActions';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { HeroSection } from './components/home/HeroSection';
-import { QuickAnswers } from './components/home/QuickAnswers';
 import { CoursesSection } from './components/home/CoursesSection';
+import { ScheduleSection } from './components/home/ScheduleSection';
 import { HowItWorks } from './components/home/HowItWorks';
 import { ThcsRoadmap } from './components/home/ThcsRoadmap';
 import { TeacherSection } from './components/home/TeacherSection';
@@ -30,14 +30,14 @@ const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void;
   const { dialog } = useSiteActions();
   return (
     <>
-      <a href="#noi-dung" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold">
+      <a href="#noi-dung" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-card focus:text-ink focus:px-4 focus:py-2 focus:font-bold">
         Bỏ qua tới nội dung
       </a>
       <SiteHeader />
       <main id="noi-dung">
         <HeroSection />
-        <QuickAnswers />
         <CoursesSection />
+        <ScheduleSection />
         <HowItWorks />
         <ThcsRoadmap />
         <StudentProjects />
@@ -89,7 +89,7 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-ink">
+    <div className="min-h-screen bg-paper text-ink">
       {role === 'VISITOR' ? (
         <SiteActionsProvider>
           <PublicSite onStudentArea={goStudent} onAdminArea={goAdmin} overlayOpen={isLoginModalOpen} />

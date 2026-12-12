@@ -5,7 +5,8 @@
 
 export interface HeroCopy {
   eyebrow: string;
-  headline: string;
+  /** Tiêu đề H1 – `highlight` phải là một cụm nằm trong `title` */
+  title: string;
   highlight: string;
   sub: string;
   primaryCta: string;
@@ -14,16 +15,16 @@ export interface HeroCopy {
 
 export const HERO_VARIANTS = {
   A: {
-    eyebrow: 'Lớp online tối đa 5 bạn · Học thử miễn phí',
-    headline: 'Con tự làm game và app đầu tiên –',
-    highlight: 'học Tin học cùng thầy Tuấn Anh',
-    sub: 'IC3, MOS, Lập trình THCS, HSG Tin và AI ứng dụng. Học qua Google Meet, thầy kèm từng bạn, mỗi học phần có sản phẩm cụ thể.',
+    eyebrow: 'Tin học · Lập trình · Chứng chỉ — Lớp 3–12',
+    title: 'Con học Tin học đúng lộ trình.',
+    highlight: 'đúng lộ trình',
+    sub: 'IC3, MOS, lập trình THCS, HSG Tin và AI ứng dụng. Học online qua Google Meet, lớp tối đa 5 bạn, thầy Tuấn Anh kèm từng bạn và mỗi học phần có sản phẩm cụ thể.',
     primaryCta: 'Cho con làm test 3 phút',
     secondaryCta: 'Hỏi qua Zalo',
   },
   B: {
     eyebrow: 'Online qua Google Meet · Tối đa 5 bạn/lớp',
-    headline: 'Học Tin học bằng cách',
+    title: 'Học Tin học bằng cách làm sản phẩm thật.',
     highlight: 'làm sản phẩm thật',
     sub: 'Từ chứng chỉ IC3/MOS đến lập trình game, app Python và luyện thi HSG. Thầy theo sát từng bạn trong lớp nhỏ.',
     primaryCta: 'Xem con hợp khóa nào (3 phút)',
@@ -31,8 +32,8 @@ export const HERO_VARIANTS = {
   },
   C: {
     eyebrow: 'Test đầu vào miễn phí · Học thử miễn phí',
-    headline: 'Chưa biết con hợp khóa nào?',
-    highlight: 'Làm test 3 phút, thầy gợi ý lộ trình',
+    title: 'Chưa biết con hợp khóa nào? Làm test 3 phút.',
+    highlight: 'Làm test 3 phút',
     sub: '6 câu hỏi ngắn về khối lớp, mục tiêu và nền tảng của con. Có gợi ý khóa học ngay khi làm xong.',
     primaryCta: 'Làm test đầu vào miễn phí',
     secondaryCta: 'Nhắn thầy qua Zalo',

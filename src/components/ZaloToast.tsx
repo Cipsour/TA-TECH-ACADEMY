@@ -28,7 +28,7 @@ export const ZaloToast: React.FC = () => {
   if (!detail) return null;
 
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-3 bottom-24 z-[70] mx-auto max-w-md rounded-2xl border-2 border-zalo-500 bg-white p-4 text-base text-ink shadow-2xl sm:bottom-6">
+    <div role="status" aria-live="polite" className="fixed inset-x-3 bottom-24 z-[70] mx-auto max-w-md rounded-2xl border-2 border-zalo-500 bg-card p-4 text-base text-ink shadow-2xl sm:bottom-6">
       {detail.copied ? (
         <p className="font-semibold">
           Đã sao chép tin nhắn. Trong Zalo, <span className="text-zalo-600">giữ ô chat → bấm "Dán"</span> rồi gửi.

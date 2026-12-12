@@ -53,14 +53,14 @@ export const HoldSeatDialog: React.FC<{ courseId: CourseId }> = ({ courseId }) =
             onChange={(e) => { setGrade(e.target.value); setError(''); }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'hold-grade-err' : undefined}
-            className="w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base text-ink focus:border-brand-600"
+            className="w-full min-h-12 rounded-xl border border-control bg-card px-3 text-base text-ink focus:border-brand-600"
           >
             <option value="">— Chọn khối lớp —</option>
             {offering.grades.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
           </select>
-          {error && <p id="hold-grade-err" role="alert" className="mt-1.5 font-semibold text-rose-700">{error}</p>}
+          {error && <p id="hold-grade-err" role="alert" className="mt-1.5 font-semibold text-danger">{error}</p>}
         </div>
         <button type="submit" className={buttonClass('zalo', 'lg', true)}>
           <MessageCircle className="w-5 h-5" /> Mở Zalo để giữ chỗ

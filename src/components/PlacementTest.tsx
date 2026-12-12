@@ -154,7 +154,7 @@ export const PlacementTest: React.FC<PlacementTestProps> = ({ onClose, onRequest
               Câu {step + 1}/{QUESTIONS.length} · khoảng 3 phút
             </p>
             <div className="mt-2 h-2.5 w-full rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={QUESTIONS.length} aria-valuenow={step}>
-              <div className="h-2.5 rounded-full bg-cta-400 transition-all" style={{ width: `${(step / QUESTIONS.length) * 100}%` }} />
+              <div className="h-2.5 rounded-full bg-accent transition-all" style={{ width: `${(step / QUESTIONS.length) * 100}%` }} />
             </div>
           </div>
           <h3 className="text-xl sm:text-2xl font-extrabold leading-snug" aria-live="polite">{q.title}</h3>
@@ -165,7 +165,7 @@ export const PlacementTest: React.FC<PlacementTestProps> = ({ onClose, onRequest
                 type="button"
                 onClick={() => choose(opt.value)}
                 className={`w-full min-h-14 text-left rounded-2xl border-2 px-4 py-3 text-lg font-semibold transition-colors cursor-pointer ${
-                  answers[q.key] === opt.value ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-line bg-white hover:border-brand-600'
+                  answers[q.key] === opt.value ? 'border-accent bg-accent-soft text-ink' : 'border-line bg-card hover:border-control'
                 }`}
               >
                 {opt.label}
@@ -199,7 +199,7 @@ const TestResult: React.FC<TestResultProps> = ({ rec, placement, onRequestCallba
   return (
     <div className="space-y-5">
       <div>
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-bold text-emerald-800">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 font-bold text-success">
           <CheckCircle2 className="w-5 h-5" /> Kết quả test
         </p>
         <h3 className="mt-3 text-2xl font-extrabold">Gợi ý cho con: {courseName}</h3>

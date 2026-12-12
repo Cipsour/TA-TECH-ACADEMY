@@ -60,7 +60,7 @@ describe('CoursesSection – khóa học & lịch', () => {
     vi.setSystemTime(new Date('2027-03-01T03:00:00Z'));
     renderWithSite(<CoursesSection />);
     expect(screen.getAllByText('Đang xếp lớp')).toHaveLength(5);
-    expect(screen.getAllByText('Đợt kế tiếp: nhắn Zalo để được báo')).toHaveLength(5);
+    expect(screen.getAllByText(/nhắn Zalo để được báo/)).toHaveLength(5);
   });
 });
 
@@ -101,7 +101,7 @@ describe('CourseDetailDialog', () => {
   it('xem chương trình: có học phí đầy đủ, nội dung học phần, và 2 hành động', async () => {
     const user = userEvent.setup();
     renderWithSite(<CoursesSection />);
-    await user.click(within(screen.getAllByRole('article')[1]).getByRole('button', { name: 'Xem chương trình chi tiết' }));
+    await user.click(within(screen.getAllByRole('article')[1]).getByRole('button', { name: /^Xem chi tiết khóa/ }));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Nội dung chương trình')).toBeInTheDocument();
     expect(within(dialog).getByText('Học phí')).toBeInTheDocument();

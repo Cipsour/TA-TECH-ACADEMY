@@ -227,9 +227,9 @@ Mobile:
 - [ ] 107 test hiện có vẫn pass; Playwright đi hết 3 hành trình phụ huynh (A, B, C).
 - [ ] LCP < 2.5s trên mạng 4G; tổng dung lượng font < 120KB.
 
-## 9. Cần anh quyết định
+## 9. Đã chốt (12/12/2026)
 
-1. Màu nhấn: **A. xanh dương TA** (đề xuất) hay **B. xanh ngọc** giống trang mẫu?
-2. Font tiêu đề: **Fraunces (serif)** như trang mẫu, hay giữ **Be Vietnam Pro đậm**?
-3. Có làm thêm bản tối không, hay chỉ nền sáng?
-4. Hàng "MỘT VÀI CON SỐ" ở phần Về thầy: anh cung cấp số liệu thật (số năm dạy, số học sinh, giải thưởng). Chưa có thì ẩn hàng này.
+1. Màu nhấn: **xanh dương TA** (`#1D4ED8`).
+2. Font tiêu đề: **Fraunces**.
+3. **Có cả nền sáng và nền tối.** Mặc định nền sáng; nút đổi nền nằm trên header (desktop) và trong menu (mobile); lựa chọn được lưu trong `localStorage['ta-theme']`.
+4. Hàng "Một vài con số": dùng **số liệu tạm**, ít và chỉ lấy dữ kiện đã biết chắc (`src/data/teacher.ts`, `provisional: true`). Khi có số thật thì thay trong file đó.

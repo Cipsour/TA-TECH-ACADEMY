@@ -11,7 +11,7 @@ interface PendingValueProps {
 export const PendingValue: React.FC<PendingValueProps> = ({ field, fallback }) => {
   if (import.meta.env.DEV) {
     return (
-      <span className="inline-block rounded bg-rose-50 border border-rose-400 px-1.5 py-0.5 text-sm font-bold text-rose-800">
+      <span className="inline-block rounded bg-warn-soft border border-warn px-1.5 py-0.5 text-sm font-bold text-warn">
         [CẦN XÁC NHẬN: {field}]
       </span>
     );

@@ -5,25 +5,22 @@ import { useSiteActions } from '../../context/SiteActions';
 import { Section } from '../ui/Section';
 import { buttonClass } from '../ui/Button';
 
-const STEPS = [
-  { title: 'Làm test 3 phút', text: '6 câu hỏi ngắn, có gợi ý khóa và điểm bắt đầu ngay khi làm xong.' },
-  { title: 'Học thử miễn phí', text: `1 buổi qua ${LEARNING_MODE.platform} để con làm quen thầy và cách học.` },
-  { title: 'Chọn lớp & đóng phí', text: 'Đóng theo khóa, học phần hoặc tháng – không phải đóng trước cả lộ trình.' },
-  { title: 'Học và làm sản phẩm', text: `Lớp tối đa ${LEARNING_MODE.maxClassSize} bạn, cuối mỗi học phần con có sản phẩm hoặc bài thi thử.` },
-];
+export const STEPS = [
+  { title: 'Làm test 3 phút', text: '6 câu hỏi ngắn về khối lớp, mục tiêu và nền tảng. Có gợi ý khóa và điểm bắt đầu ngay khi làm xong.' },
+  { title: 'Học thử miễn phí', text: `1 buổi qua ${LEARNING_MODE.platform} để con làm quen thầy và cách học trước khi quyết định.` },
+  { title: 'Chọn lớp & bắt đầu', text: `Đóng phí theo khóa, học phần hoặc tháng. Lớp tối đa ${LEARNING_MODE.maxClassSize} bạn, mỗi học phần có sản phẩm cụ thể.` },
+] as const;
 
 export const HowItWorks: React.FC = () => {
   const { startTest } = useSiteActions();
   return (
-    <Section id="cach-dang-ky" eyebrow="Cách đăng ký" title="4 bước, bắt đầu miễn phí">
-      <ol className="grid gap-4 md:grid-cols-4">
+    <Section id="cach-dang-ky" eyebrow="Cách đăng ký" title="3 bước, không cần đến trung tâm" highlight="3 bước">
+      <ol className="grid gap-5 md:grid-cols-3">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="rounded-3xl border border-line p-5">
-            <span className="w-10 h-10 rounded-full bg-brand-700 text-white font-extrabold flex items-center justify-center" aria-hidden="true">
-              {i + 1}
-            </span>
-            <p className="mt-3 text-lg font-extrabold text-ink">{s.title}</p>
-            <p className="text-ink-soft">{s.text}</p>
+          <li key={s.title} className="rounded-[20px] border border-rule bg-card p-6">
+            <p className="eyebrow text-accent-ink">Bước {i + 1}</p>
+            <p className="mt-2 font-display text-2xl font-semibold text-ink">{s.title}</p>
+            <p className="mt-2 text-ink-muted">{s.text}</p>
           </li>
         ))}
       </ol>
