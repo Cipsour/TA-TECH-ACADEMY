@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { UserRole } from './types';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { IntroVideo } from './components/IntroVideo';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { WorkflowSection } from './components/WorkflowSection';
 import { RoadmapTimeline } from './components/RoadmapTimeline';
@@ -112,6 +113,7 @@ const MainLayout: React.FC = () => {
                   onOpenBookingModal={handleOpenBookingModal}
                   onNavigateRoadmap={() => handleNavigateTab('roadmap')} 
                 />
+                <IntroVideo onOpenRegisterModal={handleOpenRegisterModal} />
                 <WhyChooseUs onOpenRegisterModal={() => handleOpenRegisterModal()} />
                 <WorkflowSection onOpenRegisterModal={handleOpenRegisterModal} />
                 <CourseCatalog onOpenRegisterModal={handleOpenRegisterModal} />
