@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { Alert, Card, EmptyState, PageHeader, Spinner } from '../../components/ui';
 import { t } from '../../i18n';
 import { useDashboard, useMe } from '../../lib/queries';
+import { fmt, fmtScore } from '../../lib/format';
+import { StatusBadge } from '../../components/StatusBadge';
 import { errorMessage } from '../../lib/api';
 import type { ClassSummary } from '../../lib/types';
 import { JoinClassForm } from './JoinClassForm';
@@ -24,7 +26,7 @@ export function DashboardPage() {
       </Alert>
     );
   }
-  const { classes, unreadNotifications } = dash.data;
+  const { classes, unreadNotifications, dueSoon, recentlyGraded } = dash.data;
 
   if (isStaff) {
     return (
@@ -58,7 +60,25 @@ export function DashboardPage() {
       <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
         <Card>
           <h2 className="mb-3 font-display text-2xl font-semibold">{t('dashboard.dueSoon')}</h2>
-          <EmptyState>{t('dashboard.dueSoonEmpty')}</EmptyState>
+          {dueSoon.length === 0 ? <EmptyState>{t('dashboard.dueSoonEmpty')}</EmptyState> : (
+            <ul className="flex flex-col gap-2">
+              {dueSoon.map((r) => (
+                <li key={r.targetId}>
+                  <Link to={`/bai-tap/${r.targetId}`} className={`flex min-h-12 flex-col gap-1 rounded-[var(--radius-row)] border px-4 py-3 hover:border-accent ${r.urgent ? 'border-danger bg-danger-soft' : 'border-rule'}`}>
+                    <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{r.title}</span><StatusBadge status={r.status} label={r.statusLabel} /></span>
+                    <span className={`meta ${r.urgent ? 'font-semibold text-danger' : ''}`}>{t('status.dueAt', { when: fmt(r.dueAt) })}{r.urgent ? ` · ${t('status.overdueSoon')}` : ''}{r.className ? ` · ${r.className}` : ''}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3"><Link to="/bai-tap" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline">{t('dashboard.allAssignments')}</Link></p>
+          <h2 className="mt-6 mb-3 font-display text-2xl font-semibold">{t('dashboard.recentlyGraded')}</h2>
+          {recentlyGraded.length === 0 ? <EmptyState>{t('dashboard.recentEmpty')}</EmptyState> : (
+            <ul className="flex flex-col">
+              {recentlyGraded.map((g) => <li key={g.targetId}><Link to={`/bai-tap/${g.targetId}`} className="flex min-h-12 items-center justify-between gap-3 border-b border-rule py-2 hover:bg-accent-soft"><span>{g.title}</span><span className="font-semibold">{fmtScore(g.score, g.scale)}</span></Link></li>)}
+            </ul>
+          )}
         </Card>
         <Card>
           <h2 className="mb-3 font-display text-2xl font-semibold">{t('dashboard.myClasses')}</h2>

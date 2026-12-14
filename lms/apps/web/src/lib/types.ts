@@ -40,8 +40,8 @@ export interface ClassDetail {
 
 export interface Dashboard {
   classes: ClassSummary[];
-  dueSoon: unknown[];
-  recentlyGraded: unknown[];
+  dueSoon: import('./learning').DueRow[];
+  recentlyGraded: Array<{ targetId: string; title: string; score: number | null; scale: import('./learning').Scale; releasedAt: string }>;
   unreadNotifications: number;
 }
 

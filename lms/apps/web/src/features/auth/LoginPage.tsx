@@ -7,6 +7,9 @@ import type { z } from 'zod';
 import { Alert, Button, Card, Checkbox, TextField } from '../../components/ui';
 import { t } from '../../i18n';
 import { useLogin, useMe } from '../../lib/queries';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../lib/api';
+import type { MessageKey } from '../../i18n';
 import { ApiRequestError, errorMessage } from '../../lib/api';
 
 type FormValues = z.input<typeof loginSchema>;
@@ -18,6 +21,9 @@ export function LoginPage() {
   const { data: me } = useMe();
   const login = useLogin();
   const [showPassword, setShowPassword] = useState(false);
+  const providers = useQuery({ queryKey: ['providers'], queryFn: () => api<{ google: boolean }>('/auth/providers'), staleTime: 300_000 });
+  const [consent, setConsent] = useState(false);
+  const urlError = params.get('error');
   const embedded = typeof navigator !== 'undefined' && isEmbeddedBrowser(navigator.userAgent);
 
   const form = useForm<FormValues>({
@@ -53,6 +59,7 @@ export function LoginPage() {
           <p className="mt-2 mb-5 text-ink-soft">{t('login.lead')}</p>
 
           {embedded && <EmbeddedNotice />}
+          {urlError && <div className="mb-4"><Alert tone="danger">{t(`login.error.${urlError}` as MessageKey, undefined) }</Alert></div>}
 
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
             <TextField
@@ -85,6 +92,14 @@ export function LoginPage() {
               {login.isPending ? t('login.submitting') : t('login.submit')}
             </Button>
           </form>
+          {providers.data?.google && !embedded && (
+            <div className="mt-5 border-t border-rule pt-5">
+              <p className="mb-3 text-center text-ink-muted">{t('login.or')}</p>
+              <Checkbox label={t('login.googleConsent')} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <a href={`/api/v1/auth/google/start?consent=${consent ? '1' : '0'}`} className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-[var(--radius-btn)] border border-control bg-card px-5 font-semibold hover:bg-paper-sunken">{t('login.google')}</a>
+              <p className="mt-2 text-sm"><a className="text-accent-ink underline" href="/quyen-rieng-tu">{t('nav.privacy')}</a></p>
+            </div>
+          )}
           <p className="mt-5 text-sm text-ink-muted">{t('login.forgot')}</p>
         </Card>
       </div>

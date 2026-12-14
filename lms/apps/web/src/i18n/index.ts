@@ -7,7 +7,7 @@ import { vi } from './vi';
 export type MessageKey = keyof typeof vi;
 
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
-  const template: string = vi[key];
+  const template: string = vi[key] ?? vi['common.error'];
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? `{${k}}`));
 }

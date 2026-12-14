@@ -5,6 +5,8 @@ import { QrCode } from '../../components/QrCode';
 import { t } from '../../i18n';
 import { useClass, useDecideEnrollments, useResetClassPasswords, useResetPasswords } from '../../lib/queries';
 import { errorMessage } from '../../lib/api';
+import { useClassTargets } from '../../lib/learning';
+import { fmt } from '../../lib/format';
 import { slipStore } from '../../lib/slipStore';
 import type { ClassMember } from '../../lib/types';
 
@@ -38,11 +40,12 @@ export function ClassPage() {
       </Link>
       <PageHeader eyebrow={t(`create.type.${c.type}`)} title={c.name} lead={c.course?.title} />
 
-      {!staff && (
-        <Card>
-          <EmptyState>{t('dashboard.dueSoonEmpty')}</EmptyState>
-        </Card>
-      )}
+      <div className="mb-5 flex flex-wrap gap-2">
+        {c.course && <Link to={`/khoa/${c.course.id}`} className="inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-control bg-card px-5 font-semibold hover:bg-paper-sunken">{t('cls.course')}</Link>}
+        {staff && <Link to={`/lop/${id}/bang-diem`} className="inline-flex min-h-12 items-center rounded-[var(--radius-btn)] border border-control bg-card px-5 font-semibold hover:bg-paper-sunken">{t('cls.gradebook')}</Link>}
+        {admin && <Link to={`/bai-tap/tao-moi?lop=${id}`} className="inline-flex min-h-12 items-center rounded-[var(--radius-btn)] bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover">{t('cls.newAssignment')}</Link>}
+      </div>
+      <ClassAssignments classId={id} staff={staff} />
 
       {staff && (
         <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
@@ -151,5 +154,28 @@ function MemberRow({ m, canReset, onReset }: { m: ClassMember; canReset: boolean
         </Button>
       )}
     </li>
+  );
+}
+
+function ClassAssignments({ classId, staff }: { classId: string; staff: boolean }) {
+  const q = useClassTargets(classId);
+  if (q.isLoading) return <Spinner label={t('common.loading')} />;
+  const items = q.data ?? [];
+  return (
+    <Card className="mb-5">
+      <h2 className="mb-3 font-display text-2xl font-semibold">{t('cls.assignments')}</h2>
+      {items.length === 0 ? <EmptyState>{t('cls.noAssignments')}</EmptyState> : (
+        <ul className="flex flex-col gap-2">
+          {items.map((i) => (
+            <li key={i.targetId}>
+              <Link to={staff ? `/bai-tap/${i.targetId}/nop` : `/bai-tap/${i.targetId}`} className="flex min-h-12 flex-col gap-0.5 rounded-[var(--radius-row)] border border-rule px-4 py-2 hover:border-accent">
+                <span className="font-semibold">{i.title}{i.status === 'DRAFT' && <span className="meta text-warn"> · {t('course.status.DRAFT')}</span>}</span>
+                <span className="meta">{t('status.dueAt', { when: fmt(i.dueAt) })}{staff ? ` · ${t('cls.submittedCount', { n: Number(i.submittedCount ?? 0), r: Number(i.returnedCount ?? 0) })}` : ` · ${String(i.myStatusLabel ?? '')}`}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
