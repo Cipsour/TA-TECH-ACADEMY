@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Token màu/chữ lấy từ web chính (docs/design/UI-SPEC-v2.md) – bản sáng.
+   Mọi cặp chữ/nền ≥ 4.5:1 (WCAG AA). */
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --color-paper: #f6f3ec;
+  --color-paper-sunken: #ede7da;
+  --color-card: #fffdf8;
+  --color-ink: #0f1b2d;        /* 15.6:1 */
+  --color-ink-soft: #334155;   /*  9.3:1 */
+  --color-ink-muted: #4a5568;  /*  6.8:1 */
+  --color-rule: #ddd5c4;
+  --color-control: #857b69;    /* 4.1:1 – viền ô nhập */
+  --color-accent: #1d4ed8;     /* chữ trắng trên nút 6.7:1 */
+  --color-accent-hover: #1e3a8a;
+  --color-accent-ink: #1e40af; /* 7.9:1 */
+  --color-accent-soft: #e6edfb;
+  --color-on-accent: #ffffff;
+  --color-highlight: #bfdbfe;
+  --color-success: #15803d;
+  --color-success-soft: #e3f3e8;
+  --color-warn: #b45309;
+  --color-warn-soft: #fbefdc;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fbe4e4;
+
+  --radius-btn: 10px;
+  --radius-row: 14px;
+  --radius-card: 20px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-muted);
+  }
+}
+
+/* In phiếu đăng nhập: chỉ in vùng .print-area, khổ A4, 8 phiếu/trang */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .slip { break-inside: avoid; }
+}

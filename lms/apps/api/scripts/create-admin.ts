@@ -1,6 +1,6 @@
 /**
  * Tạo hoặc cập nhật tài khoản admin (thầy Tuấn Anh). Chạy trên VPS:
- *   pnpm --filter @ta-lms/api seed:admin -- --username tuananh --name "Thầy Tuấn Anh"
+ *   pnpm --filter @ta-lms/api seed:admin --username tuananh --name "Thầy Tuấn Anh"
  * Mật khẩu nhập từ biến môi trường ADMIN_PASSWORD (không đưa vào lịch sử lệnh): >= 12 ký tự.
  */
 import { parseArgs } from 'node:util';
@@ -8,7 +8,7 @@ import { createPrisma } from '../src/lib/prisma';
 import { hashPassword } from '../src/lib/password';
 import { loadEnv } from '../src/config/env';
 
-const { values } = parseArgs({ options: { username: { type: 'string' }, name: { type: 'string' }, email: { type: 'string' } } });
+const { values } = parseArgs({ args: process.argv.slice(2).filter((a) => a !== '--'), options: { username: { type: 'string' }, name: { type: 'string' }, email: { type: 'string' } } });
 const username = values.username?.trim().toLowerCase();
 const fullName = values.name?.trim();
 const password = process.env.ADMIN_PASSWORD;

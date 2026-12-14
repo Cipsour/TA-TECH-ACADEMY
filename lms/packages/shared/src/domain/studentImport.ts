@@ -27,7 +27,7 @@ export const MAX_IMPORT_ROWS = 500;
 
 /** Tách CSV có hỗ trợ ô trong ngoặc kép ("Nguyễn, Văn A") và "" bên trong ô. */
 export function parseCsv(text: string): string[][] {
-  const src = text.replace(/^﻿/, '');
+  const src = text.replace(/^\uFEFF/, '');
   const firstLine = src.split(/\r?\n/, 1)[0] ?? '';
   const delimiter = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
   const rows: string[][] = [];

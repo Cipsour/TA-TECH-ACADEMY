@@ -1,0 +1,43 @@
+name: LMS CI
+
+on:
+  push:
+    paths: ['lms/**', '.github/workflows/lms-ci.yml']
+  pull_request:
+    paths: ['lms/**', '.github/workflows/lms-ci.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lms
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lms
+          POSTGRES_PASSWORD: lms_ci
+          POSTGRES_DB: lms_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lms" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgresql://lms:lms_ci@localhost:5432/lms_test
+      DATABASE_URL: postgresql://lms:lms_ci@localhost:5432/lms_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: lms/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: lms/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm --filter @ta-lms/web build
+      - run: pnpm --filter @ta-lms/api build

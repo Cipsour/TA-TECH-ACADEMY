@@ -1,0 +1,23 @@
+# LMS API – build trong container, chạy bằng user không phải root.
+FROM node:22-bookworm-slim AS build
+RUN corepack enable
+WORKDIR /app
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/api/prisma apps/api/prisma
+RUN pnpm install --frozen-lockfile --filter @ta-lms/api...
+COPY packages/shared packages/shared
+COPY apps/api apps/api
+# deploy --prod: chỉ dist/ + prisma/ (trường "files") và dependency production; postinstall sinh Prisma Client.
+RUN pnpm --filter @ta-lms/api build && pnpm --filter @ta-lms/api deploy --prod --legacy /out
+
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /out .
+USER node
+EXPOSE 4000
+# Migration chạy riêng trước khi khởi động: docker compose run --rm api npx prisma migrate deploy
+CMD ["node", "--enable-source-maps", "dist/server.js"]

@@ -1,0 +1,53 @@
+# LMS trên VPS: Postgres + Redis + API. SPA build tĩnh do Nginx của VPS phục vụ.
+# Chạy: docker compose -f docker/compose.yml --env-file docker/.env up -d
+name: ta-lms
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lms
+      POSTGRES_USER: lms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lms -d lms"]
+      interval: 10s
+      retries: 5
+    # Không mở cổng ra ngoài; backup chạy bằng docker exec.
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://lms:${POSTGRES_PASSWORD}@postgres:5432/lms
+      CORS_ORIGINS: https://lms.tuananhtinhoc.info.vn,https://tuananhtinhoc.info.vn,https://www.tuananhtinhoc.info.vn
+      COOKIE_DOMAIN: .tuananhtinhoc.info.vn
+      TRUST_PROXY: 1
+      LOG_LEVEL: info
+    # Chỉ nghe trên localhost của VPS; Nginx reverse proxy vào.
+    ports:
+      - "127.0.0.1:4000:4000"
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+volumes:
+  pgdata:
+  redisdata:
