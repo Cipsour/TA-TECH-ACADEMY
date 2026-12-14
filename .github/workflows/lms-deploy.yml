@@ -1,0 +1,26 @@
+name: LMS Deploy
+
+# Chạy tay (Actions → LMS Deploy → Run workflow). Cần 3 secret trong Settings → Secrets:
+#   VPS_HOST, VPS_USER, VPS_SSH_KEY (khoá riêng chỉ dùng cho deploy). Biến VPS_PATH: đường dẫn repo trên VPS.
+on:
+  workflow_dispatch:
+
+concurrency: lms-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Triển khai qua SSH
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER_NAME: ${{ secrets.VPS_USER }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          REPO_PATH: ${{ vars.VPS_PATH }}
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new "$USER_NAME@$HOST" "cd '$REPO_PATH' && bash lms/scripts/deploy.sh"
+      - name: Kiểm tra sau triển khai
+        run: |
+          curl -fsS https://lms.tuananhtinhoc.info.vn/api/v1/health

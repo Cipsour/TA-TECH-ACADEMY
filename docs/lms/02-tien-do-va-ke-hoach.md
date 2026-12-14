@@ -43,6 +43,17 @@ Cập nhật: 14/12/2026. Lịch theo `01-quyet-dinh.md` (thí điểm 22/02/202
 - [ ] Load test: 40 HS nộp file 10 MB cùng lúc
 - [ ] Chạy 10 kịch bản nghiệm thu mục 11 SRS; hướng dẫn 1 trang cho HS
 
+## Tự động hoá đã có
+
+| Việc | Lệnh | Ghi chú |
+|---|---|---|
+| Kiểm tra code (typecheck, lint, test) | `pnpm check` (trong `lms/`); CI tự chạy khi push | |
+| Cài VPS lần đầu (Docker, Nginx, SSL, DB, backup cron, tạo admin) | `bash lms/scripts/setup-vps.sh` | Chạy lại an toàn |
+| Triển khai bản mới | `bash lms/scripts/deploy.sh` | Backup DB → build → migrate → kiểm tra sức khoẻ → tự quay về bản cũ nếu hỏng |
+| Triển khai từ GitHub | Actions → "LMS Deploy" → Run | Cần secret `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, biến `VPS_PATH` |
+| Kiểm tra sau triển khai | `bash lms/scripts/verify-deploy.sh` | 9 điểm: HTTPS, CSRF, HSTS, CSP, cổng DB… |
+| Backup hằng ngày | cron 02:30 do `setup-vps.sh` đặt | Giữ 30 bản; bản ngoài VPS cần cấu hình `BACKUP_REMOTE` (rclone → R2) |
+
 ## Việc thầy cần làm (không tự động được)
 
 1. Kiểm tra VPS: `bash lms/scripts/check-vps.sh`, gửi kết quả.
