@@ -3,6 +3,7 @@ import { createLogger } from './lib/logger';
 import { createPrisma } from './lib/prisma';
 import { createApp } from './app';
 import { purgeExpiredSessions } from './modules/auth/auth.service';
+import { runScheduled } from './modules/notifications/notifications.service';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
@@ -18,9 +19,15 @@ const timer = setInterval(() => {
   purgeExpiredSessions(db).catch((err: unknown) => logger.error({ err }, 'Không dọn được phiên hết hạn'));
 }, 3600_000);
 
+// Nhắc hạn / bài mới mỗi 5 phút (idempotent nhờ dedupeKey, không cần Redis/BullMQ ở GĐ1).
+const scheduler = setInterval(() => {
+  runScheduled(db).catch((err: unknown) => logger.error({ err }, 'Không chạy được nhắc hạn'));
+}, 5 * 60_000);
+
 function shutdown(signal: string) {
   logger.info({ signal }, 'Đang dừng LMS API');
   clearInterval(timer);
+  clearInterval(scheduler);
   server.close(() => {
     db.$disconnect().finally(() => process.exit(0));
   });

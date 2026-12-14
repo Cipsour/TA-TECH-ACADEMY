@@ -28,3 +28,16 @@ describe('giờ Việt Nam', () => {
     expect(toVnLocalInput(shiftByDays(oldDue, offset))).toBe('2027-03-01T21:00');
   });
 });
+
+import { isPublished } from '../time';
+describe('isPublished', () => {
+  const at = new Date('2027-01-10T00:00:00Z');
+  it('nháp, lên lịch, đã mở', () => {
+    expect(isPublished('DRAFT', null, at)).toBe(false);
+    expect(isPublished('DRAFT', new Date('2020-01-01'), at)).toBe(false);
+    expect(isPublished('PUBLISHED', null, at)).toBe(true);
+    expect(isPublished('SCHEDULED', new Date('2027-01-10T00:00:01Z'), at)).toBe(false);
+    expect(isPublished('SCHEDULED', at, at)).toBe(true);
+    expect(isPublished('SCHEDULED', null, at)).toBe(false);
+  });
+});

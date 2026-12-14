@@ -47,6 +47,8 @@ model User {
   guardianConsentAt  DateTime?
   consentMethod      ConsentMethod?
   note               String?
+  /// Tắt/bật từng loại thông báo: { "DUE_SOON": false }
+  notifyPrefs        Json           @default("{}")
   lastLoginAt        DateTime?
   createdById        String?        @db.Uuid
   createdAt          DateTime       @default(now())
@@ -511,6 +513,8 @@ model Notification {
   userId    String    @db.Uuid
   type      String
   payload   Json
+  /// Chống gửi trùng (nhắc hạn, bài mới): mỗi khoá chỉ tạo 1 thông báo.
+  dedupeKey String?   @unique
   readAt    DateTime?
   createdAt DateTime  @default(now())
 

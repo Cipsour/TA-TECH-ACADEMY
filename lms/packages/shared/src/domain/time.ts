@@ -57,3 +57,10 @@ export function dayOffset(from: Date, to: Date): number {
   const startOfVnDay = (d: Date) => Math.floor((d.getTime() + VN_OFFSET_MS) / DAY_MS);
   return startOfVnDay(to) - startOfVnDay(from);
 }
+
+/** Nháp/Lên lịch/Đã mở (SRS mục 4): "Lên lịch" tự trở thành đã mở khi tới giờ; "Đã mở" luôn hiển thị. */
+export function isPublished(status: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED', publishAt: Date | null, now: Date): boolean {
+  if (status === 'PUBLISHED') return true;
+  if (status === 'SCHEDULED') return publishAt !== null && publishAt.getTime() <= now.getTime();
+  return false;
+}

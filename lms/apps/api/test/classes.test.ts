@@ -110,7 +110,9 @@ describe('lớp học', () => {
 
   it('health và 404 đường dẫn', async () => {
     expect((await request(app).get('/api/v1/health')).body.status).toBe('ok');
-    const nf = await request(app).get('/api/v1/khong-co');
+    expect((await request(app).get('/api/v1/khong-co')).status).toBe(401); // chưa đăng nhập không dò được đường dẫn
+    await makeUser({ username: 'an.nv' });
+    const nf = await (await loginAs('an.nv')).get('/api/v1/khong-co');
     expect(nf.status).toBe(404);
     expect(nf.body.code).toBe('NOT_FOUND');
   });

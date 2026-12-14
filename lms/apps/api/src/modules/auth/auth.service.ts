@@ -69,15 +69,18 @@ export async function login(db: Db, input: LoginInput, meta: { userAgent?: strin
     throw new AppError(403, 'CONSENT_REQUIRED', 'Tài khoản chưa có xác nhận đồng ý của phụ huynh. Em báo thầy/cô nhé.');
   }
 
+  return startSession(db, user, input.remember, meta, now);
+}
+
+/** Tạo phiên đăng nhập (DB chỉ lưu SHA-256 của token) và xoá bộ đếm đăng nhập sai. */
+export async function startSession(db: Db, user: User, remember: boolean, meta: { userAgent?: string }, now = new Date()): Promise<LoginResult> {
   const { token, id } = newSessionToken();
-  const expiresAt = new Date(now.getTime() + (input.remember ? REMEMBER_DAYS * 24 : SESSION_HOURS) * 3600_000);
+  const expiresAt = new Date(now.getTime() + (remember ? REMEMBER_DAYS * 24 : SESSION_HOURS) * 3600_000);
   await db.$transaction([
-    db.session.create({
-      data: { id, userId: user.id, expiresAt, remember: input.remember, userAgent: meta.userAgent?.slice(0, 300) ?? null }
-    }),
+    db.session.create({ data: { id, userId: user.id, expiresAt, remember, userAgent: meta.userAgent?.slice(0, 300) ?? null } }),
     db.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: now } })
   ]);
-  return { token, expiresAt, remember: input.remember, user };
+  return { token, expiresAt, remember, user };
 }
 
 export async function logout(db: Db, sessionId: string): Promise<void> {

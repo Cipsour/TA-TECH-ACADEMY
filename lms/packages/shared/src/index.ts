@@ -7,3 +7,5 @@ export * from './domain/studentImport';
 export * from './domain/submissionStatus';
 export * from './domain/fileCheck';
 export * from './schemas/index';
+export * from './domain/embed';
+export * from './schemas/learning';

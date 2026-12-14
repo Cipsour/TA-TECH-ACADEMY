@@ -64,6 +64,7 @@ CREATE TABLE "users" (
     "guardianConsentAt" TIMESTAMP(3),
     "consentMethod" "ConsentMethod",
     "note" TEXT,
+    "notifyPrefs" JSONB NOT NULL DEFAULT '{}',
     "lastLoginAt" TIMESTAMP(3),
     "createdById" UUID,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -358,6 +359,7 @@ CREATE TABLE "notifications" (
     "userId" UUID NOT NULL,
     "type" TEXT NOT NULL,
     "payload" JSONB NOT NULL,
+    "dedupeKey" TEXT,
     "readAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -439,6 +441,9 @@ CREATE INDEX "submission_files_ownerId_targetId_idx" ON "submission_files"("owne
 
 -- CreateIndex
 CREATE UNIQUE INDEX "grades_targetId_studentId_key" ON "grades"("targetId", "studentId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "notifications_dedupeKey_key" ON "notifications"("dedupeKey");
 
 -- CreateIndex
 CREATE INDEX "notifications_userId_readAt_createdAt_idx" ON "notifications"("userId", "readAt", "createdAt");
