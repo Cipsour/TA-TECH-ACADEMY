@@ -23,7 +23,17 @@ import {
   verifyPassword
 } from "./server/db";
 
-const JWT_SECRET = process.env.JWT_SECRET || "ta_tech_academy_jwt_secret_key_2026";
+// Secret ký token: bắt buộc từ .env ở production; dev dùng secret ngẫu nhiên mỗi lần chạy.
+const JWT_SECRET = resolveJwtSecret();
+
+function resolveJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Thiếu JWT_SECRET (>= 32 ký tự) trong .env ở môi trường production.");
+  }
+  return crypto.randomBytes(32).toString("hex");
+}
 
 interface TokenPayload {
   userId: string;
@@ -51,7 +61,9 @@ function verifyToken(token: string): TokenPayload | null {
     if (parts.length !== 2) return null;
     const [data, signature] = parts;
     const expectedSignature = crypto.createHmac('sha256', JWT_SECRET).update(data).digest('base64url');
-    if (signature !== expectedSignature) return null;
+    const given = Buffer.from(signature);
+    const expected = Buffer.from(expectedSignature);
+    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
     const payload: TokenPayload = JSON.parse(Buffer.from(data, 'base64url').toString('utf-8'));
     if (payload.exp < Date.now()) return null;
     return payload;
@@ -67,9 +79,8 @@ function requireAuth(allowedRoles?: string[]) {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.substring(7);
-    } else if (req.query && typeof req.query.token === 'string') {
-      token = req.query.token; // Cho phép tải file qua URL query (như xuất CSV)
     }
+    // Không nhận token qua query string: token sẽ lộ trong log Nginx và lịch sử trình duyệt.
 
     if (!token) {
       return res.status(401).json({ success: false, error: "Yêu cầu đăng nhập để truy cập tài nguyên này." });

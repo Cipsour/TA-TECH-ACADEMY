@@ -96,40 +96,77 @@ const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
  * Băm mật khẩu bằng HMAC-SHA256 với Salt an toàn
  */
 export function hashPassword(password: string): string {
-  const salt = process.env.AUTH_SALT || "ta_tech_academy_auth_salt_2026";
-  return crypto.createHmac('sha256', salt).update(password).digest('hex');
+  return crypto.createHmac('sha256', getAuthSalt()).update(password).digest('hex');
 }
 
 /**
- * Xác minh mật khẩu nhập vào có trùng khớp với hash lưu trữ không
+ * Salt bắt buộc lấy từ .env ở production. Ở môi trường dev dùng giá trị dev cố định
+ * để dữ liệu thử nghiệm vẫn đăng nhập được giữa các lần khởi động.
+ * Lưu ý: cơ chế HMAC-SHA256 này chỉ là tạm thời; LMS mới dùng argon2id.
  */
-export function verifyPassword(password: string, hash: string): boolean {
-  return hashPassword(password) === hash;
+function getAuthSalt(): string {
+  const salt = process.env.AUTH_SALT;
+  if (salt && salt.length >= 16) return salt;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Thiếu AUTH_SALT (>= 16 ký tự) trong .env ở môi trường production.');
+  }
+  return 'dev_only_auth_salt';
 }
 
-// Danh sách tài khoản người dùng mẫu ban đầu
-const INITIAL_USERS: User[] = [
-  {
-    id: "user-admin-01",
-    email: "admin@tuananhtinhoc.info.vn",
-    name: "Thầy Tuấn Anh (Admin)",
-    role: "ADMIN",
-    passwordHash: hashPassword("Admin@123456"),
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
-    phone: "0988888888",
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: "user-student-01",
-    email: "hocvien@tuananhtinhoc.info.vn",
-    name: "Nguyễn Minh Quân (Học viên)",
-    role: "STUDENT",
-    passwordHash: hashPassword("Hocvien@123456"),
-    avatarUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop&q=80",
-    phone: "0912345678",
-    createdAt: new Date().toISOString()
+/**
+ * Xác minh mật khẩu nhập vào có trùng khớp với hash lưu trữ không (so sánh hằng thời gian)
+ */
+export function verifyPassword(password: string, hash: string): boolean {
+  const a = Buffer.from(hashPassword(password), 'hex');
+  const b = Buffer.from(hash, 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Mật khẩu mẫu từng nằm trong mã nguồn công khai → mọi tài khoản còn dùng chúng bị vô hiệu hoá khi tải.
+const LEAKED_DEFAULT_PASSWORDS = ['Admin@123456', 'Hocvien@123456'];
+
+/**
+ * Tài khoản admin khởi tạo lấy từ .env (ADMIN_EMAIL, ADMIN_PASSWORD), không còn mật khẩu mẫu trong code.
+ */
+function buildInitialUsers(): User[] {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password || password.length < 12) {
+    console.warn('[AUTH] Chưa cấu hình ADMIN_EMAIL / ADMIN_PASSWORD (>= 12 ký tự) → chưa có tài khoản quản trị.');
+    return [];
   }
-];
+  return [{
+    id: 'user-admin-01',
+    email,
+    name: 'Thầy Tuấn Anh (Admin)',
+    role: 'ADMIN',
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString()
+  }];
+}
+
+/**
+ * Loại tài khoản còn dùng mật khẩu mẫu đã lộ; nếu không còn admin nào thì tạo lại từ .env.
+ */
+function sanitizeUsers(users: User[]): User[] {
+  // Salt cũ từng nằm trong mã nguồn công khai → tính hash mẫu với cả salt cũ lẫn salt hiện tại
+  const legacySalt = 'ta_tech_academy_auth_salt_2026';
+  const leakedHashes = new Set(
+    LEAKED_DEFAULT_PASSWORDS.flatMap((pw) => [
+      hashPassword(pw),
+      crypto.createHmac('sha256', legacySalt).update(pw).digest('hex')
+    ])
+  );
+  const safe = users.filter((u) => {
+    const leaked = leakedHashes.has(u.passwordHash);
+    if (leaked) console.warn(`[AUTH] Vô hiệu hoá tài khoản ${u.email} vì còn dùng mật khẩu mẫu đã lộ.`);
+    return !leaked;
+  });
+  if (!safe.some((u) => u.role === 'ADMIN')) {
+    return [...safe, ...buildInitialUsers()];
+  }
+  return safe;
+}
 
 // Khởi tạo Prisma Client an toàn (nếu đã cài đặt và có DATABASE_URL)
 let prismaInstance: any = null;
@@ -362,22 +399,21 @@ async function ensureUsersStorage(): Promise<User[]> {
       await fs.mkdir(DATA_DIR, { recursive: true });
     }
 
-    if (!fsSync.existsSync(USERS_FILE)) {
-      await fs.writeFile(USERS_FILE, JSON.stringify(INITIAL_USERS, null, 2), 'utf-8');
-      return INITIAL_USERS;
+    let stored: User[] = [];
+    if (fsSync.existsSync(USERS_FILE)) {
+      const content = await fs.readFile(USERS_FILE, 'utf-8');
+      const parsed: unknown = content.trim() ? JSON.parse(content) : [];
+      stored = Array.isArray(parsed) ? (parsed as User[]) : [];
     }
 
-    const content = await fs.readFile(USERS_FILE, 'utf-8');
-    if (!content.trim()) {
-      await fs.writeFile(USERS_FILE, JSON.stringify(INITIAL_USERS, null, 2), 'utf-8');
-      return INITIAL_USERS;
+    const safe = sanitizeUsers(stored);
+    if (JSON.stringify(safe) !== JSON.stringify(stored)) {
+      await fs.writeFile(USERS_FILE, JSON.stringify(safe, null, 2), 'utf-8');
     }
-
-    const parsed = JSON.parse(content);
-    return Array.isArray(parsed) ? parsed : INITIAL_USERS;
+    return safe;
   } catch (err) {
-    console.error("Lỗi khi đọc file users.json, fallback INITIAL_USERS:", err);
-    return INITIAL_USERS;
+    console.error("Lỗi khi đọc file users.json:", err);
+    return [];
   }
 }
 

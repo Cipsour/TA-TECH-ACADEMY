@@ -9,7 +9,18 @@ echo "=========================================="
 
 # 0. Kéo mã nguồn mới nhất từ GitHub
 echo "[0/5] Kéo mã nguồn mới nhất từ GitHub (git pull)..."
+# data/ không còn được theo dõi bởi git → sao lưu trước khi pull để không mất dữ liệu thật
+if [ -d data ]; then
+  mkdir -p ../ta-backups
+  cp -a data "../ta-backups/data-$(date +%Y%m%d-%H%M%S)"
+fi
 git pull origin main
+# Khôi phục data/ nếu bản pull vừa gỡ các file JSON khỏi cây thư mục
+LATEST_BACKUP=$(ls -1d ../ta-backups/data-* 2>/dev/null | tail -n 1)
+if [ -n "$LATEST_BACKUP" ]; then
+  mkdir -p data
+  cp -an "$LATEST_BACKUP"/. data/
+fi
 
 # 1. Cài đặt các gói phụ thuộc
 echo "[1/5] Cài đặt dependencies (npm install)..."
