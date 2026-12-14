@@ -139,7 +139,8 @@ export class LocalStorage implements Storage {
       res.setHeader('Content-Type', safeInline ? mime : 'application/octet-stream');
       res.setHeader('Content-Disposition', `${safeInline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(name)}`);
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+      // PDF hiển thị inline: CSP sandbox làm trình xem PDF của Chrome không chạy. Loại khác luôn bị sandbox.
+      if (!(safeInline && mime === 'application/pdf')) res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
       res.setHeader('Cache-Control', 'private, max-age=0, no-store');
       const stream = await this.getStream(key);
       stream.on('error', () => res.destroy());

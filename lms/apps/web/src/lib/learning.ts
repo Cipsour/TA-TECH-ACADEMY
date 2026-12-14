@@ -163,7 +163,7 @@ export function useLock(classId: string) {
 
 // ---------- Thông báo ----------
 export interface Notice { id: string; type: string; payload: Record<string, unknown>; readAt: string | null; createdAt: string }
-export const useNotifications = () => useQuery({ queryKey: k.notifications, queryFn: () => api<{ items: Notice[]; unread: number }>('/me/notifications'), refetchInterval: 60_000 });
+export const useNotifications = (enabled = true) => useQuery({ queryKey: k.notifications, queryFn: () => api<{ items: Notice[]; unread: number }>('/me/notifications'), refetchInterval: 60_000, enabled });
 export const usePrefs = () => useQuery({ queryKey: ['prefs'], queryFn: () => api<{ types: Record<string, boolean> }>('/me/notification-prefs').then((r) => r.types) });
 export function useNoticeActions() {
   const qc = useQueryClient();

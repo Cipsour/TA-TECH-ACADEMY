@@ -25,7 +25,7 @@ export function TargetPage() {
             <h2 className="mb-3 font-display text-2xl font-semibold">{t('asg.instructions')}</h2>
             {d.assignment.instructions ? <Markdown source={d.assignment.instructions} /> : <p className="text-ink-muted">—</p>}
           </Card>
-          {d.role === 'STUDENT' && d.me && <MyResult d={d} />}
+          {d.role === 'STUDENT' && d.me && (d.me.versions.length > 0 || d.me.grade) && <MyResult d={d} />}
         </div>
         <div className="flex flex-col gap-5">
           <Rules d={d} />
@@ -134,7 +134,8 @@ function SubmitForm({ d }: { d: TargetDetail }) {
   }, [d.id]);
 
   if (!canSubmit) return null;
-  const onFiles = (list: FileList | null) => { if (list) setFiles((prev) => [...prev, ...Array.from(list)].slice(0, a.maxFiles)); };
+  // Sao chép FileList ngay: input bị xoá giá trị sau onChange nên danh sách sẽ rỗng nếu đọc trễ trong setState.
+  const onFiles = (list: FileList | null) => { const picked = list ? Array.from(list) : []; if (picked.length) setFiles((prev) => [...prev, ...picked].slice(0, a.maxFiles)); };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();

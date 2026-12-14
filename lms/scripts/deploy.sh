@@ -24,7 +24,7 @@ pnpm --filter @ta-lms/web build
 sudo rsync -a --delete apps/web/dist/ "$WEBROOT/"
 
 echo "== Khởi động DB"
-"${COMPOSE[@]}" up -d postgres redis
+"${COMPOSE[@]}" up -d postgres
 [ "${1:-}" = "--first-run" ] || backup_db
 
 echo "== Build API + migrate"

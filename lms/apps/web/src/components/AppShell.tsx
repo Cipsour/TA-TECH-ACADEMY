@@ -8,7 +8,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: me } = useMe();
   const logout = useLogout();
   const navigate = useNavigate();
-  const notices = useNotifications();
+  const notices = useNotifications(!!me && !me.mustChangePassword);
   const staff = !!me && (me.roles.includes('ADMIN') || me.roles.includes('ASSISTANT'));
   const unread = notices.data?.unread ?? 0;
 

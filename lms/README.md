@@ -7,7 +7,7 @@ lms/
   apps/api/         Express 5 + Prisma (PostgreSQL 16) – REST /api/v1
   apps/web/         React 19 + Vite + Tailwind 4 – SPA lms.tuananhtinhoc.info.vn
   packages/shared/  Zod schema + logic nghiệp vụ thuần (hạn nộp, điểm, mã…) dùng chung FE/BE
-  docker/           compose (postgres, redis, api), Dockerfile, nginx vhost
+  docker/           compose (postgres, api), Dockerfile, nginx vhost
   scripts/          check-vps.sh, backup.sh
 ```
 
@@ -57,11 +57,11 @@ Gồm: `tsc --noEmit` cả 3 package, ESLint, test (shared: unit + coverage ≥ 
 
 1. `bash lms/scripts/check-vps.sh` – kiểm tra CPU/RAM/Docker/Nginx/DNS.
 2. DNS: bản ghi A `lms` → IP VPS.
-3. `cp lms/docker/.env.example lms/docker/.env` rồi điền `POSTGRES_PASSWORD` (`openssl rand -base64 32`).
+3. `cp lms/docker/.env.example lms/docker/.env` rồi điền `POSTGRES_PASSWORD` (`openssl rand -base64 32`) và `STORAGE_SIGNING_SECRET` (`openssl rand -base64 48`).
 4. Khởi động DB + tạo bảng + chạy API:
 
 ```bash
-cd lms && docker compose -f docker/compose.yml --env-file docker/.env up -d postgres redis
+cd lms && docker compose -f docker/compose.yml --env-file docker/.env up -d postgres
 ```
 
 ```bash
@@ -81,6 +81,31 @@ read -rs ADMIN_PASSWORD && export ADMIN_PASSWORD && docker compose -f docker/com
 6. Web: `pnpm --filter @ta-lms/web build` → copy `apps/web/dist/*` vào `/var/www/ta-lms/web`.
 7. Nginx: copy `docker/nginx-lms.conf` vào `sites-available`, bật site, `sudo certbot --nginx -d lms.tuananhtinhoc.info.vn`.
 8. Backup: `crontab -e` → `30 2 * * * /opt/ta-lms/lms/scripts/backup.sh`.
+
+## Lưu file bài nộp
+
+- Mặc định `STORAGE_DRIVER=local`: file nằm trong volume Docker `storagedata` của VPS, trình duyệt tải lên qua `/api/v1/storage/` bằng URL ký (hết hạn 10 phút). **`backup.sh` chỉ sao lưu DB**; với driver local cần sao lưu thêm volume này (ví dụ `docker run --rm -v ta-lms_storagedata:/d -v /var/backups/ta-lms:/b alpine tar czf /b/storage-$(date +%F).tgz -C /d .`).
+- Khuyến nghị khi có nhiều lớp: Cloudflare R2. Tạo bucket riêng tư, tạo API token (Object Read & Write), điền `STORAGE_DRIVER=s3`, `S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Cấu hình CORS của bucket:
+
+```json
+[{"AllowedOrigins":["https://lms.tuananhtinhoc.info.vn"],"AllowedMethods":["PUT","GET"],"AllowedHeaders":["*"],"MaxAgeSeconds":3600}]
+```
+
+## Đăng nhập Google (tuỳ chọn)
+
+Google Cloud Console → APIs & Services → Credentials → OAuth client (Web). Authorized redirect URI: `https://lms.tuananhtinhoc.info.vn/api/v1/auth/google/callback`. Điền `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` vào `docker/.env`; nút Google trên trang đăng nhập tự hiện khi có đủ cả hai. Tài khoản Google mới chỉ được tạo khi học sinh tick đồng ý chính sách quyền riêng tư.
+
+## Kiểm thử tải và khôi phục
+
+```bash
+# 40 HS nộp file 10 MB đồng thời vào server đang chạy (cần DB dev có dữ liệu mẫu do chính script tạo)
+pnpm --filter @ta-lms/api loadtest
+```
+
+```bash
+# Diễn tập khôi phục: nạp bản backup mới nhất vào DB tạm rồi đếm bảng. Làm mỗi quý.
+bash scripts/restore-drill.sh
+```
 
 ## Quy ước
 

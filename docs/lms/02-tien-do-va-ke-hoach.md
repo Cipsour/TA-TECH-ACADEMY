@@ -17,31 +17,26 @@ Cập nhật: 14/12/2026. Lịch theo `01-quyet-dinh.md` (thí điểm 22/02/202
 
 **Chưa kiểm chứng được trong môi trường dev:** chạy trọn image Docker (máy dev không tải được gói apt Debian); cần chạy `docker compose build` trên VPS.
 
-## S2 (28/12–10/01): nội dung + bài tập
+## S2–S4: ĐÃ XONG PHẦN CODE (14/12/2026)
 
-- [ ] Google OAuth (cần tạo OAuth Client ở Google Cloud Console, redirect `https://lms.tuananhtinhoc.info.vn/api/v1/auth/google/callback`)
-- [ ] Chương/bài học: CRUD, kéo thả thứ tự, Markdown (sanitize), nhúng YouTube/PDF/Scratch/Colab/Wokwi, trạng thái Nháp/Lên lịch/Đã mở, đánh dấu "Đã học"
-- [ ] Nhân bản khóa sang đợt mới (dời mốc theo `dayOffset`)
-- [ ] Bài tập: form GV-04, rubric, 4 phạm vi giao (lớp, nhóm HS, mã, công khai), mốc open/due/close, gia hạn riêng
-- [ ] Không gian mở: danh sách bài công khai, nhập mã bài
-- [ ] Dashboard HS: bài sắp đến hạn (đỏ < 24 giờ), danh sách bài tập + bộ lọc
-- [ ] Nút **Đăng nhập** / **Vào lớp học** trên web chính (gọi `GET /api/v1/auth/me`) – bật khi LMS đã lên VPS
+| Mảng | Đã làm | Kiểm chứng |
+|---|---|---|
+| Đăng nhập Google | start/callback, state cookie, chỉ nhận email đã xác minh, HS mới phải tick đồng ý (consent ONLINE), liên kết theo email; nút ẩn khi chưa cấu hình hoặc trong Zalo/Facebook | 4 test (giả lập Google) – **chưa thử với Google thật** |
+| Khóa/bài học | CRUD chương/bài, đổi thứ tự bằng nút ↑↓, Markdown lọc XSS, nhúng YouTube/Scratch (loại khác là link), Nháp/Đã mở, đánh dấu đã học, nhân bản khóa | test visibility + test sanitize |
+| Bài tập | Form giao bài, rubric (tiêu chí 100/75/50/0 %), 4 phạm vi giao, mốc mở/hạn/đóng, gia hạn riêng, bài mở + mã bài | test luồng đầy đủ |
+| Nộp bài | Upload thẳng bằng URL ký + tiến trình, camera, bài viết tự lưu 10 giây, link, phiên bản, rút bài, biên nhận, chống bấm đúp, giới hạn 5 lần/ngày bài mở | test + E2E 360 px |
+| Kiểm tra file | Chặn đuôi nguy hiểm, magic bytes (.exe đổi đuôi .pdf → từ chối), giới hạn số/dung lượng | test + E2E |
+| Chấm bài | Màn chia đôi, viewer PDF/ảnh/video/code, rubric, câu nhận xét mẫu, phím tắt, điểm nháp → trả, yêu cầu làm lại, sửa điểm đã trả bắt buộc lý do + audit, chốt điểm | test + E2E |
+| Sổ điểm | Ma trận HS × bài, trung bình trọng số (chỉ điểm đã trả), xuất XLSX, ZIP `<STT>_<HoTen>/`, "Điểm của em" + tỉ lệ đúng hạn, nhân đôi lớp dời mốc | test |
+| Thông báo | In-app: bài mới, nhắc 24 h/2 h, quá hạn, đã trả, yêu cầu làm lại; gộp tin GV 30 phút; tắt/bật từng loại; chạy định kỳ 5 phút, không trùng | test |
+| Quyền riêng tư | Admin xuất dữ liệu + ẩn danh/xoá file theo yêu cầu (có audit); trang chính sách công khai | test |
+| IDOR | HS khác đọc file/rút bài/xem trang chấm/chấm → 404; URL ký sai/hết hạn → 403 | test |
+| Vận hành | Bỏ Redis khỏi compose; volume file; env R2/Google; Nginx cho upload lớn + CSP; `loadtest.mjs`; `restore-drill.sh` | Load test 40 HS × 10 MB: 40/40 thành công, 1,7 giây, RAM API ~197 MB (máy dev, localhost). Diễn tập khôi phục chạy được trên DB cục bộ |
+| Web chính | Nút **Đăng nhập** (header + menu) trỏ tới LMS; **ẩn** cho tới khi đặt `VITE_LMS_URL` | 132 test cũ pass |
 
-## S3 (11–24/01): nộp bài + chấm
+**Chưa làm / khác kế hoạch ban đầu:** worker BullMQ (thay bằng bộ chạy định kỳ trong API), kéo-thả thứ tự (thay bằng nút ↑↓), HEIC→JPG ở trình duyệt, file đính kèm do GV tải lên cho đề bài (dùng link trong Markdown), service worker/PWA, backup bản ngoài VPS (script có, cần rclone + R2), kịch bản nghiệm thu mục 11 SRS với người thật.
 
-- [ ] Cloudflare R2: bucket private, presigned PUT (upload thẳng từ trình duyệt), signed GET 10 phút
-- [ ] Worker BullMQ: kiểm tra magic bytes sau upload (`verifyUploadedFile`), từ chối file lệch đuôi
-- [ ] Nộp bài: file (≤ 10 file, 50 MB/file), ảnh chụp camera + HEIC→JPG ở trình duyệt, văn bản tự lưu nháp 10 giây, link; phiên bản, rút bài, mã biên nhận, thử lại khi mất mạng
-- [ ] Màn chấm chia đôi + phím tắt, viewer PDF/ảnh/code/video, rubric bấm chọn, nhận xét mẫu, điểm nháp → trả hàng loạt, yêu cầu làm lại, sửa điểm đã trả bắt buộc lý do
-- [ ] Test IDOR: HS A đoán URL bài nộp của HS B → 404
-
-## S4 (25/01–14/02, có Tết): bảng điểm, thông báo, vận hành
-
-- [ ] Bảng điểm lớp (ma trận HS × bài, trọng số), xuất XLSX, tải ZIP `<STT>_<HoTen>/`
-- [ ] Thông báo in-app: bài mới, nhắc 24 h/2 h, quá hạn, đã trả bài; gộp tin cho GV 30 phút
-- [ ] Triển khai VPS, backup 1 bản ra R2, diễn tập khôi phục ≤ 4 giờ
-- [ ] Load test: 40 HS nộp file 10 MB cùng lúc
-- [ ] Chạy 10 kịch bản nghiệm thu mục 11 SRS; hướng dẫn 1 trang cho HS
+**Chưa kiểm chứng:** chạy trọn image Docker và `setup-vps.sh`/`deploy.sh` trên VPS; Google OAuth và R2 thật; PDF viewer trên Safari iOS; nội dung chính sách quyền riêng tư cần thầy rà lại.
 
 ## Tự động hoá đã có
 
@@ -52,7 +47,9 @@ Cập nhật: 14/12/2026. Lịch theo `01-quyet-dinh.md` (thí điểm 22/02/202
 | Triển khai bản mới | `bash lms/scripts/deploy.sh` | Backup DB → build → migrate → kiểm tra sức khoẻ → tự quay về bản cũ nếu hỏng |
 | Triển khai từ GitHub | Actions → "LMS Deploy" → Run | Cần secret `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, biến `VPS_PATH` |
 | Kiểm tra sau triển khai | `bash lms/scripts/verify-deploy.sh` | 9 điểm: HTTPS, CSRF, HSTS, CSP, cổng DB… |
-| Backup hằng ngày | cron 02:30 do `setup-vps.sh` đặt | Giữ 30 bản; bản ngoài VPS cần cấu hình `BACKUP_REMOTE` (rclone → R2) |
+| Backup hằng ngày | cron 02:30 do `setup-vps.sh` đặt | Giữ 30 bản; bản ngoài VPS cần cấu hình `BACKUP_REMOTE` (rclone → R2). Driver file local cần sao lưu thêm volume (xem README) |
+| Diễn tập khôi phục | `bash lms/scripts/restore-drill.sh` | Mỗi quý |
+| Kiểm thử tải | `ADMIN_PASSWORD=… pnpm --filter @ta-lms/api loadtest` | Chỉ trên DB dev |
 
 ## Việc thầy cần làm (không tự động được)
 

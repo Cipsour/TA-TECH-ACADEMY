@@ -22,7 +22,7 @@ Ngày chốt: 14/12/2026. Mọi mục đều có thể đổi; khi đổi thì s
 | Q-07 | Không giữ tài khoản trong `data/users.json` (chỉ là tài khoản mẫu, mật khẩu đã lộ). Tạo lại từ đầu. |
 | Q-08 | GD1: Admin CRM giữ đăng nhập cũ (đã vá bảo mật). Tuần cuối GD1 chuyển sang session LMS. |
 | Q-09 | Danh mục khóa vẫn ở `src/data/coursesData.ts`; `Course.slug` trong LMS trùng slug web chính để nút "Vào học" liên kết được. Hợp nhất ở GD2. |
-| Q-10 | Docker Compose cho `postgres`, `redis`, `api`; SPA build tĩnh do Nginx phục vụ. Web chính giữ PM2. |
+| Q-10 | Docker Compose cho `postgres`, `api` (bỏ Redis ở GĐ1); SPA build tĩnh do Nginx phục vụ. Web chính giữ PM2. |
 | Q-11 | Giả định VPS 2 vCPU / 4 GB / 80 GB, Ubuntu 22.04+. Script `lms/scripts/check-vps.sh` kiểm tra trước khi triển khai. |
 | Q-12 | **Cloudflare R2** ở production (S3 API, bucket private). **MinIO** trong Docker cho dev/test. Code chỉ dùng S3 API nên đổi được. |
 | Q-13 | Thêm bản ghi A `lms` → IP VPS; SSL bằng Certbot. |
@@ -107,7 +107,7 @@ Ngày chốt: 14/12/2026. Mọi mục đều có thể đổi; khi đổi thì s
 | CSRF | Cookie `SameSite=Lax` + kiểm tra header `Origin` trên mọi request ghi (POST/PUT/PATCH/DELETE) | Không cần token CSRF riêng cho SPA |
 | Mật khẩu | `@node-rs/argon2` (argon2id, bản dựng sẵn, cài được trên Windows không cần build tools) | |
 | Rate limit | Bộ nhớ trong tiến trình (API chạy 1 tiến trình ở GD1) | Chuyển Redis khi scale |
-| Job nền | BullMQ + Redis từ S3 (nhắc hạn, kiểm tra file, xuất ZIP) | |
+| Job nền | Bộ chạy định kỳ trong tiến trình API (5 phút, idempotent qua `dedupeKey`); kiểm tra file chạy ngay lúc nộp; ZIP stream trực tiếp | Không cần Redis/BullMQ ở GĐ1 |
 | Trạng thái bài nộp | Lưu `Submission` (từng phiên bản) + `Grade` (1 bản/HS/bài); trạng thái hiển thị **suy ra** từ 2 bảng | Không có trạng thái lệch nhau |
 | Thời gian | DB lưu UTC; mọi hiển thị và so hạn theo `Asia/Ho_Chi_Minh`; giờ nộp lấy từ server | |
 | Vai trò hệ thống | `ADMIN`, `ASSISTANT`, `STUDENT`, `PARENT`. "Học viên tự do" = `STUDENT` chưa có lớp | |

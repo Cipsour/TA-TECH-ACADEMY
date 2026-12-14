@@ -15,6 +15,10 @@ export const NAV_ITEMS = [
   { id: 'hoi-dap', label: 'Hỏi đáp' },
 ] as const;
 
+/** Địa chỉ LMS (lớp học online). Chỉ bật nút Đăng nhập khi LMS đã chạy thật: đặt VITE_LMS_URL lúc build. */
+const LMS_URL = (import.meta.env.VITE_LMS_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+const LMS_LOGIN = LMS_URL ? `${LMS_URL}/login?next=/dashboard` : '';
+
 type NavId = (typeof NAV_ITEMS)[number]['id'];
 
 /** Mục menu của section đang nằm giữa màn hình. */
@@ -106,6 +110,11 @@ export const SiteHeader: React.FC = () => {
             <span className="sm:hidden">Làm test</span>
             <span className="hidden sm:inline">Cho con làm test</span>
           </button>
+          {LMS_LOGIN && (
+            <a href={LMS_LOGIN} className={`${buttonClass('outline', 'md')} hidden whitespace-nowrap !min-h-11 !px-4 text-[15px] lg:inline-flex`}>
+              Đăng nhập
+            </a>
+          )}
           <ThemeToggle theme={theme} onToggle={toggle} className="hidden lg:inline-flex" />
           <button
             type="button"
@@ -160,6 +169,11 @@ export const SiteHeader: React.FC = () => {
             >
               <MessageCircle className="w-5 h-5" /> Hỏi qua Zalo
             </button>
+            {LMS_LOGIN && (
+              <a href={LMS_LOGIN} className={`${buttonClass('outline', 'md', true)} sm:col-span-2`}>
+                Đăng nhập vào lớp học
+              </a>
+            )}
             <ThemeToggle theme={theme} onToggle={toggle} withLabel className="sm:col-span-2 justify-self-start" />
           </div>
         </nav>

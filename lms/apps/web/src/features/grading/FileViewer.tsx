@@ -26,5 +26,5 @@ export function FileViewer({ file }: { file: FileView }) {
   if (state.kind === 'none') return <a className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline" href={state.url}>{t('sub.download')}: {file.name}</a>;
   if (/\.(png|jpe?g|gif|webp)$/i.test(file.name) || file.mime.startsWith('image/')) return <img src={state.url} alt={file.name} className="max-h-[70vh] w-full object-contain" />;
   if (/\.mp4$/i.test(file.name) || file.mime === 'video/mp4') return <video src={state.url} controls className="max-h-[70vh] w-full" />;
-  return <iframe src={state.url} title={file.name} sandbox="" className="h-[70vh] w-full rounded-[var(--radius-row)] border border-rule" />;
+  return <iframe src={state.url} title={file.name} className="h-[70vh] w-full rounded-[var(--radius-row)] border border-rule" />;
 }
