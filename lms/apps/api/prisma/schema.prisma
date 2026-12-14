@@ -1,0 +1,539 @@
+// LMS TA Tech Academy – data model GD1 (xem docs/lms/01-quyet-dinh.md)
+// Quy ước: thời gian lưu UTC; hiển thị theo Asia/Ho_Chi_Minh.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===================== Tài khoản =====================
+
+enum Role {
+  ADMIN
+  ASSISTANT
+  STUDENT
+  PARENT
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum ConsentMethod {
+  PAPER // phiếu đăng ký có chữ ký phụ huynh, GV xác nhận khi tạo tài khoản
+  ONLINE // phụ huynh bấm đồng ý (GD2)
+  ADULT // người dùng từ 18 tuổi
+}
+
+model User {
+  id                 String         @id @default(uuid()) @db.Uuid
+  username           String?        @unique
+  email              String?        @unique
+  passwordHash       String?
+  googleId           String?        @unique
+  fullName           String
+  dob                DateTime?      @db.Date
+  roles              Role[]         @default([STUDENT])
+  status             UserStatus     @default(ACTIVE)
+  mustChangePassword Boolean        @default(false)
+  isYoungLearner     Boolean        @default(false)
+  failedLoginCount   Int            @default(0)
+  lockedUntil        DateTime?
+  guardianConsentAt  DateTime?
+  consentMethod      ConsentMethod?
+  note               String?
+  lastLoginAt        DateTime?
+  createdById        String?        @db.Uuid
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  sessions        Session[]
+  enrollments     Enrollment[]
+  submissions     Submission[]
+  grades          Grade[]           @relation("GradeStudent")
+  gradedGrades    Grade[]           @relation("GradeGrader")
+  notifications   Notification[]
+  lessonProgress  LessonProgress[]
+  comments        Comment[]
+  commentTemplates CommentTemplate[]
+  parentLinks     ParentLink[]      @relation("ParentOf")
+  childLinks      ParentLink[]      @relation("ChildOf")
+  targetStudents  AssignmentTargetStudent[]
+  extensions      Extension[]
+
+  @@map("users")
+}
+
+/// Phiên đăng nhập; cookie giữ token ngẫu nhiên, DB chỉ lưu SHA-256 của token.
+model Session {
+  id         String   @id // sha256(token) dạng hex
+  userId     String   @db.Uuid
+  expiresAt  DateTime
+  remember   Boolean  @default(false)
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Phụ huynh ↔ con (GD2).
+model ParentLink {
+  parentId  String   @db.Uuid
+  studentId String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  parent  User @relation("ParentOf", fields: [parentId], references: [id], onDelete: Cascade)
+  student User @relation("ChildOf", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([parentId, studentId])
+  @@map("parent_links")
+}
+
+// ===================== Khóa học, lớp =====================
+
+enum PublishStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+model Course {
+  id          String    @id @default(uuid()) @db.Uuid
+  slug        String    @unique // trùng slug web chính (Q-09)
+  title       String
+  description String    @default("")
+  isPaid      Boolean   @default(true)
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  modules     Module[]
+  classes     Class[]
+  assignments Assignment[]
+
+  @@map("courses")
+}
+
+model Module {
+  id        String        @id @default(uuid()) @db.Uuid
+  courseId  String        @db.Uuid
+  order     Int
+  title     String
+  status    PublishStatus @default(DRAFT)
+  publishAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([courseId, order])
+  @@map("modules")
+}
+
+model Lesson {
+  id          String        @id @default(uuid()) @db.Uuid
+  moduleId    String        @db.Uuid
+  order       Int
+  title       String
+  content     String        @default("") // Markdown
+  /// [{ kind: 'youtube'|'pdf'|'link'|'scratch'|'colab'|'wokwi', url, title }]
+  attachments Json          @default("[]")
+  status      PublishStatus @default(DRAFT)
+  publishAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  @@index([moduleId, order])
+  @@map("lessons")
+}
+
+model LessonProgress {
+  userId      String   @db.Uuid
+  lessonId    String   @db.Uuid
+  completedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+enum ClassType {
+  COURSE
+  SCHOOL
+  EXAM
+}
+
+enum JoinApproval {
+  AUTO
+  MANUAL
+}
+
+model Class {
+  id             String       @id @default(uuid()) @db.Uuid
+  courseId       String?      @db.Uuid
+  name           String
+  type           ClassType
+  joinCode       String       @unique
+  joinApproval   JoinApproval
+  schoolYear     String?
+  startDate      DateTime?    @db.Date
+  gradesLockedAt DateTime? // "Chốt điểm" (Q-42)
+  archivedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  course        Course?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  enrollments   Enrollment[]
+  categories    GradeCategory[]
+  targets       AssignmentTarget[]
+  announcements Announcement[]
+
+  @@index([courseId])
+  @@map("classes")
+}
+
+enum EnrollmentRole {
+  STUDENT
+  TA
+}
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  REMOVED
+}
+
+model Enrollment {
+  classId   String           @db.Uuid
+  userId    String           @db.Uuid
+  role      EnrollmentRole   @default(STUDENT)
+  status    EnrollmentStatus @default(ACTIVE)
+  /// Số thứ tự trong lớp, dùng đặt tên thư mục ZIP <STT>_<HoTen>.
+  studentNo Int?
+  joinedAt  DateTime         @default(now())
+
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([classId, userId])
+  @@index([userId])
+  @@map("enrollments")
+}
+
+/// Nhóm điểm có trọng số (Q-29). Tổng weight của lớp = 100.
+model GradeCategory {
+  id      String @id @default(uuid()) @db.Uuid
+  classId String @db.Uuid
+  name    String
+  weight  Int
+  order   Int    @default(0)
+
+  class   Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
+  targets AssignmentTarget[]
+
+  @@map("grade_categories")
+}
+
+// ===================== Bài tập =====================
+
+enum SubmissionType {
+  FILE
+  TEXT
+  LINK
+}
+
+enum GradingScale {
+  TEN
+  HUNDRED
+  PASS_FAIL
+}
+
+enum LatePolicy {
+  REJECT
+  ACCEPT_FLAG
+  PENALTY
+}
+
+model Rubric {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String
+  /// [{ id, title, levels: [{ label, points, description }] }] – tối đa 8 tiêu chí, 2–5 mức
+  criteria  Json
+  ownerId   String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  assignments Assignment[]
+
+  @@map("rubrics")
+}
+
+/// Bài tập gốc; giao cho từng lớp/nhóm qua AssignmentTarget với mốc thời gian riêng.
+model Assignment {
+  id                 String           @id @default(uuid()) @db.Uuid
+  courseId           String?          @db.Uuid
+  title              String
+  instructions       String           @default("") // Markdown
+  /// [{ storageKey, name, mime, sizeBytes }]
+  attachments        Json             @default("[]")
+  submissionTypes    SubmissionType[]
+  allowedExt         String[]
+  maxFiles           Int              @default(10)
+  maxFileSizeMb      Int              @default(50)
+  maxTotalSizeMb     Int              @default(100)
+  gradingScale       GradingScale     @default(TEN)
+  rubricId           String?          @db.Uuid
+  latePolicy         LatePolicy       @default(ACCEPT_FLAG)
+  latePenaltyPerDay  Int              @default(0)
+  latePenaltyMax     Int              @default(0)
+  missingAsZero      Boolean          @default(false)
+  shareExemplars     Boolean          @default(false)
+  createdById        String           @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  course  Course?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  rubric  Rubric?            @relation(fields: [rubricId], references: [id], onDelete: SetNull)
+  targets AssignmentTarget[]
+
+  @@map("assignments")
+}
+
+enum TargetScope {
+  CLASS
+  STUDENTS
+  CODE
+  PUBLIC
+}
+
+model AssignmentTarget {
+  id           String        @id @default(uuid()) @db.Uuid
+  assignmentId String        @db.Uuid
+  scope        TargetScope
+  classId      String?       @db.Uuid
+  categoryId   String?       @db.Uuid
+  accessCode   String?       @unique
+  openAt       DateTime
+  dueAt        DateTime
+  closeAt      DateTime
+  status       PublishStatus @default(DRAFT)
+  createdAt    DateTime      @default(now())
+
+  assignment  Assignment                @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  class       Class?                    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  category    GradeCategory?            @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  students    AssignmentTargetStudent[]
+  submissions Submission[]
+  grades      Grade[]
+  extensions  Extension[]
+
+  @@index([classId, dueAt])
+  @@index([scope, status])
+  @@map("assignment_targets")
+}
+
+model AssignmentTargetStudent {
+  targetId String @db.Uuid
+  userId   String @db.Uuid
+
+  target AssignmentTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([targetId, userId])
+  @@map("assignment_target_students")
+}
+
+/// Gia hạn riêng cho 1 HS (GV-09).
+model Extension {
+  targetId  String   @db.Uuid
+  studentId String   @db.Uuid
+  dueAt     DateTime
+  closeAt   DateTime
+  reason    String
+  createdAt DateTime @default(now())
+
+  target  AssignmentTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  student User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([targetId, studentId])
+  @@map("extensions")
+}
+
+// ===================== Nộp bài, chấm =====================
+
+enum SubmissionState {
+  SUBMITTED
+  WITHDRAWN
+}
+
+/// Mỗi lần nộp là 1 phiên bản, không sửa/xoá (0 bài thất lạc).
+model Submission {
+  id          String          @id @default(uuid()) @db.Uuid
+  targetId    String          @db.Uuid
+  studentId   String          @db.Uuid
+  version     Int
+  state       SubmissionState @default(SUBMITTED)
+  submittedAt DateTime        @default(now())
+  isLate      Boolean         @default(false)
+  lateDays    Int             @default(0)
+  receiptCode String          @unique
+  textContent String?
+  links       String[]
+
+  target   AssignmentTarget @relation(fields: [targetId], references: [id], onDelete: Restrict)
+  student  User             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  files    SubmissionFile[]
+  comments Comment[]
+
+  @@unique([targetId, studentId, version])
+  @@index([studentId, submittedAt])
+  @@map("submissions")
+}
+
+enum FileScan {
+  PENDING
+  OK
+  REJECTED
+}
+
+/// File upload thẳng lên storage qua presigned URL; submissionId gán khi HS bấm Nộp.
+model SubmissionFile {
+  id           String    @id @default(uuid()) @db.Uuid
+  submissionId String?   @db.Uuid
+  targetId     String    @db.Uuid
+  ownerId      String    @db.Uuid
+  storageKey   String    @unique
+  originalName String
+  mime         String
+  sizeBytes    Int
+  scan         FileScan  @default(PENDING)
+  scanReason   String?
+  createdAt    DateTime  @default(now())
+
+  submission Submission? @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId, targetId])
+  @@map("submission_files")
+}
+
+enum GradeStatus {
+  DRAFT
+  RELEASED
+  REVISION_REQUESTED
+}
+
+/// 1 bản ghi điểm cho mỗi (bài giao, HS). Lịch sử sửa nằm ở AuditLog.
+model Grade {
+  id            String      @id @default(uuid()) @db.Uuid
+  targetId      String      @db.Uuid
+  studentId     String      @db.Uuid
+  gradedVersion Int?
+  rawScore      Decimal?    @db.Decimal(6, 2)
+  finalScore    Decimal?    @db.Decimal(6, 2)
+  /// { criterionId: levelIndex }
+  rubricPicks   Json?
+  feedback      String      @default("")
+  status        GradeStatus @default(DRAFT)
+  gradedById    String?     @db.Uuid
+  releasedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  target   AssignmentTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  student  User             @relation("GradeStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  gradedBy User?            @relation("GradeGrader", fields: [gradedById], references: [id], onDelete: SetNull)
+
+  @@unique([targetId, studentId])
+  @@map("grades")
+}
+
+model Comment {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @db.Uuid
+  authorId     String   @db.Uuid
+  body         String
+  fileId       String?  @db.Uuid
+  lineNo       Int?
+  createdAt    DateTime @default(now())
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+/// Thư viện nhận xét mẫu (GV-07).
+model CommentTemplate {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.Uuid
+  body      String
+  tags      String[]
+  createdAt DateTime @default(now())
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("comment_templates")
+}
+
+// ===================== Thông báo, nhật ký =====================
+
+model Announcement {
+  id        String   @id @default(uuid()) @db.Uuid
+  classId   String   @db.Uuid
+  authorId  String   @db.Uuid
+  title     String
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@map("announcements")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  type      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+/// Mọi thao tác sửa điểm, xoá bài nộp, đổi quyền, đặt lại mật khẩu.
+model AuditLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  actorId  String?  @db.Uuid
+  action   String
+  entity   String
+  entityId String
+  before   Json?
+  after    Json?
+  reason   String?
+  ip       String?
+  at       DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([actorId, at])
+  @@map("audit_logs")
+}
