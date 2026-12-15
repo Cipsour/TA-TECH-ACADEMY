@@ -20,6 +20,8 @@ import { ZaloToast } from './components/ZaloToast';
 import { LmsPortal } from './components/LmsPortal';
 import { AdminCrm } from './components/AdminCrm';
 import { LoginModal } from './components/LoginModal';
+import { DocsIndex, DocArticlePage } from './components/docs/DocsPage';
+import { useHashRoute } from './lib/route';
 
 /** Trang công khai: 1 trang, 1 hành động chính (test 3 phút), Zalo là kênh phụ. */
 const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void; overlayOpen: boolean }> = ({
@@ -71,6 +73,7 @@ const AreaBar: React.FC<{ label: string; onBack: () => void; onLogout: () => voi
 const MainLayout: React.FC = () => {
   const { user, logout, isLoginModalOpen, openLoginModal, closeLoginModal } = useAuth();
   const [role, setRole] = useState<UserRole>('VISITOR');
+  const route = useHashRoute();
 
   // Đăng xuất → về trang công khai
   useEffect(() => {
@@ -90,7 +93,9 @@ const MainLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      {role === 'VISITOR' ? (
+      {role === 'VISITOR' && route.page !== 'home' ? (
+        route.page === 'docs' ? <DocsIndex /> : <DocArticlePage slug={route.slug} />
+      ) : role === 'VISITOR' ? (
         <SiteActionsProvider>
           <PublicSite onStudentArea={goStudent} onAdminArea={goAdmin} overlayOpen={isLoginModalOpen} />
         </SiteActionsProvider>

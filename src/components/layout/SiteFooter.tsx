@@ -37,6 +37,9 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onStudentArea, onAdminAr
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 pt-4 pb-24 md:pb-4 flex flex-col sm:flex-row gap-2 sm:items-center justify-between text-sm text-ink-muted">
         <span>© {new Date().getFullYear()} TA Tech Academy</span>
         <div className="flex items-center gap-5">
+          <a href="#/tai-lieu" className="inline-flex items-center hover:text-ink min-h-11">
+            Tài liệu
+          </a>
           <button type="button" onClick={onStudentArea} className="inline-flex items-center gap-1.5 hover:text-ink cursor-pointer min-h-11">
             <LogIn className="w-4 h-4" /> Khu học viên
           </button>
