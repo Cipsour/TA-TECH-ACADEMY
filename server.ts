@@ -3,6 +3,8 @@ import path from "path";
 import crypto from "crypto";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
+import fs from "fs";
+import { applyPageMeta, buildSitemap, getPageMeta, matchRoute } from "./src/lib/seo";
 import { academyStore } from "./server/academy";
 
 dotenv.config();
@@ -374,9 +376,20 @@ async function sendTelegramBotNotification(lead: any) {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    app.get('/sitemap.xml', (_req, res) => {
+      res.type('application/xml').send(buildSitemap());
+    });
     app.use(express.static(distPath));
+    // Route có SEO riêng: chèn title/meta/JSON-LD và nội dung chữ vào HTML (đọc được khi chưa chạy JS).
     app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      const indexPath = path.join(distPath, 'index.html');
+      const key = matchRoute(req.path);
+      if (!key) return res.sendFile(indexPath);
+      try {
+        res.type('html').send(applyPageMeta(fs.readFileSync(indexPath, 'utf8'), getPageMeta(key)));
+      } catch {
+        res.sendFile(indexPath);
+      }
     });
   }
 

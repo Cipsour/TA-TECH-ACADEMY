@@ -8,7 +8,8 @@ conn.on('ready', () => {
   console.log('>>> SSH Connection Successful!');
   console.log('>>> Running deploy command on VPS...');
   
-  const command = 'cd /var/www/TA-TECH-ACADEMY && git fetch origin --tags && git reset --hard origin/main && ./deploy-server.sh';
+  const branch = process.env.VPS_DEPLOY_BRANCH || 'vps-live';
+  const command = `cd /var/www/TA-TECH-ACADEMY && git fetch origin --tags && git checkout -B ${branch} origin/${branch} && ./deploy-server.sh`;
   
   conn.exec(command, (err, stream) => {
     if (err) {
