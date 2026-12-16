@@ -7,9 +7,12 @@ echo "  Bắt đầu triển khai TA TECH Academy"
 echo "  Tên miền: tuananhtinhoc.info.vn"
 echo "=========================================="
 
-# 0. Kéo mã nguồn mới nhất từ GitHub
-echo "[0/5] Kéo mã nguồn mới nhất từ GitHub (git pull)..."
-git pull origin main
+set -e
+
+# 0. Kéo mã nguồn mới nhất từ GitHub (nhánh hiện tại, mặc định vps-live)
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo vps-live)"
+echo "[0/5] Kéo mã nguồn mới nhất từ GitHub (origin/${CURRENT_BRANCH})..."
+git pull origin "${CURRENT_BRANCH}"
 
 # 1. Cài đặt các gói phụ thuộc
 echo "[1/5] Cài đặt dependencies (npm install)..."
