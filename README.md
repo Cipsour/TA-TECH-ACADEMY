@@ -1,5 +1,7 @@
 # TA TECH ACADEMY — Hệ thống Tuyển sinh, Kiểm tra Đầu vào AI & Quản lý Đào tạo (LMS/CRM)
 
+**Tiếp tục công việc** — Đọc [nhật ký bàn giao cho AI](AI_HANDOFF.md) và [quy tắc dự án](AGENTS.md) trước khi chỉnh sửa. Cập nhật nhật ký sau mỗi việc.
+
 > **Phiên bản hiện tại:** `v2.1.0` (Parent Phone Progress Lookup, 3 Tuition Commitments, Streamlined 4-Item Header, Real Local Course Visuals & Codebase Cleanup)  
 > **Repository:** [https://github.com/Cipsour/TA-TECH-ACADEMY.git](https://github.com/Cipsour/TA-TECH-ACADEMY.git)  
 > **Giảng viên phụ trách:** Thầy Nguyễn Tuấn Anh — Hotline / Zalo: **0901 315 275**

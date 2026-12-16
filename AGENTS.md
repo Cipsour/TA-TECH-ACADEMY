@@ -1,5 +1,11 @@
 # Project — TA Tech Academy (Nexus IT & AI Academy)
 
+## Bàn giao giữa các phiên làm việc
+- Trước mỗi yêu cầu, đọc [AI_HANDOFF.md](AI_HANDOFF.md) và kiểm tra nhánh, trạng thái Git cùng các thay đổi có sẵn. Ưu tiên yêu cầu mới nhất của người dùng và trạng thái thực tế nếu nhật ký đã cũ.
+- Với mỗi việc được giao, ghi tiến độ vào `AI_HANDOFF.md`, kể cả khi chỉ kiểm tra, đang làm dở hoặc bị chặn. Cập nhật khi có thay đổi quan trọng và trước khi kết thúc phiên. Giữ các mục cũ theo thứ tự mới nhất ở trên.
+- Ghi rõ việc đã làm, tệp liên quan, quyết định, kết quả kiểm tra, việc còn lại và cách để AI sau tiếp tục. Phân biệt thay đổi trên máy, commit, push và triển khai. Không ghi bí mật, dữ liệu cá nhân hay nội dung `.env`.
+- Khi được yêu cầu đưa thay đổi lên Git, đưa cả ghi chú bàn giao liên quan vào cùng đợt cập nhật.
+
 ## Mục tiêu & người dùng
 - Website tuyển sinh + cổng học tập cho trung tâm Tin học & AI: giới thiệu khoá, lộ trình, đội ngũ, dự án học sinh, đăng ký tư vấn, bài kiểm tra xếp lớp, đăng nhập học viên.
 - Người dùng chính: phụ huynh & học sinh cấp 2–3 (mobile), giáo viên/Admin xem lead.
