@@ -21,7 +21,7 @@
 2. **Đừng nhồi nhiều việc vào một cuộc trò chuyện.** Việc cũ không liên quan vẫn bị đọc lại ở mỗi tin nhắn. Làm 4 việc khác nhau trong một cuộc, đến việc thứ 4 Claude vẫn đọc cả 3 việc trước.
 3. **Giao việc cụ thể.** Thay vì "sửa giúp mình file báo cáo", hãy ghi rõ file nào, sai ở đâu, sửa thế nào, xong thì trông ra sao.
 4. **Để AI hỏi lại trước.** Với việc lớn mà còn mơ hồ, nhờ AI hỏi từng câu để làm rõ, rồi lưu thành bản mô tả ngắn. Cách này giảm việc làm sai hướng.
-5. **Giữ hướng dẫn chung thật gọn.** Tác giả khuyến nghị giữ file hướng dẫn chung dưới khoảng 200 dòng; chi tiết từng việc để trong skill hoặc dự án riêng.
+5. **Giữ hướng dẫn chung thật gọn.** Theo lời khuyên của Anthropic (qua bài), nên giữ file CLAUDE.md dưới khoảng 200 dòng; chi tiết từng việc để trong skill hoặc dự án riêng.
 
 *Số liệu:* bài nêu tỉ lệ tiết kiệm token (khoảng 39% đến 66%) trong các thử nghiệm của tác giả. Đây là kết quả của vài lần chạy, cần kiểm chứng trước khi dùng làm con số chung.
 
