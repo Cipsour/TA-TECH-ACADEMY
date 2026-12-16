@@ -2,7 +2,7 @@
 
 /* =========================================================
    TA Tech Academy – Design tokens v2 (docs/design/UI-SPEC-v2.md)
-   Nền kem + chữ xanh đen + 1 màu nhấn xanh dương TA.
+   Nền kem + chữ xanh đen + 1 màu nhấn xanh ngọc.
    Có 2 giao diện: sáng (mặc định) và tối – đổi bằng <html data-theme="dark">.
    Mọi cặp chữ/nền ≥ 4.5:1 (WCAG AA), số đo nằm cạnh từng biến.
    ========================================================= */
@@ -28,12 +28,12 @@
   --color-control: #857b69;    /* 4.1:1 – viền ô nhập, nút viền */
 
   /* Màu nhấn duy nhất */
-  --color-accent: #1d4ed8;       /* nền nút chính; chữ on-accent 6.7:1 */
-  --color-accent-hover: #1e3a8a;
-  --color-accent-ink: #1e40af;   /* link, nhãn, số liệu – 7.9:1 */
-  --color-accent-soft: #e6edfb;  /* nền nhạt khi chọn */
-  --color-on-accent: #ffffff;
-  --color-highlight: #bfdbfe;    /* dải bút dạ quang sau cụm từ */
+  --color-accent: #35be8e;       /* nền nút chính (xanh ngọc); chữ on-accent #061323 7.9:1 */
+  --color-accent-hover: #2ba77c;
+  --color-accent-ink: #0e7556;   /* link, nhãn, số liệu – 5.1:1 trên paper */
+  --color-accent-soft: #e3f3ec;  /* nền nhạt khi chọn */
+  --color-on-accent: #061323;
+  --color-highlight: #bfe8d5;    /* dải bút dạ quang sau cụm từ, chữ ink 12.9:1 */
 
   /* Trạng thái */
   --color-success: #15803d;
@@ -47,10 +47,10 @@
   --color-zalo-600: #0052cc;
 
   /* Tên cũ (giữ để các dialog không phải sửa hàng loạt) */
-  --color-brand-50: #e6edfb;
-  --color-brand-100: #dbeafe;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
+  --color-brand-50: #e3f3ec;
+  --color-brand-100: #cdeadd;
+  --color-brand-600: #0e7556;
+  --color-brand-700: #0b5c44;
   --color-brand-900: #0f1b2d;
   --color-line: #ddd5c4;
   --color-surface: #fffdf8;
@@ -73,21 +73,21 @@
   --color-ink-muted: #9eabbc;  /*  7.9:1 */
   --color-rule: #1e3350;
   --color-control: #61799c;    /* 3.7:1 */
-  --color-accent: #60a5fa;     /* chữ on-accent 7.3:1 */
-  --color-accent-hover: #93c5fd;
-  --color-accent-ink: #93c5fd; /* 10.2:1 */
-  --color-accent-soft: #13294a;
+  --color-accent: #4ade9f;     /* chữ on-accent 10.9:1 */
+  --color-accent-hover: #86efc0;
+  --color-accent-ink: #6ee7b7; /* 12.0:1 */
+  --color-accent-soft: #0f2e26;
   --color-on-accent: #061323;
-  --color-highlight: #1e3a8a;  /* chữ ink trên dải 8.4:1 */
+  --color-highlight: #14532d;  /* chữ ink trên dải 7.4:1 */
   --color-success: #4ade80;
   --color-success-soft: #0f2e24;
   --color-warn: #fbbf24;
   --color-warn-soft: #2e2410;
   --color-danger: #f87171;
-  --color-brand-50: #13294a;
-  --color-brand-100: #1b335a;
-  --color-brand-600: #60a5fa;
-  --color-brand-700: #93c5fd;
+  --color-brand-50: #0f2e26;
+  --color-brand-100: #14402f;
+  --color-brand-600: #4ade9f;
+  --color-brand-700: #6ee7b7;
   --color-brand-900: #efe7d4;
   --color-line: #1e3350;
   --color-surface: #0e2139;
@@ -111,7 +111,7 @@
     scroll-margin-top: 4.5rem;
   }
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-accent-ink);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {

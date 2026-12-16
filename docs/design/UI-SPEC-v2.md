@@ -233,3 +233,6 @@ Mobile:
 2. Font tiêu đề: **Fraunces**.
 3. **Có cả nền sáng và nền tối.** Mặc định nền sáng; nút đổi nền nằm trên header (desktop) và trong menu (mobile); lựa chọn được lưu trong `localStorage['ta-theme']`.
 4. Hàng "Một vài con số": dùng **số liệu tạm**, ít và chỉ lấy dữ kiện đã biết chắc (`src/data/teacher.ts`, `provisional: true`). Khi có số thật thì thay trong file đó.
+
+---
+**Cập nhật 16/12/2026:** chọn **Phương án B (xanh ngọc)**. Nút `#35BE8E` chữ `#061323` (7.9:1), chữ nhãn/link `#0E7556` (5.1:1 trên paper), hover `#2BA77C`, nền nhạt `#E3F3EC`, dải tô `#BFE8D5`. Bản tối: nhấn `#4ADE9F`, chữ nhãn `#6EE7B7`. Nút Zalo giữ xanh `#0068FF` theo nhận diện Zalo. Màu xanh dương `#1D4ED8` không còn dùng.
