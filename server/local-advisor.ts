@@ -30,6 +30,11 @@ let inFlight = 0;
 let groqRetryAt = 0;
 let geminiRetryAt = 0;
 
+function providerKey(value: string | undefined) {
+  const key = value?.trim();
+  return key && !/^(?:your[_-]|my_|replace|AIzaSy\.+|changeme)/i.test(key) ? key : undefined;
+}
+
 const groqSchema = {
   ...routingSchema,
   properties: {
@@ -167,7 +172,7 @@ export async function inferAdvice(prompt: string, history: unknown, program?: st
   try {
     // Only bounded choices go through JSON. Free prose cannot truncate the route.
     const context = (ids.includes(program || "") ? program : "general") + (weekend ? ", cuối tuần" : "");
-    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+    const geminiKey = providerKey(process.env.GEMINI_API_KEY);
     if (geminiKey && Date.now() >= geminiRetryAt) {
       try {
         return await geminiAdvice(geminiKey, turns, context, weekendOnly, scheduleQuestion);
@@ -176,10 +181,11 @@ export async function inferAdvice(prompt: string, history: unknown, program?: st
         if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
           geminiRetryAt = Date.now() + 60_000;
         }
-        console.warn("[gemini-advisor]", msg);
+        const status = error && typeof error === "object" && "status" in error ? error.status : undefined;
+        console.warn("[gemini-advisor]", typeof status === "number" ? `HTTP ${status}` : "provider_unavailable");
       }
     }
-    const key = process.env.GROQ_API_KEY?.trim();
+    const key = providerKey(process.env.GROQ_API_KEY);
     if (key && Date.now() >= groqRetryAt) {
       try {
         return await groqAdvice(key, turns, context, weekendOnly, scheduleQuestion);
@@ -188,6 +194,7 @@ export async function inferAdvice(prompt: string, history: unknown, program?: st
         console.warn("[groq-advisor]", reason);
       }
     }
+    if (process.env.TA_OLLAMA_DISABLED === "1") return null;
     const signal = AbortSignal.timeout(120_000);
     const route = await complete(
       "Chỉ chọn mã chương trình liên quan đến câu hỏi cuối. Game, Scratch, Python cho học sinh: course-middle-school-roadmap. Thi học sinh giỏi: hsg. Chọn ngành: career. Nếu hỏi tiếp về học phí hoặc lịch, giữ mã đang trao đổi. Khi không xác định được chương trình, chọn general. Chủ đề trước: " + context + "\n" + catalogue,

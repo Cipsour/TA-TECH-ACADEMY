@@ -781,14 +781,17 @@ function advisor(b: any, classes: AcademyClass[], ai:ModelAdvice|null) {
     .map(t => folded(t.content).match(monthPattern)).find(Boolean);
   const periodLabel = period ? " tháng " + Number(period[1]) + (period[2] ? "/" + period[2] : "") : "";
   const allPrograms = /(?:nhung|cac|tat ca|toan bo) (?:ca|lop)|(?:co|mo) (?:ca|lop) (?:nao|gi)/.test(q)
-    && !/hsg|olympic|lap trinh|scratch|mos|ic3|huong nghiep|nganh|python|\bai\b/.test(q);
+    && !/hsg|olympic|lap trinh|scratch|\bgame\b|mos|ic3|huong nghiep|nganh|python|\bai\b/.test(q);
+  const gameQuestion = /\b(?:game|scratch)\b/.test(q);
   const program =
     programs.find((p) => folded(p.title) === q) ||
-    (/olympic|hsg|gioi tin|doi tuyen/.test(q)
+    (/olympic|hsg|gioi tin|doi tuyen|\bluyen(?:\s+thi)?\b|\bthi\s+tin\b/.test(q)
       ? programs[0]
       : /huong nghiep|nganh/.test(q)
         ? programs[1]
-        : programs.find((p) =>
+        : gameQuestion
+          ? programs.find(p => p.id === "course-middle-school-roadmap")
+          : programs.find((p) =>
             ["mos", "ic3", "python", "scratch", "ai"].some(
               (word) =>
                 new RegExp("\\b" + word + "\\b").test(q) &&
@@ -814,6 +817,15 @@ function advisor(b: any, classes: AcademyClass[], ai:ModelAdvice|null) {
   const askForDetails = !period && !program && !weekend && !/hoc phi|lich|lop|ca hoc/.test(q);
   const logistics = !!period || /hoc phi|bao nhieu tien|con cho|lich hoc|ca hoc|bao gio|bao nhieu buoi|may buoi|so buoi/.test(q) || ai?.intent==="schedule";
   const approvedAdvice = ai && !logistics && !/(?:[0-9][.,0-9 ]*\s*(?:đồng|vnd|vnđ|triệu|nghìn|giờ|chỗ)|miễn phí|khai giảng ngày)/i.test(ai.advice) ? ai.advice : "";
+  const pedagogyFallbackMap: Record<string, string> = {
+    "course-middle-school-roadmap": "Em có thể bắt đầu với lập trình trực quan Scratch rồi tiến lên Python. Hãy thử tạo một trò chơi nhỏ điều khiển nhân vật bằng phím mũi tên và cộng điểm khi chạm vật phẩm.",
+    "hsg": "Để ôn luyện Học sinh giỏi & Olympic Tin học, em nên rèn tư duy phân tích độ phức tạp thuật toán, mảng, tìm kiếm nhị phân và tự tạo bộ kiểm thử (test cases) cho các trường hợp biên.",
+    "career": "Em có thể trải nghiệm cả hai hướng: tự thiết kế một giao diện ứng dụng nhỏ hoặc phân tích một bảng số liệu thực tế để xem mình yêu thích Kỹ thuật phần mềm hay Khoa học dữ liệu hơn.",
+    "course-ic3-spark": "Với chứng chỉ quốc tế IC3 Spark, em sẽ học cách làm chủ máy tính, quản lý tệp đám mây, sử dụng Word/PowerPoint chuẩn và quy tắc an toàn trên Internet qua phần mềm GMetrix.",
+    "course-mos-mastery": "Để đạt 900+/1000 điểm chứng chỉ quốc tế MOS (Word, Excel, PowerPoint), bạn nên luyện thao tác chuẩn với Heading Styles, hàm XLOOKUP/PivotTable và Slide Master trên hệ thống giả lập GMetrix.",
+    "course-applied-ai-pro": "Trong chương trình Ứng dụng AI Thực chiến, bạn sẽ làm chủ khung kỹ thuật Prompt Engineering, chống ảo giác dữ liệu (Grounding) và xây dựng AI Agent tự động hóa báo cáo, slide, công việc.",
+  };
+  const fallbackPedagogyAdvice = !ai && !logistics && program?.id ? (pedagogyFallbackMap[program.id] || "") : "";
   const single = matches.length === 1 && logistics ? matches[0] : undefined;
   const availability = single
     ? single.title+" khai giảng "+schedule(single.starts)+" tại "+single.location+". "+(single.sessions == null ? "Chưa cập nhật số buổi. " : "Học "+single.sessions+" buổi. ")+"Học phí: "+tuition(single.fee)+". "+(single.available?"Còn "+single.available+" chỗ.":"Lớp đã đủ chỗ.")
@@ -822,7 +834,7 @@ function advisor(b: any, classes: AcademyClass[], ai:ModelAdvice|null) {
   return {
     program: program?.id, weekend, goal:target,
     classes:askForDetails?[]:matches,
-    reply: [approvedAdvice,askForDetails ? (approvedAdvice?"":"Bạn muốn học lập trình, luyện thi hay tìm hiểu ngành công nghệ?") : availability].filter(Boolean).join("\n\n"),
+    reply: [approvedAdvice || fallbackPedagogyAdvice,askForDetails ? (approvedAdvice?"":"Chào bạn! Bạn đang quan tâm đến Lập trình Scratch & Python, Luyện thi HSG/Olympic, Chứng chỉ Quốc tế MOS/IC3 hay Ứng dụng AI? Bạn cũng có thể bấm nút Làm bài Test đánh giá năng lực 3 phút ở trên để chọn đúng lớp nhé!") : availability].filter(Boolean).join("\n\n"),
     path:program?.path, wait:!askForDetails && matches.length===0
   };
 }

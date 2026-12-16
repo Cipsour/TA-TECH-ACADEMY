@@ -28,9 +28,9 @@ conn.on('ready', () => {
 }).on('error', (err) => {
   console.error('>>> SSH Connection Error:', err);
 }).connect({
-  host: '14.225.46.204',
-  port: 22,
-  username: 'root',
-  password: '1Sonline@2026@',
+  host: process.env.VPS_SSH_HOST || '14.225.46.204',
+  port: Number(process.env.VPS_SSH_PORT || 22),
+  username: process.env.VPS_SSH_USER || 'ubuntu',
+  password: process.env.VPS_SSH_PASSWORD,
   readyTimeout: 20000
 });

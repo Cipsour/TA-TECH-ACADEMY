@@ -1183,7 +1183,7 @@ export function ClassChat({register,onClose,active=true}:{register:Register;onCl
     <a href="/test-dau-vao" className="chat-placement-cta">🎯 Làm bài Test đánh giá năng lực đầu vào (5 câu · 3 phút) →</a>
     <div className="starter-list">{['Con lớp 7 thích làm game, nên học gì?','Em muốn luyện thi học sinh giỏi','Có ca cuối tuần nào đang mở?'].map(q=><button key={q} onClick={()=>send(q)}>{q}<span aria-hidden="true">↗</span></button>)}</div></div>}
     {messages.map((m,i)=><div key={i} className={'chat-turn '+m.role}>
-      <small>{m.role==='user'?'Bạn':m.reply?.mode==='model'?(m.reply.provider==='gemini'?'Trợ lý AI · Gemini 2.5 Flash':m.reply.provider==='groq'?'Trợ lý AI · GPT-OSS 120B':'Trợ lý AI · Qwen'):'Tra cứu dự phòng · AI chưa sẵn sàng'}</small>
+      <small>{m.role==='user'?'Bạn':m.reply?.mode==='model'?(m.reply.provider==='gemini'?'Trợ lý AI · Gemini 2.5 Flash':m.reply.provider==='groq'?'Trợ lý AI · GPT-OSS 120B':'Trợ lý AI · Qwen'):'Trợ lý Tư vấn Sư phạm · Tra cứu lịch thực tế'}</small>
       <p>{m.text}</p>
       {m.reply&&<div className="chat-actions">{m.reply.classes.slice(0,3).map(c=><div className="chat-class" key={c.id}><strong>{c.title}</strong><span><CalendarDays size={15}/> {schedule(c.starts)}</span><span>{tuition(c.fee)} · {c.available?'Còn '+c.available+' chỗ':'Đủ chỗ'}</span>
       <button onClick={()=>register(c.title,{classId:c.id,wait:!c.available})}>{c.available?'Giữ chỗ':'Vào danh sách chờ'}</button></div>)}
