@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChartColumnIncreasing, CodeXml, Gamepad2, Network, Play, Rocket, Sparkles, Trophy, X } from 'lucide-react';
 import { Example, ScratchTrial } from './Admissions';
 import './discovery.css';
+import { Game2dActivity } from './course/Game2dActivity';
 
 const activities = [
   { id: 'phithuyen', title: 'Phi thuyền né thiên thạch', ages: ['THCS'], kind: 'Chơi', time: '3 phút', description: 'Lái tàu qua 3 chướng ngại rồi tìm hiểu cách tính điểm trong Scratch.' },
   { id: 'scratch', title: 'Đổi luật một game Scratch', ages: ['THCS'], kind: 'Tự làm', time: '15 phút', description: 'Mở dự án mẫu, đổi nhân vật hoặc cách tính điểm rồi chạy lại.' },
+  { id: 'game2d', title: 'Từ trang vẽ tay đến game 2D', ages: ['THCS'], kind: 'Tự làm', time: '5 phút', description: 'Vẽ nhân vật bằng bút chì rồi tự code cho nhân vật đi và nói chuyện trong game của em.' },
   { id: 'timduong', title: 'Tìm đường ngắn nhất', ages: ['THCS', 'THPT'], kind: 'Luyện thi', time: '5 phút', description: 'So sánh hai tuyến đường và kiểm tra đáp án ngay trên trang.' },
   { id: 'python', title: 'Viết game đoán số bằng Python', ages: ['THCS', 'THPT'], kind: 'Tự làm', time: '20 phút', description: 'Dùng điều kiện để báo số em đoán quá cao, quá thấp hay chính xác.' },
   { id: 'dulieu', title: 'Một bảng dữ liệu, ba phát hiện', ages: ['THCS', 'THPT'], kind: 'Tự làm', time: '15 phút', description: 'Đọc bảng mượn sách minh họa và tìm tuần đọc nhiều nhất.' },
@@ -21,7 +23,7 @@ const activities = [
 const pythonStarter = 'secret = 7\nguess = int(input("Đoán một số từ 1 đến 10: "))\n# Viết điều kiện để in gợi ý ở đây';
 const pythonSolution = 'if guess < secret:\n    print("Cao hơn")\nelif guess > secret:\n    print("Thấp hơn")\nelse:\n    print("Chính xác!")';
 const activityIcons = {
-  phithuyen: Rocket, scratch: Gamepad2, timduong: Network,
+  phithuyen: Rocket, scratch: Gamepad2, game2d: Gamepad2, timduong: Network,
   python: CodeXml, dulieu: ChartColumnIncreasing, vnoj: Trophy,
   hsg: Network, ioi: Trophy, word: CodeXml, excel: ChartColumnIncreasing,
   powerpoint: Sparkles, spark: Gamepad2, gs6: Network,
@@ -80,6 +82,8 @@ function Activity({ id, register }: { id: string; register?: Register }) {
       </>;
     case 'scratch':
       return <><ol><li>Chọn một dự án trong nhóm Games.</li><li>Chạy thử và quan sát điểm tăng khi nào.</li><li>Đổi một luật tính điểm rồi thử lại hai lượt.</li></ol><a href="https://scratch.mit.edu/help/starter_projects/" target="_blank" rel="noreferrer">Mở dự án mẫu của Scratch ↗</a><p>Nguồn có tiếng Anh. Nên dùng máy tính để chỉnh khối lệnh.</p></>;
+    case 'game2d':
+      return <Game2dActivity/>;
     case 'timduong':
       return <><Example register={register}/><p>Thử tiếp: nếu đường AC chỉ dài 6 km, em sẽ chọn đường nào?</p><details><summary>Xem đáp án nâng cao</summary><p>Đi thẳng từ A đến C dài 6 km, ngắn hơn tuyến qua B dài 7 km.</p></details></>;
     case 'python':

@@ -14,11 +14,14 @@ import { RegistrationModal } from './components/RegistrationModal';
 import { LoginModal } from './components/LoginModal';
 import { PlacementTest } from './components/PlacementTest';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { GameCoursePage } from './pages/GameCoursePage';
+import { WorseAndWorseCaseStudy } from './pages/WorseAndWorseCaseStudy';
 
 const titles: Record<string,string> = {
   'kham-pha':'Góc khám phá Tin học', 'lop-dang-mo':'Lớp đang mở', courses:'Khóa học', 'huong-nghiep':career, 'luyen-thi':olympic, 'test-dau-vao':'Kiểm tra đánh giá năng lực đầu vào', about:'Giới thiệu', projects:'Sản phẩm học viên',
   workflow:'Quy trình đào tạo', roadmap:'Lộ trình học', 'ai-center':'Trợ lý AI', faq:'Câu hỏi thường gặp',
   lms:'Cổng học viên', admin:'Quản trị tuyển sinh',
+  'khoa-hoc':'Khóa học lập trình game 2D', 'case-study':'Case study Worse and Worse',
 };
 function MainLayout() {
   const { user, logout, isLoginModalOpen, closeLoginModal, openLoginModal } = useAuth();
@@ -31,7 +34,8 @@ function MainLayout() {
     if (user) location.assign(user.role==='STUDENT'?'/lms':'/admin');
     else openLoginModal('STUDENT');
   }
-  useEffect(()=>{ document.title = (titles[page] || 'Học tin học cùng thầy Tuấn Anh')+' | TA Tech Academy'; },[page]);
+  // Trang game 2D tự đặt title/meta riêng (useSeo), không ghi đè ở đây.
+  useEffect(()=>{ if (page==='khoa-hoc' || page==='case-study') return; document.title = (titles[page] || 'Học tin học cùng thầy Tuấn Anh')+' | TA Tech Academy'; },[page]);
   useEffect(() => {
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const observer = new IntersectionObserver(entries => {
@@ -44,7 +48,7 @@ function MainLayout() {
     document.querySelectorAll('.home-scroll-reveal, .discovery-card').forEach(element => observer.observe(element));
     return () => observer.disconnect();
   },[page]);
-  const legacy = !['home','huong-nghiep','luyen-thi','ai-center','kham-pha','test-dau-vao'].includes(page);
+  const legacy = !['home','huong-nghiep','luyen-thi','ai-center','kham-pha','test-dau-vao','khoa-hoc','case-study'].includes(page);
   let content;
   switch(page) {
     case 'kham-pha': content=<Discovery register={register}/>; break;
@@ -53,6 +57,8 @@ function MainLayout() {
     case 'luyen-thi': content=<><ExamPrep register={register}/><OpenClasses register={register} program="hsg"/></>; break;
     case 'lop-dang-mo': content=<OpenClasses register={register} program={new URLSearchParams(location.search).get('program')||undefined}/>; break;
     case 'courses': content=<><OpenClasses register={register}/><CourseCatalog onOpenRegisterModal={register}/></>; break;
+    case 'khoa-hoc': content = location.pathname.replace(/\/+$/,'') === '/khoa-hoc/lap-trinh-game-2d' ? <GameCoursePage/> : <AdmissionsHome register={register}/>; break;
+    case 'case-study': content=<WorseAndWorseCaseStudy/>; break;
     case 'workflow': content=<WorkflowSection onOpenRegisterModal={register}/>; break;
     case 'roadmap': content=<RoadmapTimeline onOpenRegisterModal={register}/>; break;
     case 'about': content=<AboutUs onOpenRegisterModal={register}/>; break;
@@ -99,6 +105,7 @@ function MainLayout() {
           <h2 id="footer-classes">Tìm lớp</h2>
           <a className="footer-primary" href="/lop-dang-mo">Xem lớp đang mở →</a>
           <a href="/roadmap">Lộ trình học</a><a href="/kham-pha">Góc khám phá Tin học</a>
+          <a href="/khoa-hoc/lap-trinh-game-2d">Lập trình game 2D từ tranh vẽ</a>
           <a href="/luyen-thi">Luyện thi HSG &amp; Olympic</a>
           <a href="/faq">Câu hỏi thường gặp</a>
         </nav>
