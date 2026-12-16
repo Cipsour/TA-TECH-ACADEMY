@@ -4,6 +4,7 @@ import {
   BookOpenCheck,
   ChartColumnIncreasing,
   CheckCircle2,
+  Compass,
   CodeXml,
   Gamepad2,
   Network,
@@ -17,6 +18,7 @@ import { ScratchTrial } from './Admissions';
 import { InteractiveLessonPlayer } from './InteractiveLessonPlayer';
 import { INTERACTIVE_LESSONS, LESSON_CLUSTERS } from '../data/interactiveLessons';
 import { AI_PATH, library } from '../data/aiLibrary';
+import { aiCareers } from '../data/articles';
 import type { Register } from '../data/programs';
 import { trackTrialEvent } from '../utils/trialAnalytics';
 import './discovery.css';
@@ -247,6 +249,15 @@ export function Discovery({ register }: { register?: Register } = {}) {
             <p>AI nói thêm 6 lượt mượn sách nghĩa là có thêm 6 bạn đọc. Em có đồng ý không?</p>
           </div>
           <strong>Khám phá bài học <ArrowRight size={18} aria-hidden="true"/></strong>
+        </a>
+        <a className="discovery-ai" href={'/' + aiCareers.slug}>
+          <Compass size={38} aria-hidden="true"/>
+          <div>
+            <span>{aiCareers.category} · Bài đọc miễn phí</span>
+            <h2>{aiCareers.title}</h2>
+            <p>{aiCareers.teaser}</p>
+          </div>
+          <strong>Đọc bài viết <ArrowRight size={18} aria-hidden="true"/></strong>
         </a>
         <section className="discovery-clusters" aria-labelledby="discovery-clusters-title">
           <div className="discovery-library-heading">

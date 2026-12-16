@@ -1,4 +1,5 @@
 import { AI_PATH, lessonPath, library } from './data/aiLibrary';
+import { aiCareers } from './data/articles';
 
 // Nguồn sự thật duy nhất cho tiêu đề/description của từng route.
 // Dùng ở cả client (document.title) và server (thẻ meta khi trả index.html).
@@ -37,6 +38,11 @@ export const PAGES: Record<string, PageMeta> = {
     title: 'Góc khám phá Tin học',
     description:
       'Thực hành lập trình, MOS, IC3 và khám phá 48 bài Học cùng AI miễn phí. Tự kiểm tra kiến thức ngay trên trình duyệt, không cần đăng nhập.',
+    priority: 0.7,
+  },
+  [aiCareers.slug]: {
+    title: aiCareers.title,
+    description: aiCareers.description,
     priority: 0.7,
   },
   [AI_PATH]: {
@@ -124,6 +130,7 @@ const FALLBACK: PageMeta = PAGES.home;
 
 export function routeSlug(pathname: string) {
   const path = pathname.replace(/^\/|\/+$/g, '');
+  if (path === aiCareers.slug) return path;
   if (path.startsWith(AI_PATH + '/') || path === AI_PATH) {
     return Object.hasOwn(PAGES, path) ? path : AI_PATH;
   }

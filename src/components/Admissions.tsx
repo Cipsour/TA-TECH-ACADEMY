@@ -8,6 +8,7 @@ const InteractiveLessonPlayer = React.lazy(() =>
   import('./InteractiveLessonPlayer').then(m => ({ default: m.InteractiveLessonPlayer })),
 );
 import { STUDENT_PROJECTS_DATA } from '../data/projectsData';
+import { aiCareers } from '../data/articles';
 import { HOME_TRIAL_CARDS, INTERACTIVE_LESSONS } from '../data/interactiveLessons';
 import { CLASS_POLICIES, PARENT_EXPERIENCES } from '../data/trustData';
 
@@ -261,6 +262,9 @@ export function AdmissionsHome({register}:Props) {
       </div>
     </div>
     <div id="programs" className="academy-block"><h2>Chọn mục tiêu học tập</h2><div className="goal-grid">{pages.map(({path,title,copy,icon:Icon,action})=><a className="goal-card home-scroll-reveal" href={'/'+path} key={path}><Icon size={25}/><h3>{title}</h3><p>{copy}</p><strong>{action} →</strong></a>)}</div></div>
+    <a className="career-reading" href={'/' + aiCareers.slug}>
+      <Compass aria-hidden="true"/> <span>Đọc miễn phí · {aiCareers.title}</span> <ArrowRight aria-hidden="true"/>
+    </a>
     <div id="placement-test" className="academy-block home-scroll-reveal">
       <PlacementTest register={register}/>
     </div>
@@ -385,6 +389,9 @@ export function Careers({register}:Props) {
   const context=()=>({grade,notes:[choice && 'Sở thích: '+choice,result && 'Hướng khám phá: '+result[1],picked && 'Hoạt động: '+activity.question+' • Trả lời: '+picked].filter(Boolean).join(' | ')});
   const result = interests.find(([key])=>key===choice);
   return <div className="academy"><div className="academy-inner"><a href="/">← Trang chủ</a><h1>{career}</h1><p>Chọn hai câu trả lời để khám phá ngành học và thử một hoạt động trước khi quyết định.</p>
+    <a className="career-reading" href={'/' + aiCareers.slug}>
+      <Compass aria-hidden="true"/> <span>Đọc miễn phí · {aiCareers.title}</span> <ArrowRight aria-hidden="true"/>
+    </a>
     <button className="primary" onClick={()=>register(career,context())}>Đăng ký tư vấn với giáo viên</button>
     <div className="worksheet">{[['Em đang học lớp mấy?', ['Tiểu học','THCS','THPT','Khác'],grade,setGrade],['Em thích làm việc gì?',interests.map(i=>i[0]),choice,setChoice]].map(([label,items,value,change])=><fieldset key={String(label)}><legend>{String(label)}</legend><div className="chips">{(items as string[]).map(item=><button key={item} aria-pressed={item===value} onClick={()=>{setPicked('');(change as (s:string)=>void)(item);}}>{item}</button>)}</div></fieldset>)}</div>
     <div aria-live="polite">{grade && result && <article className="result"><h2>{result[1]}</h2><p>{result[2]}</p><h3>Vì sao em có thể thích?</h3><p>{result[3]}</p><h3>Em thử nhé</h3><p>{result[4]} {grade==='Tiểu học' ? 'Em có thể nhờ người lớn cùng thực hiện.' : grade==='THPT' ? 'Viết thêm vài dòng giải thích quyết định của em.' : 'Chia sẻ kết quả với một người bạn.'}</p><h3>Thử ngay trên trang</h3><p>{activity.question}</p><div className="chips">{activity.options.map(option=><button key={option} aria-pressed={picked===option} onClick={()=>setPicked(option)}>{option}</button>)}</div>

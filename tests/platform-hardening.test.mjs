@@ -101,6 +101,12 @@ test("SEO: mỗi route có title/description/canonical riêng, sitemap và robot
   assert.ok(article.body.includes('<title>12 lượt mượn sách có phải 12 bạn đọc? | Học cùng AI</title>'));
   assert.ok(article.body.includes('rel="canonical" href="https://tuananhtinhoc.info.vn/kham-pha/hoc-cung-ai/bai-17"'));
 
+  const careerPath = "/kham-pha/nghe-nao-kho-bi-ai-thay-the";
+  const careers = await http(careerPath + "/");
+  assert.equal(careers.status, 200);
+  assert.ok(careers.body.includes("<title>Nghề nào khó bị AI thay thế?</title>"));
+  assert.ok(careers.body.includes(`rel="canonical" href="https://tuananhtinhoc.info.vn${careerPath}"`));
+
   const portal = await http("/admin");
   assert.equal(portal.status, 200);
   assert.match(portal.body, /name="robots" content="noindex, nofollow"/);
@@ -111,6 +117,7 @@ test("SEO: mỗi route có title/description/canonical riêng, sitemap và robot
   assert.ok(discovery.body.includes(`nonce="${nonce}"`), "JSON-LD phải dùng đúng nonce của CSP");
 
   const sitemap = await http("/sitemap.xml");
+  assert.ok(sitemap.body.includes(`<loc>https://tuananhtinhoc.info.vn${careerPath}</loc>`));
   assert.equal(sitemap.body.split('/kham-pha/hoc-cung-ai/bai-').length - 1, 48);
   assert.equal(sitemap.status, 200);
   assert.match(sitemap.body, /<loc>https:\/\/tuananhtinhoc\.info\.vn\/lop-dang-mo<\/loc>/);

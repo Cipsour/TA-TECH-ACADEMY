@@ -1182,3 +1182,17 @@
 @media (max-width: 720px) {
   .trust-policy-grid { grid-template-columns: 1fr; }
 }
+.academy .career-reading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 12px;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  font-weight: 650;
+}
+.career-reading svg { flex: none; }
+.career-reading svg:last-child { margin-left: auto; }
+.career-reading:hover span { text-decoration: underline; }

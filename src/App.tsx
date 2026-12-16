@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import type { AuthUser } from './types';
 import { pageMeta, routeSlug } from './routes';
 import { AI_PATH } from './data/aiLibrary';
+import { aiCareers } from './data/articles';
 
 // Tách theo route: trang chủ chỉ tải phần cần cho màn hình đầu (LCP).
 // Mỗi component nặng nằm trong chunk riêng, tải khi người dùng mở đúng trang đó.
@@ -14,6 +15,7 @@ const WorkflowSection = lazy(() => import('./components/WorkflowSection').then(m
 const RoadmapTimeline = lazy(() => import('./components/RoadmapTimeline').then(m => ({ default: m.RoadmapTimeline })));
 const Discovery = lazy(() => import('./components/Discovery').then(m => ({ default: m.Discovery })));
 const AiLearning = lazy(() => import('./components/AiLearning'));
+const AiCareersArticle = lazy(() => import('./components/AiCareersArticle'));
 const CourseCatalog = lazy(() => import('./components/CourseCatalog').then(m => ({ default: m.CourseCatalog })));
 const StudentProjects = lazy(() => import('./components/StudentProjects').then(m => ({ default: m.StudentProjects })));
 const AboutUs = lazy(() => import('./components/AboutUs').then(m => ({ default: m.AboutUs })));
@@ -80,7 +82,10 @@ function MainLayout() {
   const legacy = !['home','huong-nghiep','luyen-thi','ai-center','kham-pha','test-dau-vao'].includes(page);
   let content;
   switch(page) {
-    case 'kham-pha': content=learning ? <AiLearning slug={slug}/> : <Discovery register={register}/>; break;
+    case 'kham-pha':
+      if (slug === aiCareers.slug) content = <AiCareersArticle/>;
+      else content = learning ? <AiLearning slug={slug}/> : <Discovery register={register}/>;
+      break;
     case 'test-dau-vao': content=<div className="academy"><div className="academy-wrap"><PlacementTest register={register} standalone/></div></div>; break;
     case 'huong-nghiep': content=<Careers register={register}/>; break;
     case 'luyen-thi': content=<><ExamPrep register={register}/><OpenClasses register={register} program="hsg"/></>; break;
@@ -168,7 +173,7 @@ function MainLayout() {
         {user && <button onClick={()=>{logout(); location.assign('/');}}>Đăng xuất</button>}
       </div>
     </footer>
-    {page!=='ai-center' && !learning && <Suspense fallback={null}><QuickChat register={register} obscured={!!goal||isLoginModalOpen}/></Suspense>}
+    {page!=='ai-center' && !learning && slug!==aiCareers.slug && <Suspense fallback={null}><QuickChat register={register} obscured={!!goal||isLoginModalOpen}/></Suspense>}
     {goal && <RegistrationModal context={context} goal={goal} onClose={()=>setGoal(null)}/>}
     <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} onLoginSuccess={goToPortal}/>
   </div>;
