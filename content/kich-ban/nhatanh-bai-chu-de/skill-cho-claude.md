@@ -12,47 +12,41 @@
 ## 1. Mục tiêu học
 
 - Phân biệt skill, connector và công cụ.
-- Biết cách kiểm tra một skill trước khi cài.
-- Nhận ra những việc AI không nên làm thay con người (đánh giá giả, thu thập dữ liệu cá nhân).
+- Biết kiểm tra một skill trước khi cài.
+- Nhận ra việc không nên giao cho AI, như thu thập dữ liệu cá nhân.
 
 ## 2. Dàn ý bài viết lại
 
-1. **Ba loại thứ.** Skill là bộ hướng dẫn, connector nối Claude với một dịch vụ bên ngoài, công cụ là chương trình chạy trên máy. Có thứ dùng được ngay trong app Claude, có thứ cần Claude Code.
-2. **Cài an toàn.** Trước khi cài, nhờ Claude đọc README và file SKILL.md, rồi cho biết nó làm gì, cần cài thêm gì, và có gửi dữ liệu ra ngoài không. Tác giả khuyên tập thói quen này với mọi skill tìm thấy trên mạng.
-3. **Làm trang giới thiệu và quảng cáo.** Ví dụ: một kịch bản quảng cáo 30 giây với 4 cảnh quay, theo báo giá của nền tảng fal ngày 1/11/2026, khoảng 1,95 USD với model Wan 3.0 và 4,65 USD với Kling v3 Pro. *Số liệu:* cần kiểm chứng ở bảng giá hiện hành.
-4. **Lấy dữ liệu công khai.** Ví dụ: danh sách phòng khám trên Google Maps kèm đánh giá. Gói Free của Apify có 5 USD mỗi tháng. Tác giả khuyên đặt trần chi phí mỗi lần chạy, ví dụ không quá 1 USD.
-5. **Tìm ý kiến cộng đồng.** Skill last30days tổng hợp ý kiến trong 30 ngày gần nhất trên nhiều nền tảng, kèm link nguồn. Bài nói rõ skill này không đọc được Facebook và Zalo.
+1. **Ba loại thứ.** Skill là bộ hướng dẫn. Connector nối Claude với dịch vụ bên ngoài. Công cụ là chương trình chạy trên máy.
+2. **Cài an toàn.** Nhờ Claude đọc README và SKILL.md, rồi cho biết công cụ làm gì, cần cài thêm gì, có gửi dữ liệu ra ngoài không.
+3. **Làm quảng cáo bằng AI.** Ví dụ: quảng cáo 30 giây, 4 cảnh, theo báo giá fal ngày 1/11/2026 khoảng 1,95 USD với Wan 3.0 hoặc 4,65 USD với Kling v3 Pro. *Cần kiểm chứng: giá hiện hành.*
+4. **Lấy dữ liệu công khai.** Ví dụ: danh sách phòng khám nha khoa quanh một khu vực kèm số sao, bằng Apify. Gói Free có 5 USD mỗi tháng.
+5. **Xem cộng đồng nói gì.** Ví dụ: skill last30days tóm tắt ý kiến 30 ngày gần nhất, kèm link nguồn. Không đọc được Facebook và Zalo.
 
 ## 3. Tư duy phản biện
 
-- **Số sao trên GitHub có chứng minh là an toàn?** Không. Số sao cho biết mức độ quan tâm, không cho biết mã có an toàn hay không.
-- **Dữ liệu này có được phép thu thập và dùng không?** Tên người viết đánh giá là dữ liệu cá nhân. Bài nhắc việc gọi điện, nhắn tin quảng cáo khi chưa được đồng ý có thể vi phạm quy định, và cần kiểm chứng văn bản pháp luật hiện hành.
-- **Ý kiến cộng đồng có đúng không?** Skill cho biết người ta nói gì, không cho biết điều đó đúng hay không. Hãy bấm vào link nguồn để kiểm tra con số quan trọng.
-- **Tình huống AI thiên lệch:** Bản tóm tắt ý kiến cộng đồng chủ yếu dựa trên nguồn quốc tế, nên có thể không phản ánh người Việt đang nói gì. *Cách phát hiện:* hỏi AI nguồn nào được dùng và nguồn nào bị thiếu, rồi tự tìm thêm ở các nền tảng người Việt dùng.
+- **Số sao có chứng minh là an toàn?** Không, chỉ cho biết mức độ quan tâm.
+- **Dữ liệu này có được phép thu thập không?** Tên người viết đánh giá là dữ liệu cá nhân. Nhắn tin hay gọi quảng cáo khi chưa được đồng ý có thể vi phạm quy định (bài nêu Nghị định 91/2020/NĐ-CP). *Cần kiểm chứng văn bản hiện hành.*
+- **Tình huống AI thiên lệch:** Bản tóm tắt chủ yếu dựa trên cộng đồng quốc tế. *Cách phát hiện:* hỏi AI đã dùng nguồn nào, rồi tự tìm ở nền tảng người Việt dùng.
 
 ## 4. Thực hành
 
-**Bài tập:** Chọn một công cụ bạn tò mò (ví dụ find-skills hoặc grill-me). Chưa cài. Nhờ AI đọc và tóm tắt, rồi tự quyết định có cài hay không.
+**Bài tập:** Chọn một công cụ (ví dụ grill-me), nhờ AI tóm tắt, chưa cài.
 
 **Prompt mẫu:**
 
-> Tôi đang cân nhắc cài công cụ [tên] theo hướng dẫn ở [link GitHub]. Hãy đọc README và file SKILL.md, rồi trả lời bằng tiếng Việt: (1) nó làm gì; (2) cần cài thêm những gì; (3) có gửi dữ liệu ra ngoài không, gửi gì; (4) cách tắt phần đó. Chưa cài, chỉ tóm tắt.
+> Tôi đang cân nhắc cài công cụ [tên] theo hướng dẫn ở [link GitHub]. Hãy đọc README và SKILL.md, rồi trả lời bằng tiếng Việt: (1) nó làm gì; (2) cần cài thêm gì; (3) có gửi dữ liệu ra ngoài không, gửi gì. Chưa cài, chỉ tóm tắt.
 
-**Bước kiểm chứng:**
-1. Tự mở README gốc, so 2 điểm: việc công cụ làm và dữ liệu gửi đi.
-2. Nếu tóm tắt nhắc tới thứ không có trong trang gốc, coi như AI sai và đừng cài.
-3. Chỉ cài sau khi bạn hiểu và đồng ý.
+**Bước kiểm chứng:** so bản tóm tắt với README gốc.
 
 ## 5. Checklist kiểm chứng AI
 
-- Đã đọc trang gốc, không chỉ đọc bản tóm tắt của AI chưa?
-- Đã biết công cụ có gửi dữ liệu ra ngoài không chưa?
-- Dữ liệu thu thập có thông tin cá nhân không? Nếu có, đã bỏ chưa?
-- Giá và giới hạn miễn phí đã kiểm tra trong ngày dùng chưa?
+- Đã đọc trang gốc chưa?
+- Công cụ có gửi dữ liệu ra ngoài không? Dữ liệu có thông tin cá nhân không?
+- **Giá, giới hạn miễn phí và số sao cần kiểm tra lại trong ngày dạy.** Bài ghi kiểm tra đầu tháng 11/2026.
 
 ## 6. Ghi chú bản quyền
 
-- Nội dung là diễn giải từ bài "7 skill và công cụ cho Claude dành cho người đi làm" của Nhật Anh AI. Không chép nguyên văn, không sao chép các lời nhắc dài của tác giả.
-- Các công cụ có giấy phép riêng (ví dụ MIT, Apache-2.0). Khi dạy, ghi nguồn và kiểm tra giấy phép từng công cụ.
-- Số liệu cần đối chiếu: giá theo lần chạy, số sao, giới hạn gói miễn phí, và quy định pháp luật được nhắc đến.
-- **Cảnh báo lỗi thời:** các công cụ và giá có thể đổi sau ngày kiểm tra trong bài (cuối tháng 10 đến đầu tháng 11/2026). Kiểm tra lại trước khi dạy.
+- Nội dung là diễn giải từ bài "7 skill và công cụ cho Claude dành cho người đi làm" của Nhật Anh AI. Không chép nguyên văn.
+- Công cụ có giấy phép riêng (MIT, Apache-2.0). Ghi nguồn khi dạy.
+- **Cảnh báo lỗi thời:** công cụ và giá có thể đã đổi. Kiểm tra lại trước khi dạy.
