@@ -1,6 +1,7 @@
 import express from "express";
 import path from "path";
 import crypto from "crypto";
+import rateLimit from "express-rate-limit";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
@@ -23,7 +24,12 @@ import {
   verifyPassword
 } from "./server/db";
 
-const JWT_SECRET = process.env.JWT_SECRET || "ta_tech_academy_jwt_secret_key_2026";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const JWT_SECRET = process.env.JWT_SECRET || "";
+if (IS_PRODUCTION && JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET phải có ít nhất 32 ký tự khi NODE_ENV=production");
+}
+const DEV_JWT_SECRET = JWT_SECRET || "dev-only-jwt-secret-do-not-use-in-production";
 
 interface TokenPayload {
   userId: string;
@@ -40,7 +46,7 @@ function generateToken(payload: Omit<TokenPayload, 'exp'>): string {
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000
   };
   const data = Buffer.from(JSON.stringify(fullPayload)).toString('base64url');
-  const signature = crypto.createHmac('sha256', JWT_SECRET).update(data).digest('base64url');
+  const signature = crypto.createHmac('sha256', DEV_JWT_SECRET).update(data).digest('base64url');
   return `${data}.${signature}`;
 }
 
@@ -50,7 +56,7 @@ function verifyToken(token: string): TokenPayload | null {
     const parts = token.split('.');
     if (parts.length !== 2) return null;
     const [data, signature] = parts;
-    const expectedSignature = crypto.createHmac('sha256', JWT_SECRET).update(data).digest('base64url');
+    const expectedSignature = crypto.createHmac('sha256', DEV_JWT_SECRET).update(data).digest('base64url');
     if (signature !== expectedSignature) return null;
     const payload: TokenPayload = JSON.parse(Buffer.from(data, 'base64url').toString('utf-8'));
     if (payload.exp < Date.now()) return null;
@@ -89,6 +95,9 @@ function requireAuth(allowedRoles?: string[]) {
   };
 }
 
+const writeLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false, message: { error: "Quá nhiều yêu cầu, vui lòng thử lại sau 15 phút." } });
+const aiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 5, standardHeaders: "draft-7", legacyHeaders: false, message: { error: "Trợ lý AI đang bận, vui lòng thử lại sau 1 phút." } });
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -101,7 +110,7 @@ async function startServer() {
   });
 
   // API Đăng nhập
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", writeLimiter, async (req, res) => {
     try {
       const { email, password } = req.body;
       if (!email || !password) {
@@ -293,7 +302,7 @@ async function sendTelegramBookingNotification(booking: any) {
 }
 
   // Create new lead (Public Registration Form - lưu trữ vĩnh viễn)
-  app.post("/api/leads", async (req, res) => {
+  app.post("/api/leads", writeLimiter, async (req, res) => {
     try {
       const { name, phone, email, grade, desiredCourse, notes, source } = req.body;
       
@@ -354,7 +363,7 @@ async function sendTelegramBookingNotification(booking: any) {
   });
 
   // POST create new Booking slot
-  app.post("/api/bookings", async (req, res) => {
+  app.post("/api/bookings", writeLimiter, async (req, res) => {
     try {
       const { name, phone, email, grade, desiredCourse, bookingDate, timeSlot, format, notes } = req.body;
 
@@ -441,7 +450,7 @@ async function sendTelegramBookingNotification(booking: any) {
   });
 
   // AI Learning Assistant Advisor Endpoint (Gemini API Integration)
-  app.post("/api/ai/chat", async (req, res) => {
+  app.post("/api/ai/chat", aiLimiter, async (req, res) => {
     try {
       const { prompt, studentAge, goal } = req.body;
       const apiKey = process.env.GEMINI_API_KEY;

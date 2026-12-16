@@ -96,8 +96,12 @@ const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
  * Băm mật khẩu bằng HMAC-SHA256 với Salt an toàn
  */
 export function hashPassword(password: string): string {
-  const salt = process.env.AUTH_SALT || "ta_tech_academy_auth_salt_2026";
-  return crypto.createHmac('sha256', salt).update(password).digest('hex');
+  const salt = process.env.AUTH_SALT || "";
+  if (process.env.NODE_ENV === "production" && salt.length < 16) {
+    throw new Error("AUTH_SALT phải có ít nhất 16 ký tự khi NODE_ENV=production");
+  }
+  const effectiveSalt = salt || "dev-only-auth-salt";
+  return crypto.createHmac('sha256', effectiveSalt).update(password).digest('hex');
 }
 
 /**
@@ -107,14 +111,17 @@ export function verifyPassword(password: string, hash: string): boolean {
   return hashPassword(password) === hash;
 }
 
-// Danh sách tài khoản người dùng mẫu ban đầu
-const INITIAL_USERS: User[] = [
+// Tài khoản mẫu. Trên production: chỉ tạo admin khi có ADMIN_PASSWORD, không tạo tài khoản học viên mẫu.
+const IS_PRODUCTION_SEED = process.env.NODE_ENV === "production";
+const ADMIN_SEED_PASSWORD = process.env.ADMIN_PASSWORD || "Admin@123456";
+const STUDENT_SEED_PASSWORD = process.env.STUDENT_SEED_PASSWORD || "Hocvien@123456";
+const ALL_SEED_USERS: User[] = [
   {
     id: "user-admin-01",
     email: "admin@tuananhtinhoc.info.vn",
     name: "Thầy Tuấn Anh (Admin)",
     role: "ADMIN",
-    passwordHash: hashPassword("Admin@123456"),
+    passwordHash: hashPassword(ADMIN_SEED_PASSWORD),
     avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
     phone: "0988888888",
     createdAt: new Date().toISOString()
@@ -124,12 +131,16 @@ const INITIAL_USERS: User[] = [
     email: "hocvien@tuananhtinhoc.info.vn",
     name: "Nguyễn Minh Quân (Học viên)",
     role: "STUDENT",
-    passwordHash: hashPassword("Hocvien@123456"),
+    passwordHash: hashPassword(STUDENT_SEED_PASSWORD),
     avatarUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop&q=80",
     phone: "0912345678",
     createdAt: new Date().toISOString()
   }
 ];
+
+const INITIAL_USERS: User[] = IS_PRODUCTION_SEED
+  ? ALL_SEED_USERS.filter(u => u.role === "ADMIN" && !!process.env.ADMIN_PASSWORD)
+  : ALL_SEED_USERS;
 
 // Khởi tạo Prisma Client an toàn (nếu đã cài đặt và có DATABASE_URL)
 let prismaInstance: any = null;

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Script tự động triển khai TA TECH Academy lên Server 14.225.46.204
+# Script tự động triển khai TA TECH Academy lên VPS (tuananhtinhoc.info.vn)
 # Tên miền: tuananhtinhoc.info.vn
 
 echo "=========================================="

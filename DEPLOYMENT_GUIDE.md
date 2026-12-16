@@ -1,6 +1,6 @@
-# Hướng Dẫn Triển Khai App Lên Server 14.225.46.204 (Domain: tuananhtinhoc.info.vn)
+# Hướng Dẫn Triển Khai App Lên VPS (Domain: tuananhtinhoc.info.vn)
 
-Tài liệu này hướng dẫn chi tiết các bước đẩy mã nguồn lên GitHub và triển khai tự động trên máy chủ Ubuntu/Debian (IP: `14.225.46.204`) cho tên miền **tuananhtinhoc.info.vn**.
+Tài liệu này hướng dẫn chi tiết các bước đẩy mã nguồn lên GitHub và triển khai tự động trên máy chủ Ubuntu/Debian (IP: `<IP_VPS>`) cho tên miền **tuananhtinhoc.info.vn**.
 
 ---
 
@@ -9,7 +9,7 @@ Tài liệu này hướng dẫn chi tiết các bước đẩy mã nguồn lên 
 Trường hợp bạn tải mã nguồn từ AI Studio dưới dạng ZIP hoặc đẩy qua Git:
 
 ```bash
-# Khởi tạo git và push lên GitHub account cipcola2@gmail.com
+# Khởi tạo git và push lên GitHub (thay <your-username>)
 git init
 git add .
 git commit -m "Deploy TA TECH Academy full source code"
@@ -22,12 +22,12 @@ git push -u origin main
 
 ---
 
-## BƯỚC 2: SSH vào Server 14.225.46.204 & Pull Mã Nguồn
+## BƯỚC 2: SSH vào VPS & Pull Mã Nguồn
 
 Mở Terminal trên máy tính của bạn và SSH vào máy chủ:
 
 ```bash
-ssh root@14.225.46.204
+ssh root@<IP_VPS>
 ```
 
 Tạo thư mục dự án và Clone mã nguồn về:
@@ -51,16 +51,19 @@ cp .env.example .env
 nano .env
 ```
 
-Điền các thông số:
-- `GEMINI_API_KEY`: Khóa API Google Gemini của bạn.
-- `DATABASE_URL`: Chuỗi kết nối PostgreSQL (Ví dụ: `postgresql://postgres:MatKhau@localhost:5432/tuananhtinhoc_db?schema=public`).
+Điền các thông số bắt buộc (server sẽ thoát nếu thiếu JWT_SECRET hoặc AUTH_SALT khi NODE_ENV=production):
+- `JWT_SECRET`: chuỗi ngẫu nhiên từ 32 ký tự trở lên (ví dụ: `openssl rand -hex 32`).
+- `AUTH_SALT`: chuỗi ngẫu nhiên từ 16 ký tự trở lên (ví dụ: `openssl rand -hex 16`).
+- `ADMIN_PASSWORD`: mật khẩu admin lần đầu. Chỉ dùng để tạo tài khoản admin khi `data/users.json` chưa tồn tại. Đăng nhập xong thì đổi mật khẩu và xóa dòng này.
+- `GEMINI_API_KEY`: khóa API Google Gemini của bạn.
+- `DATABASE_URL`: chuỗi kết nối PostgreSQL, dạng `postgresql://<user>:<mat_khau>@localhost:5432/<ten_db>?schema=public`.
 
 *(Mẹo: Nếu bạn muốn cài PostgreSQL trực tiếp trên Ubuntu VPS, chỉ cần chạy lệnh sau trong 1 phút):*
 ```bash
 sudo apt update
 sudo apt install postgresql postgresql-contrib -y
 sudo -u postgres psql -c "CREATE DATABASE tuananhtinhoc_db;"
-sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'MatKhauCuaBan123';"
+sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD '<MAT_KHAU_MANH>';"
 ```
 *(Nếu bạn chưa cài PostgreSQL ngay, hệ thống sẽ tự động lưu dữ liệu vào `data/leads.json` nên tuyệt đối không bị gián đoạn hay mất dữ liệu đăng ký).*
 
@@ -124,7 +127,7 @@ sudo systemctl reload nginx
 
 ## BƯỚC 6: Kích Hoạt Miễn Phí Chứng Chỉ SSL HTTPS (Let's Encrypt)
 
-Đảm bảo tên miền **tuananhtinhoc.info.vn** đã trỏ bản ghi **A record** về IP `14.225.46.204` trên nhà cung cấp tên miền của bạn, sau đó chạy:
+Đảm bảo tên miền **tuananhtinhoc.info.vn** đã trỏ bản ghi **A record** về IP `<IP_VPS>` trên nhà cung cấp tên miền của bạn, sau đó chạy:
 
 ```bash
 sudo apt update

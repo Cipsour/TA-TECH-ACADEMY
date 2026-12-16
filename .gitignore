@@ -7,3 +7,6 @@ coverage/
 .env*
 !.env.example
 *.tmp*
+
+# Dữ liệu cá nhân và tài khoản: không đưa vào git
+data/*.json

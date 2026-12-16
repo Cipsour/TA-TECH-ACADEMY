@@ -3,8 +3,9 @@ module.exports = {
     {
       name: "tuananhtinhoc-academy",
       script: "dist/server.cjs",
-      instances: "max",
-      exec_mode: "cluster",
+      // Dữ liệu file JSON (data/*.json) không an toàn khi ghi từ nhiều tiến trình: chỉ chạy 1 instance.
+      instances: 1,
+      exec_mode: "fork",
       env: {
         NODE_ENV: "production",
         PORT: 3000
