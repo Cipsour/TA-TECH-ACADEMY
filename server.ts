@@ -1,5 +1,6 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import crypto from "crypto";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
@@ -8,6 +9,7 @@ import { GoogleGenAI } from "@google/genai";
 dotenv.config();
 
 import nodemailer from "nodemailer";
+import { applyPageMeta, buildSitemap, getPageMeta, matchRoute } from "./src/lib/seo";
 import { 
   getAllLeads, 
   createLead, 
@@ -483,9 +485,20 @@ async function sendTelegramBookingNotification(booking: any) {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    app.get('/sitemap.xml', (_req, res) => {
+      res.type('application/xml').send(buildSitemap());
+    });
     app.use(express.static(distPath));
+    // Route có SEO riêng: chèn title/meta/JSON-LD và nội dung chữ vào HTML (đọc được khi chưa chạy JS).
     app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      const indexPath = path.join(distPath, 'index.html');
+      const key = matchRoute(req.path);
+      if (!key) return res.sendFile(indexPath);
+      try {
+        res.type('html').send(applyPageMeta(fs.readFileSync(indexPath, 'utf8'), getPageMeta(key)));
+      } catch {
+        res.sendFile(indexPath);
+      }
     });
   }
 

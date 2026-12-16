@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { resetZaloDedupe } from '../lib/zalo';
 
 beforeEach(() => {
+  resetZaloDedupe();
   // jsdom không có các API này
   window.open = vi.fn(() => null) as unknown as typeof window.open;
   Element.prototype.scrollIntoView = vi.fn();

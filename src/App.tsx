@@ -20,6 +20,11 @@ import { ZaloToast } from './components/ZaloToast';
 import { LmsPortal } from './components/LmsPortal';
 import { AdminCrm } from './components/AdminCrm';
 import { LoginModal } from './components/LoginModal';
+import { GameCoursePage } from './pages/GameCoursePage';
+import { WorseAndWorseCaseStudy } from './pages/WorseAndWorseCaseStudy';
+import { usePathname } from './lib/usePathname';
+import { matchRoute, HOME_META } from './lib/seo';
+import { applyClientMeta } from './lib/clientSeo';
 
 /** Trang công khai: 1 trang, 1 hành động chính (test 3 phút), Zalo là kênh phụ. */
 const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void; overlayOpen: boolean }> = ({
@@ -110,9 +115,21 @@ const MainLayout: React.FC = () => {
   );
 };
 
+/** Trang con công khai (không cần đăng nhập). Còn lại: trang chủ + khu học viên/quản trị. */
+const Routes: React.FC = () => {
+  const path = usePathname();
+  const route = matchRoute(path);
+  useEffect(() => {
+    if (!route) applyClientMeta(HOME_META);
+  }, [route]);
+  if (route === 'game-course') return <GameCoursePage />;
+  if (route === 'case-study') return <WorseAndWorseCaseStudy />;
+  return <MainLayout />;
+};
+
 export const App: React.FC = () => (
   <AuthProvider>
-    <MainLayout />
+    <Routes />
   </AuthProvider>
 );
 

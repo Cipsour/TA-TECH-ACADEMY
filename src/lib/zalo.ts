@@ -82,7 +82,19 @@ export const ZALO_TOAST_EVENT = 'ta:zalo-copied';
  * Mở Zalo. Phải gọi trực tiếp trong onClick (không await trước window.open) để không bị chặn popup.
  * @param location vị trí nút, dùng cho event zalo_click (hero, floating, intake, test_result…)
  */
+const DEDUPE_MS = 1000;
+let lastOpen: { location: string; at: number } | null = null;
+
+/** Chỉ dùng trong test: xóa trạng thái chống bấm đúp giữa các test. */
+export function resetZaloDedupe(): void {
+  lastOpen = null;
+}
+
 export function openZalo(location: string, message?: ZaloMessageInput): void {
+  // Bấm đúp cùng một nút trong 1 giây: không gửi trùng event, không mở 2 tab.
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (lastOpen && lastOpen.location === location && now - lastOpen.at < DEDUPE_MS) return;
+  lastOpen = { location, at: now };
   track('zalo_click', {
     location,
     intent: message?.intent,

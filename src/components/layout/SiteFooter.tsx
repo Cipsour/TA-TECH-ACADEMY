@@ -2,6 +2,8 @@ import React from 'react';
 import { MessageCircle, Mail, LogIn } from 'lucide-react';
 import { ZALO_PHONE_DISPLAY, openZalo } from '../../lib/zalo';
 import { LEARNING_MODE } from '../../data/offerings';
+import { COURSE_PATH } from '../../content/game-course';
+import { Link } from '../ui/Link';
 import { BrandMark } from './BrandMark';
 
 interface SiteFooterProps {
@@ -21,6 +23,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onStudentArea, onAdminAr
         </div>
         <p className="max-w-[520px] text-ink-muted">
           Lớp Tin học online qua {LEARNING_MODE.platform}, tối đa {LEARNING_MODE.maxClassSize} bạn/lớp. Thầy Nguyễn Tuấn Anh dạy trực tiếp.
+        </p>
+        <p>
+          <Link to={COURSE_PATH} className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline-offset-4 hover:underline">
+            Khóa học lập trình game 2D →
+          </Link>
         </p>
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-6 gap-y-1">
           <button type="button" onClick={() => openZalo('footer', { intent: 'ask' })} className="min-h-11 inline-flex items-center gap-2 text-ink hover:text-accent-ink cursor-pointer">

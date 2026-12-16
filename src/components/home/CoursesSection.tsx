@@ -15,6 +15,8 @@ import {
 import { useSiteActions } from '../../context/SiteActions';
 import { Section } from '../ui/Section';
 import { buttonClass, TextLink } from '../ui/Button';
+import { Link } from '../ui/Link';
+import { COURSE_PATH } from '../../content/game-course';
 
 const FILTERS: (Audience | 'all')[] = ['all', 'primary', 'thcs', 'thpt', 'adult'];
 const AUDIENCE_SHORT: Record<Audience, string> = { primary: 'Tiểu học', thcs: 'THCS', thpt: 'THPT', adult: 'Người đi làm' };
@@ -59,6 +61,13 @@ export const CoursesSection: React.FC = () => {
           </li>
         ))}
       </ul>
+
+      <p className="mt-8 text-lg text-ink-soft">
+        Con thích vẽ và thích chơi game?{' '}
+        <Link to={COURSE_PATH} className="font-semibold text-accent-ink underline underline-offset-4">
+          Xem khóa lập trình game 2D từ tranh vẽ tay →
+        </Link>
+      </p>
     </Section>
   );
 };
