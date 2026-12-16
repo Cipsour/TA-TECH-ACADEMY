@@ -48,10 +48,12 @@ Tạo file `.env` từ file mẫu:
 
 ```bash
 cp .env.example .env
+chmod 600 .env
 nano .env
 ```
 
 Điền các thông số:
+- `JWT_SECRET` bắt buộc trong production. Tạo giá trị mới bằng `openssl rand -hex 32` và ghi vào `.env`. Nếu PM2 đang đặt biến này, cập nhật hoặc bỏ giá trị cũ trong cấu hình PM2 vì biến tiến trình được ưu tiên. Đổi khóa sẽ yêu cầu mọi người đăng nhập lại.
 - `GEMINI_API_KEY`: Khóa API Google Gemini của bạn.
 - `DATABASE_URL`: Chuỗi kết nối PostgreSQL (Ví dụ: `postgresql://postgres:MatKhau@localhost:5432/tuananhtinhoc_db?schema=public`).
 
@@ -66,58 +68,36 @@ sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'MatKhauCuaBan123';"
 
 ---
 
-## BƯỚC 4: Chạy Tự Động Build & Khởi Chạy Server (Port 3000)
+## BƯỚC 4: Build, kiểm tra tài khoản, rồi khởi chạy server
 
-Cấp quyền thực thi và chạy script tự động đã tạo sẵn:
+Dùng Node.js 24 và PM2 trên máy chủ. Sao lưu cơ sở dữ liệu SQLite và dữ liệu tài khoản trước khi cập nhật. Bản mới bỏ các tài khoản mẫu. Nếu cần tạo quản trị viên mới, hãy làm trước khi khởi động lại dịch vụ:
 
 ```bash
-chmod +x deploy-server.sh
-./deploy-server.sh
+npm ci --include=dev
+npm run build
+NODE_ENV=production node dist/server.cjs --check-config
+read -rs -p 'Mật khẩu quản trị mới: ' academy_admin_password; printf '\n'
+printf '%s' "$academy_admin_password" | NODE_ENV=production node dist/server.cjs \
+  --create-admin 'email-quan-tri@example.com' 'Tên quản trị viên'
+unset academy_admin_password
 ```
 
-Script sẽ tự động:
-1. Cài đặt các thư viện Node.js (`npm install`)
-2. Khởi tạo Prisma ORM Client & đồng bộ database (`prisma generate` & `prisma db push`)
-3. Biên dịch Frontend & Backend thành tệp `dist/server.cjs` (`npm run build`)
-4. Khởi chạy ứng dụng chạy ngầm bằng PM2 (`pm2 start ecosystem.config.cjs`)
+Thay email và tên bằng tài khoản thật. Lệnh tạo thêm quản trị viên và sẽ báo lỗi nếu email đang có tài khoản. Khi đã có một tài khoản quản trị thật, chạy `bash deploy-server.sh` trong checkout cần triển khai. Build đặt frontend trong `dist/public` và backend tại `dist/server.cjs`. Script khởi động Academy trên `127.0.0.1:3000` và kiểm tra health.
 
 ---
 
 ## BƯỚC 5: Cấu Hình Nginx Reverse Proxy Cho Domain `tuananhtinhoc.info.vn`
 
-Tạo file cấu hình Nginx trên Server:
+Đối chiếu [nginx.conf.example](nginx.conf.example) với cấu hình đang chạy. Giữ nguyên các upstream và route của LMS cùng những ứng dụng khác. Tách cổng 80 để chuyển hướng sang HTTPS, rồi thêm HSTS trong khối HTTPS của tên miền.
 
 ```bash
 sudo nano /etc/nginx/sites-available/tuananhtinhoc.info.vn
 ```
 
-Dán nội dung sau vào file:
-
-```nginx
-server {
-    listen 80;
-    server_name tuananhtinhoc.info.vn www.tuananhtinhoc.info.vn;
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Lưu file (Ctrl + O -> Enter -> Ctrl + X), sau đó kích hoạt domain và kiểm tra Nginx:
+Với máy chủ đang chạy, sao lưu file cấu hình trước khi chỉnh. Kiểm tra cấu hình rồi nạp lại Nginx:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/tuananhtinhoc.info.vn /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl reload nginx
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
 ---
@@ -143,3 +123,5 @@ Certbot sẽ tự động cài đặt chứng chỉ SSL HTTPS và tự động g
 - Khởi động lại app: `pm2 restart tuananhtinhoc-academy`
 
 Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.info.vn**
+
+Xác minh HTTP chuyển hướng, HTTPS trả các security headers, bản công khai chỉ tải asset của frontend và quản trị viên thật đăng nhập được. API tra cứu phụ huynh cũ đã dừng. Chỉ mở lại sau khi có cách xác minh phụ huynh và quyền xem theo học sinh.

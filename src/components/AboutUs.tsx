@@ -1,160 +1,246 @@
-import React from 'react';
-import { Sparkles, Building2, Award, Users, ShieldCheck, MapPin, PhoneCall, Mail, UserCheck, QrCode, Globe } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Award,
+  Building2,
+  CheckCircle2,
+  ExternalLink,
+  Globe,
+  GraduationCap,
+  Lock,
+  Mail,
+  MessageSquareQuote,
+  PhoneCall,
+  QrCode,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  Users,
+} from 'lucide-react';
 import { ZaloQrCode } from './ZaloQrCode';
+import {
+  CLASS_POLICIES,
+  INSTRUCTOR_PROFILE,
+  LMS_PREVIEW_HIGHLIGHTS,
+  PARENT_EXPERIENCES,
+} from '../data/trustData';
 
 interface AboutUsProps {
   onOpenRegisterModal: () => void;
 }
 
 export const AboutUs: React.FC<AboutUsProps> = ({ onOpenRegisterModal }) => {
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
   return (
-    <div className="py-16 bg-slate-950 text-white border-b border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950 border border-blue-800 text-cyan-400 text-xs font-semibold uppercase tracking-wider">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Giới Thiệu Về TA Tech Academy</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-            Technology & AI Education <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">for Everyone</span>
-          </h2>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Giúp học viên phát triển kỹ năng số tương lai. TA Tech Academy đồng hành cùng học sinh từ tiểu học, THCS đến sinh viên và người đi làm trong hành trình làm chủ Công nghệ thông tin & Trí tuệ nhân tạo (AI).
+    <div className="academy">
+      <div className="academy-wrap" style={{ paddingTop: '36px', paddingBottom: '64px' }}>
+        <div className="about-header">
+          <span className="placement-pill">
+            <Building2 size={16} /> Giới thiệu về TA Tech Academy
+          </span>
+          <h1>Học lập trình, luyện thi và ứng dụng AI cùng thầy Tuấn Anh</h1>
+          <p>
+            TA Tech Academy đồng hành cùng học sinh từ Tiểu học, THCS, THPT đến Sinh viên và Người đi làm trong hành trình rèn tư duy thuật toán, thi đạt chứng chỉ quốc tế và làm chủ công nghệ AI.
           </p>
         </div>
 
         {/* Founder / Key Instructor Spotlight */}
-        <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-blue-950/60 to-slate-900 border border-slate-800 p-8 shadow-2xl relative overflow-hidden">
-          <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 p-1 shrink-0 shadow-xl">
-              <div className="w-full h-full bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center text-cyan-400">
-                <UserCheck className="w-16 h-16" />
-              </div>
-            </div>
-
-            <div className="space-y-3 text-center md:text-left flex-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950 border border-cyan-800 text-cyan-400 text-xs font-bold">
-                <Award className="w-3.5 h-3.5 text-amber-400" />
-                <span>Giảng Viên Sáng Lập & Chuyên Gia Đào Tạo</span>
-              </div>
-              <h3 className="text-2xl font-extrabold text-white">Thầy Nguyễn Tuấn Anh</h3>
-              <p className="text-cyan-300 text-xs font-medium">
-                Giáo viên Tin học tại trường Quốc tế Á Châu (Asian International School)
-              </p>
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl">
-                Chuyên gia giàu kinh nghiệm thực chiến trong việc giảng dạy Tin học ứng dụng, Lập trình Scratch, Python và Công cụ AI thế hệ mới. Lộ trình được thiết kế bám sát thực tế, sinh động, dễ tiếp thu và giúp học viên phát huy tối đa tư duy sáng tạo.
-              </p>
-              <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs font-semibold text-slate-300">
-                <span className="flex items-center gap-1">
-                  <PhoneCall className="w-3.5 h-3.5 text-amber-400" /> Zalo: 0901315275
-                </span>
-                <span className="flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5 text-blue-400" /> nguyentuananh.career@gmail.com
-                </span>
-              </div>
+        <article className="about-instructor-card">
+          <div className="about-avatar-box">
+            {!avatarFailed ? (
+              <img
+                src={INSTRUCTOR_PROFILE.avatarUrl}
+                alt={`Chân dung ${INSTRUCTOR_PROFILE.fullName}`}
+                className="about-avatar-photo"
+                onError={() => setAvatarFailed(true)}
+              />
+            ) : (
+              <UserCheck size={48} aria-hidden="true" />
+            )}
+          </div>
+          <div className="about-instructor-body">
+            <span className="enroll-badge">
+              <Award size={16} /> Giảng viên sáng lập &amp; trực tiếp giảng dạy
+            </span>
+            <h2>{INSTRUCTOR_PROFILE.fullName}</h2>
+            <p className="about-role-line">{INSTRUCTOR_PROFILE.roleTitle}</p>
+            <p>{INSTRUCTOR_PROFILE.bio}</p>
+            <div className="about-contact-row">
+              <a href={`tel:${INSTRUCTOR_PROFILE.phone.replace(/\s+/g, '')}`}>
+                <PhoneCall size={16} /> Zalo / Điện thoại: <strong>{INSTRUCTOR_PROFILE.phone}</strong>
+              </a>
+              <a href={`mailto:${INSTRUCTOR_PROFILE.email}`}>
+                <Mail size={16} /> {INSTRUCTOR_PROFILE.email}
+              </a>
             </div>
           </div>
-        </div>
+        </article>
+
+        {/* Instructor Credentials & Expertise */}
+        <section className="academy-block" aria-labelledby="credentials-title">
+          <div className="proof-header">
+            <div>
+              <h2 id="credentials-title">
+                <GraduationCap size={22} style={{ display: 'inline', verticalAlign: '-4px', marginRight: 8 }} aria-hidden="true" />
+                Nền tảng chuyên môn, kinh nghiệm &amp; chuẩn đào tạo
+              </h2>
+              <p>Hồ sơ giảng dạy rõ ràng giúp phụ huynh và học viên yên tâm trước khi lựa chọn lộ trình.</p>
+            </div>
+            <a href="/test-dau-vao">Làm Test đầu vào 3 phút →</a>
+          </div>
+          <div className="trust-policy-grid">
+            {INSTRUCTOR_PROFILE.credentials.map((item) => (
+              <article key={item.id} className="goal-card">
+                <span className="proof-project-badge">{item.category}</span>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+                {item.verifyUrl && (
+                  <a href={item.verifyUrl} target="_blank" rel="noreferrer" className="trust-verify-link">
+                    Xem xác thực chứng chỉ <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
 
         {/* 4 Core Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-cyan-400 border border-blue-500/30 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-base text-white">Chứng Chỉ Quốc Tế</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Luyện thi cấp tốc 10 buổi sở hữu các chứng chỉ uy tín thế giới: IC3 Spark, IC3 Digital Literacy và MOS (Word/Excel) từ Certiport & Microsoft.
+        <div className="about-pillars-grid">
+          <article className="goal-card">
+            <ShieldCheck size={24} />
+            <h3>Chứng chỉ Quốc tế MOS &amp; IC3</h3>
+            <p>
+              Luyện thi chuẩn Certiport &amp; Microsoft (IC3 Spark, IC3 GS6, MOS Word/Excel/PowerPoint) thực hành trực tiếp trên phần mềm giả lập GMetrix.
             </p>
-          </div>
+          </article>
 
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-base text-white">LMS Game Hóa (Gamification)</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Làm nhiệm vụ, nhận điểm EXP, thăng cấp, vinh danh trên Bảng xếp hạng (Hall of Fame) và tương tác với AI Mentor 24/7.
+          <article className="goal-card">
+            <Users size={24} />
+            <h3>Lộ trình Lập trình 72 buổi</h3>
+            <p>
+              Chương trình bài bản cho học sinh phổ thông gồm 7 học phần: từ Tư duy thuật toán, làm Game 2D Scratch đến lập trình Python và tích hợp AI.
             </p>
-          </div>
+          </article>
 
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-base text-white">Lộ Trình 72 Buổi Toàn Diện</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Chương trình chuẩn cho học sinh THCS kéo dài 72 buổi (90 phút/buổi) gồm 7 học phần từ tư duy logic đến ứng dụng AI.
+          <article className="goal-card">
+            <Sparkles size={24} />
+            <h3>Cổng học tập &amp; Trợ lý AI</h3>
+            <p>
+              Mỗi học viên có tài khoản theo dõi tiến độ bài học, nộp bài tập tương tác, nhận lời phê chi tiết của Thầy sau từng buổi và hỏi đáp với Trợ lý AI.
             </p>
-          </div>
+          </article>
 
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
-              <Award className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-base text-white">AI Thực Chiến (Applied AI)</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Trang bị cho sinh viên & người đi làm kỹ năng Prompt Engineering, ChatGPT, Gemini, Claude và Tự động hóa quy trình.
+          <article className="goal-card">
+            <Award size={24} />
+            <h3>Ứng dụng AI Thực chiến</h3>
+            <p>
+              Trang bị cho sinh viên và người đi làm kỹ năng Prompt Engineering, khai thác ChatGPT, Gemini, Claude và tự động hóa quy trình công việc.
             </p>
-          </div>
+          </article>
         </div>
 
-        {/* Training Modes & Online Gamified LMS */}
-        <div className="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+        {/* Transparent Class Policies */}
+        <section className="academy-block" aria-labelledby="policies-title">
+          <h2 id="policies-title">Chính sách lớp học minh bạch &amp; hỗ trợ học bù</h2>
+          <p>Những quy định rõ ràng để gia đình chủ động lịch học mà không lo con bị hổng kiến thức.</p>
+          <div className="trust-policy-grid">
+            {CLASS_POLICIES.map((pol) => (
+              <article key={pol.id} className="about-info-tile trust-policy-card">
+                <strong>
+                  <CheckCircle2 size={17} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} aria-hidden="true" />
+                  {pol.title}
+                </strong>
+                <p>{pol.summary}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* LMS & Secure Parent Tracking Preview */}
+        <section className="academy-block" aria-labelledby="lms-preview-title">
+          <div className="proof-header">
             <div>
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <Globe className="w-5 h-5 text-cyan-400" />
-                <span>Mô Hình Đào Tạo Trực Tuyến & Hybrid Linh Hoạt</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Lớp học tương tác trực tiếp qua hệ thống Gamified LMS & Trợ lý AI Mentor 24/7.
+              <h2 id="lms-preview-title">
+                <Lock size={20} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 8 }} aria-hidden="true" />
+                Phụ huynh nhìn thấy gì sau mỗi buổi học?
+              </h2>
+              <p>Toàn bộ quá trình học tập được lưu minh bạch trên Cổng học viên và bảo vệ quyền riêng tư học sinh.</p>
+            </div>
+            <a href="/cong-hoc-vien">Mở Cổng học viên &amp; Tra cứu phụ huynh →</a>
+          </div>
+          <div className="goal-grid">
+            {LMS_PREVIEW_HIGHLIGHTS.map((item) => (
+              <article key={item.id} className="goal-card">
+                <span className="proof-project-badge">{item.badge}</span>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Parent & Student Feedback */}
+        <section className="academy-block" aria-labelledby="parent-feedback-title">
+          <h2 id="parent-feedback-title">
+            <MessageSquareQuote size={22} style={{ display: 'inline', verticalAlign: '-4px', marginRight: 8 }} aria-hidden="true" />
+            Ghi nhận thực tế từ hành trình học tập
+          </h2>
+          <div className="goal-grid">
+            {PARENT_EXPERIENCES.map((fb) => (
+              <article key={fb.id} className="goal-card trust-quote-card">
+                <span className="proof-project-badge">{fb.programTag}</span>
+                <p className="trust-quote-text">“{fb.quote}”</p>
+                <p className="trust-quote-outcome">{fb.outcome}</p>
+                <div className="trust-quote-author">
+                  <strong>{fb.author}</strong>
+                  <span>{fb.context}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Training Modes & Zalo QR */}
+        <section className="about-hybrid-box">
+          <div className="about-hybrid-top">
+            <div>
+              <h2>
+                <Globe size={22} /> Hình thức học linh hoạt (Nhóm nhỏ &amp; Kèm 1-1)
+              </h2>
+              <p>
+                Học trực tiếp hoặc trực tuyến tương tác cao, sĩ số giới hạn 8–12 học viên/lớp để Thầy kèm sát từng em.
               </p>
             </div>
-            <button
-              onClick={onOpenRegisterModal}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-lg cursor-pointer shrink-0"
-            >
-              Đăng Ký Tư Vấn Trực Tiếp
+            <button type="button" className="primary" onClick={onOpenRegisterModal}>
+              Đặt lịch đánh giá &amp; tư vấn cùng Thầy
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-              <div className="font-bold text-sm text-cyan-400">Hình Thức Học Linh Hoạt</div>
-              <div className="text-slate-200 font-medium">Học nhóm nhỏ tương tác cao hoặc Học Kèm 1-1 trực tiếp với Giảng viên</div>
-              <div className="text-slate-400 text-[11px]">Hotline / Zalo: 0901315275 • Email: nguyentuananh.career@gmail.com</div>
+          <div className="about-hybrid-grid">
+            <div className="about-info-tile">
+              <strong>Kèm sát từng học viên</strong>
+              <p>Đánh giá đầu vào miễn phí để xếp đúng trình độ, theo dõi sát sao bài nộp và phụ đạo kịp thời khi học viên cần hỗ trợ.</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-              <div className="font-bold text-sm text-cyan-400">Hệ Thống Học Trực Tuyến Gamified LMS</div>
-              <div className="text-slate-200 font-medium">Làm nhiệm vụ nhận EXP, Bảng xếp hạng & AI Mentor tương tác 24/7</div>
-              <div className="text-slate-400 text-[11px]">Nộp bài tập real-time & nhận phản hồi tức thì từ chuyên gia</div>
+            <div className="about-info-tile">
+              <strong>Phụ huynh theo dõi bảo mật</strong>
+              <p>Tra cứu điểm danh, tiến độ hoàn thành giáo trình và nhận xét của Thầy tại Cổng học viên bằng Số điện thoại kết hợp Mã tra cứu riêng (TA-XXXX-XXXX).</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center gap-4">
-              <ZaloQrCode className="w-20 h-20 shrink-0" />
-              <div className="space-y-1">
-                <div className="font-bold text-sm text-cyan-400 flex items-center gap-1">
-                  <QrCode className="w-3.5 h-3.5" />
-                  Mã QR Zalo 0901315275
-                </div>
-                <div className="text-slate-300 text-[11px]">Quét mã Zalo trao đổi trực tiếp với Thầy Nguyễn Tuấn Anh.</div>
-                <a 
-                  href="https://zalo.me/0901315275" 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="inline-block text-[11px] font-bold text-amber-400 hover:underline"
-                >
-                  Chat Zalo Trực Tiếp &rarr;
+            <div className="about-qr-tile">
+              <ZaloQrCode className="w-24 h-24 shrink-0" />
+              <div>
+                <strong>
+                  <QrCode size={15} /> Zalo Thầy Tuấn Anh: {INSTRUCTOR_PROFILE.phone}
+                </strong>
+                <p>Quét mã QR hoặc bấm bên dưới để nhắn Zalo trao đổi trực tiếp với Thầy.</p>
+                <a href={INSTRUCTOR_PROFILE.zaloUrl} target="_blank" rel="noreferrer">
+                  Chat Zalo trực tiếp →
                 </a>
               </div>
             </div>
           </div>
-        </div>
-
+        </section>
       </div>
     </div>
   );

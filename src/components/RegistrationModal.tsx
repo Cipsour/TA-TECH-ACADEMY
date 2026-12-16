@@ -1,320 +1,265 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  CheckCircle2, 
-  PhoneCall, 
-  MessageCircle, 
-  QrCode, 
-  User, 
-  Sparkles,
-  ArrowRight,
-  ExternalLink
-} from 'lucide-react';
-import { COURSES_DATA } from '../data/coursesData';
-import { ZaloQrCode } from './ZaloQrCode';
+import React, { useEffect, useRef, useState } from "react";
+import type { RequestContext } from "../data/programs";
+import { CheckCircle2, ExternalLink, MessageCircle, Sparkles, X } from "lucide-react";
+import { ZaloQrCode } from "./ZaloQrCode";
+import { getLastTrialLesson, trackTrialEvent } from "../utils/trialAnalytics";
 
-interface RegistrationModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  defaultCourseName?: string;
-  onLeadCreated?: (lead: any) => void;
-}
-
-export const RegistrationModal: React.FC<RegistrationModalProps> = ({
-  isOpen,
+export function RegistrationModal({
   onClose,
-  defaultCourseName,
-  onLeadCreated
-}) => {
-  const [step, setStep] = useState<number>(1);
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    grade: 'THCS (Lớp 6 - Lớp 9)',
-    desiredCourse: defaultCourseName || COURSES_DATA[1].title,
-    notes: '',
-    source: 'FORM'
-  });
-
+  goal,
+  context,
+}: {
+  context: RequestContext;
+  onClose: () => void;
+  goal: string;
+}) {
+  const [key] = useState(() => crypto.randomUUID());
+  const [seat, setSeat] = useState("");
+  const [parentCode, setParentCode] = useState("");
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [wait, setWait] = useState(context.wait || false);
+  const [offerWait, setOfferWait] = useState(false);
+  const [zaloUrl, setZaloUrl] = useState("");
+  const [submittedName, setSubmittedName] = useState("");
+  const [submittedPhone, setSubmittedPhone] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [status, setStatus] = useState<"ready" | "sending" | "sent">("ready");
+  const [error, setError] = useState("");
   useEffect(() => {
-    if (defaultCourseName) {
-      setFormData(prev => ({ ...prev, desiredCourse: defaultCourseName }));
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status !== "ready") return;
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name")).trim();
+    const phone = String(data.get("phone")).replace(/[\s().-]/g, "");
+    const grade = String(data.get("grade") || context.grade || "").trim();
+    const notes = String(data.get("notes") || context.notes || "").trim();
+    if (!name || !/^(?:0\d{9,10}|\+?84\d{9,10})$/.test(phone)) {
+      setError(
+        !name
+          ? "Vui lòng điền tên người liên hệ."
+          : "Vui lòng kiểm tra số điện thoại, ví dụ 0901 234 567.",
+      );
+      return;
     }
-  }, [defaultCourseName]);
-
-  if (!isOpen) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
+    setStatus("sending");
+    setError("");
     try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...context,
+          grade: grade || context.grade,
+          notes: notes || context.notes,
+          wait,
+          requestKey: key,
+          name,
+          phone,
+          desiredCourse: goal,
+          source: "FORM",
+        }),
       });
-
-      const data = await res.json();
-      if (data.success) {
-        if (onLeadCreated) onLeadCreated(data.lead);
-        setStep(3); // Success & Zalo QR screen
-      } else {
-        alert(data.error || 'Đăng ký thất bại, vui lòng thử lại.');
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        if (response.status === 409 && result.error?.includes("hết chỗ"))
+          setOfferWait(true);
+        throw Error(result.error || "Chưa gửi được đăng ký.");
       }
-    } catch (err) {
-      // Fallback local lead simulation
-      const mockLead = {
-        id: `lead-${Date.now()}`,
-        ...formData,
-        status: 'NEW',
-        createdAt: new Date().toISOString()
-      };
-      if (onLeadCreated) onLeadCreated(mockLead);
-      setStep(3);
-    } finally {
-      setLoading(false);
+      setSeat(result.lead?.seat || "");
+      setParentCode(result.lead?.parentCode || "");
+      setSubmittedName(name);
+      setSubmittedPhone(phone);
+      const fallbackZalo = `https://zalo.me/0901315275?text=${encodeURIComponent(
+        `Xin chào Thầy Tuấn Anh, tôi vừa đăng ký "${goal}" cho học viên ${name} (SĐT: ${phone})${grade ? ` - Khối: ${grade}` : ""}.`,
+      )}`;
+      setZaloUrl(result.zaloRedirectUrl || fallbackZalo);
+      setStatus("sent");
+      const lastTrialLesson = getLastTrialLesson();
+      if (lastTrialLesson) {
+        trackTrialEvent(lastTrialLesson, "register");
+      }
+      window.dispatchEvent(new Event("academy:registration"));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa gửi được đăng ký.");
+      setStatus("ready");
     }
-  };
-
-  const handleZaloChat = () => {
-    const text = encodeURIComponent(`Xin chào TA Tech Academy (Thầy Tuấn Anh), tôi vừa đăng ký tư vấn khóa học "${formData.desiredCourse}" cho học viên ${formData.name} (SĐT: ${formData.phone}).`);
-    window.open(`https://zalo.me/0901315275?text=${text}`, '_blank');
-  };
-
+  }
+  const busy = status === "sending";
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-white relative shadow-2xl space-y-6 my-8">
-        
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Modal Header */}
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950 border border-blue-800 text-cyan-400 text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Cổng Đăng Ký Tuyển Sinh TA TECH</span>
+    <dialog
+      ref={dialog}
+      className="enroll"
+      aria-labelledby="enroll-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onClose();
+      }}
+    >
+      <button
+        disabled={busy}
+        className="close-dialog"
+        aria-label="Đóng"
+        onClick={onClose}
+      >
+        <X />
+      </button>
+      <h2 id="enroll-title">
+        {status === "sent"
+          ? "Đã nhận đăng ký"
+          : context.classId
+            ? wait
+              ? "Đăng ký danh sách chờ"
+              : "Giữ chỗ lớp học"
+            : "Đăng ký tư vấn & xếp lớp"}
+      </h2>
+      {status === "sent" ? (
+        <div className="enroll-success">
+          <div className="enroll-badge">
+            <CheckCircle2 size={20} />
+            <span>
+              {seat === "WAIT"
+                ? "Đã lưu vào danh sách chờ ưu tiên"
+                : seat === "HELD"
+                  ? "Đã giữ chỗ thành công trên hệ thống"
+                  : "Đã gửi hồ sơ tới Thầy Tuấn Anh"}
+            </span>
           </div>
-          <h3 className="text-2xl font-extrabold text-white">
-            {step === 3 ? "Đăng Ký Thành Công!" : "Đăng Ký Học Thử Miễn Phí"}
-          </h3>
-          <p className="text-xs text-slate-400 mt-1">
-            {step === 3 
-              ? "Thông tin của bạn đã được lưu vào hệ thống CRM. Quét mã Zalo QR dưới đây để được Giám đốc Đào tạo tư vấn trực tiếp."
-              : "Điền thông tin ngắn dưới đây để nhận lịch đánh giá năng lực & tham gia buổi học thử 1-1."
-            }
+          <p role="status">
+            {seat === "WAIT"
+              ? "Đã thêm vào danh sách chờ. "
+              : seat === "HELD"
+                ? "Đã giữ chỗ. "
+                : ""}
+            TA Tech Academy sẽ liên hệ qua số <strong>{submittedPhone}</strong> của{" "}
+            <strong>{submittedName}</strong>. Để được xếp lịch học thử hoặc nhận tài liệu ngay lập tức, bạn hãy kết nối Zalo bên dưới:
           </p>
+          {parentCode && (
+            <div className="enroll-context-note" role="region" aria-label="Mã tra cứu phụ huynh">
+              <strong>Mã tra cứu tiến độ dành cho phụ huynh:</strong>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginTop: "6px" }}>
+                <code style={{ fontSize: "1.05rem", fontWeight: 700, letterSpacing: "0.06em" }}>{parentCode}</code>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(parentCode);
+                      setCopiedCode(true);
+                      setTimeout(() => setCopiedCode(false), 2000);
+                    } catch {
+                      setCopiedCode(false);
+                    }
+                  }}
+                >
+                  {copiedCode ? "Đã sao chép" : "Sao chép mã"}
+                </button>
+              </div>
+              <small style={{ display: "block", marginTop: "6px" }}>
+                Lưu lại mã này cùng số điện thoại để tra cứu tiến độ học tập tại mục Cổng học viên.
+              </small>
+            </div>
+          )}
+          <div className="enroll-instant-actions">
+            <a
+              href={zaloUrl || "https://zalo.me/0901315275"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="primary zalo-cta"
+            >
+              <MessageCircle size={18} />
+              <span>Nhắn Zalo xác nhận lịch với Thầy ngay</span>
+              <ExternalLink size={15} />
+            </a>
+            {!context.notes?.includes("Test đầu vào") && (
+              <a
+                href="/huong-nghiep"
+                className="secondary-cta"
+                onClick={onClose}
+              >
+                <Sparkles size={16} />
+                <span>Làm bài đánh giá năng lực 3 phút để xếp đúng lớp →</span>
+              </a>
+            )}
+          </div>
+          <div className="enroll-qr-box">
+            <ZaloQrCode className="w-28 h-28" />
+            <div>
+              <strong>Quét QR Zalo Thầy Tuấn Anh</strong>
+              <p>Hotline / Zalo trực tiếp: <b>0901 315 275</b></p>
+              <small>Tin nhắn thông báo đã được gửi tự động tới điện thoại của Thầy.</small>
+            </div>
+          </div>
+          <button className="enroll-done-btn" onClick={onClose}>
+            Hoàn tất & Quay lại trang
+          </button>
         </div>
-
-        {/* Step Progress Bar */}
-        {step < 3 && (
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-400 border-b border-slate-800 pb-4">
-            <div className={`flex items-center gap-1.5 ${step === 1 ? 'text-cyan-400 font-bold' : 'text-slate-500'}`}>
-              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step === 1 ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800'}`}>1</div>
-              <span>Thông Tin Liên Hệ</span>
+      ) : (
+        <form onSubmit={submit}>
+          <p className="enroll-goal">{goal}</p>
+          {context.notes && (
+            <div className="enroll-context-note">
+              <strong>Kết quả chẩn đoán đính kèm:</strong>
+              <span>{context.notes}</span>
             </div>
-            <div className="h-[1px] flex-1 bg-slate-800" />
-            <div className={`flex items-center gap-1.5 ${step === 2 ? 'text-cyan-400 font-bold' : 'text-slate-500'}`}>
-              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${step === 2 ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800'}`}>2</div>
-              <span>Khóa Học & Ghi Chú</span>
-            </div>
-          </div>
-        )}
-
-        {/* Form Body */}
-        {step === 1 && (
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Họ và Tên (Học sinh hoặc Phụ huynh) <span className="text-rose-400">*</span>
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Ví dụ: Nguyễn Văn An"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-xs text-white placeholder-slate-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Số Điện Thoại / Zalo <span className="text-rose-400">*</span>
-              </label>
-              <div className="relative">
-                <PhoneCall className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
-                <input
-                  type="tel"
-                  required
-                  placeholder="Ví dụ: 0988888888"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-xs text-white placeholder-slate-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Địa chỉ Email (Không bắt buộc)
-              </label>
+          )}
+          <label>
+            Tên học viên hoặc Phụ huynh
+            <input
+              autoFocus
+              autoComplete="name"
+              name="name"
+              placeholder="Ví dụ: Nguyễn Minh Quân"
+              required
+              maxLength={100}
+            />
+          </label>
+          <label>
+            Số điện thoại / Zalo nhận lịch học
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="Ví dụ: 0901 234 567"
+              required
+              maxLength={24}
+            />
+          </label>
+          {!context.grade && (
+            <label>
+              Khối lớp hiện tại của học viên (tùy chọn)
+              <select name="grade" defaultValue="">
+                <option value="">Chọn khối lớp / đối tượng</option>
+                <option value="Tiểu học (Lớp 3 - 5)">Tiểu học (Lớp 3 - 5)</option>
+                <option value="THCS (Lớp 6 - 9)">THCS (Lớp 6 - 9)</option>
+                <option value="THPT (Lớp 10 - 12)">THPT (Lớp 10 - 12)</option>
+                <option value="Sinh viên / Người đi làm">Sinh viên / Người đi làm</option>
+              </select>
+            </label>
+          )}
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+          {offerWait && (
+            <label>
               <input
-                type="email"
-                placeholder="an.nguyen@example.com"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-xs text-white placeholder-slate-500"
-              />
-            </div>
-
-            <button
-              onClick={() => {
-                if (!formData.name || !formData.phone) {
-                  alert("Vui lòng nhập cả Họ tên và Số điện thoại.");
-                  return;
-                }
-                setStep(2);
-              }}
-              className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
-            >
-              <span>Tiếp theo: Chọn Khóa Học</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {step === 2 && (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Khối Lớp / Độ Tuổi
-              </label>
-              <select
-                value={formData.grade}
-                onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-xs text-white"
-              >
-                <option value="Tiểu học (Lớp 1 - 5)">Tiểu học (Lớp 1 - Lớp 5)</option>
-                <option value="THCS (Lớp 6 - 9)">Trung học Cơ sở (Lớp 6 - Lớp 9)</option>
-                <option value="THPT (Lớp 10 - 12)">Trung học Phổ thông (Lớp 10 - Lớp 12)</option>
-                <option value="Sinh viên Đại học">Sinh viên Đại học</option>
-                <option value="Người đi làm">Người đi làm</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Khóa Học Quan Tâm <span className="text-rose-400">*</span>
-              </label>
-              <select
-                value={formData.desiredCourse}
-                onChange={(e) => setFormData({ ...formData, desiredCourse: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-xs text-white font-medium"
-              >
-                {COURSES_DATA.map(c => (
-                  <option key={c.id} value={c.title}>
-                    {c.title} ({c.duration})
-                  </option>
-                ))}
-                <option value="Tư vấn Lộ trình Cá nhân hóa">Chưa rõ - Yêu cầu Test năng lực cá nhân</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Ghi Chú Hoặc Khung Giờ Mong Muốn
-              </label>
-              <textarea
-                rows={2}
-                placeholder="Ví dụ: Mong muốn học lớp tối thứ 7 & Chủ nhật hoặc tư vấn 1-1..."
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-xs text-white placeholder-slate-500"
-              />
-            </div>
-
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="w-1/3 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer"
-              >
-                Quay lại
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-2/3 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {loading ? "Đang lưu vào CRM..." : "Hoàn Tất Đăng Ký"}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Step 3: Success & Zalo Direct QR Code */}
-        {step === 3 && (
-          <div className="space-y-6 text-center">
-            
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/10">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
-              <div className="text-slate-400">Thông tin đã ghi nhận trong hệ thống CRM:</div>
-              <div className="font-bold text-sm text-cyan-400">{formData.name} ({formData.phone})</div>
-              <div className="text-slate-300 font-medium">{formData.desiredCourse}</div>
-            </div>
-
-            {/* Zalo Direct QR Code Box */}
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-blue-950 to-slate-950 border border-blue-800/80 space-y-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white font-bold text-[10px]">
-                <QrCode className="w-3.5 h-3.5 text-white" />
-                <span className="text-white">MÃ QR ZALO TRỰC TIẾP THẦY TUẤN ANH</span>
-              </div>
-
-              {/* High-Res SVG Zalo QR Code Box */}
-              <div className="flex justify-center my-2">
-                <ZaloQrCode className="w-48 h-48" />
-              </div>
-
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Quét mã QR bằng ứng dụng Zalo trên điện thoại hoặc bấm nút bên dưới để trao đổi trực tiếp với Thầy Nguyễn Tuấn Anh (Giám đốc Đào tạo TA Tech Academy).
-              </p>
-
-              <button
-                onClick={handleZaloChat}
-                className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4 text-white" />
-                <span className="text-white">Mở Chat Zalo Ngay (0901.315.275)</span>
-                <ExternalLink className="w-3.5 h-3.5 text-white" />
-              </button>
-            </div>
-
-            <button
-              onClick={onClose}
-              className="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer"
-            >
-              Hoàn Tất & Quay Lại Trang Chủ
-            </button>
-
-          </div>
-        )}
-
-      </div>
-    </div>
+                type="checkbox"
+                checked={wait}
+                onChange={(e) => setWait(e.target.checked)}
+              />{" "}
+              Tôi muốn vào danh sách chờ
+            </label>
+          )}
+          <button disabled={busy} className="primary">
+            {busy ? "Đang gửi…" : context.classId ? "Xác nhận giữ chỗ ngay" : "Gửi đăng ký & Nhận lộ trình"}
+          </button>
+        </form>
+      )}
+    </dialog>
   );
-};
+}

@@ -1,16 +1,17 @@
 {
   "name": "ta-tech-academy",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "build": "npx vite build && npx esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.cjs",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -23,7 +24,8 @@
     "vite": "^6.2.3",
     "express": "^4.21.2",
     "dotenv": "^17.2.3",
-    "motion": "^12.23.24"
+    "motion": "^12.23.24",
+    "nodemailer": "^10.6.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

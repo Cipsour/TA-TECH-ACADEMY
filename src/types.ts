@@ -23,6 +23,7 @@ export interface Lead {
   source: LeadSource;
   status: LeadStatus;
   createdAt: string;
+  parentCode?: string;
 }
 
 export interface Lesson {
@@ -63,11 +64,11 @@ export interface StudentProject {
   id: string;
   title: string;
   studentName: string;
-  studentAge: string;
-  courseTitle: string;
+  studentAge: number;
+  techStack: string[];
   thumbnail: string;
-  category: string;
-  likes: number;
+  projectType: string;
+  likesCount: number;
   demoUrl?: string;
   description: string;
 }
@@ -99,4 +100,15 @@ export interface FAQItem {
   question: string;
   answer: string;
   category: string;
+}
+
+export interface RoadmapStage {
+  id: string;
+  stageNumber: number;
+  title: string;
+  targetAge: string;
+  duration: string;
+  description: string;
+  skillsLearned: string[];
+  isCore: boolean;
 }

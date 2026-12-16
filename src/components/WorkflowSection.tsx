@@ -1,20 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  UserCheck, 
-  Compass, 
-  GraduationCap, 
-  Terminal, 
-  Award, 
-  ArrowRight, 
-  CheckCircle2, 
-  Zap, 
-  Bot, 
-  ShieldCheck, 
-  Layers,
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Compass,
   Laptop,
-  Flame,
-  FileCheck
+  Sparkles,
+  Terminal,
+  UserCheck,
 } from 'lucide-react';
 
 interface WorkflowSectionProps {
@@ -27,357 +20,176 @@ export const WorkflowSection: React.FC<WorkflowSectionProps> = ({ onOpenRegister
   const steps = [
     {
       id: 1,
-      title: "1. Đánh Giá Năng Lực & Đăng Ký",
-      shortTitle: "1. Đánh Giá AI",
-      tag: "Đầu Vào",
+      title: '1. Đánh giá năng lực & Đăng ký',
+      shortTitle: '1. Đánh giá đầu vào',
+      tag: 'Đầu vào',
       icon: UserCheck,
-      color: "from-blue-500 to-cyan-400",
-      textColor: "text-cyan-400",
-      bgColor: "bg-blue-500/10 border-blue-500/30",
-      description: "Học viên được kiểm tra tư duy logic, kỹ năng máy tính ban đầu và tư vấn lộ trình học phù hợp hoàn toàn miễn phí.",
+      description:
+        'Học viên làm bài kiểm tra tư duy logic và kỹ năng máy tính ban đầu (3 phút) để xác định đúng trình độ và mục tiêu học tập.',
       highlights: [
-        "Bài test trắc nghiệm tư duy logic & kỹ năng số trực tuyến",
-        "Tư vấn 1-1 với Thầy Nguyễn Tuấn Anh qua Zalo / Trực tuyến",
-        "Xác định đúng mục tiêu: Chứng chỉ IC3, MOS, Lập trình hay AI"
+        'Làm bài test đánh giá năng lực 5 câu trực tiếp trên website',
+        'Tư vấn 1-1 cùng Thầy Nguyễn Tuấn Anh qua Zalo / Điện thoại',
+        'Xác định rõ mục tiêu: Chứng chỉ IC3, MOS, Lập trình Scratch/Python, HSG hay AI',
       ],
-      systemOutput: "Tự động tạo hồ sơ Lead trên hệ thống CRM & gửi Mã Ưu Đãi Tuyển Sinh"
+      systemOutput: 'Tự động lưu hồ sơ năng lực vào hệ thống quản lý lớp học và gợi ý ca học phù hợp.',
     },
     {
       id: 2,
-      title: "2. Thiết Kế Lộ Trình Cá Nhân Hóa",
-      shortTitle: "2. Lộ Trình Cá Nhân",
-      tag: "Thiết Kế",
+      title: '2. Xếp lớp & Lộ trình cá nhân hóa',
+      shortTitle: '2. Xếp lớp & Lộ trình',
+      tag: 'Thiết kế',
       icon: Compass,
-      color: "from-cyan-500 to-teal-400",
-      textColor: "text-teal-300",
-      bgColor: "bg-teal-500/10 border-teal-500/30",
-      description: "Lộ trình đào tạo được may đo theo trình độ từng lứa tuổi (Tiểu học, THCS, THPT, Sinh viên & Người đi làm).",
+      description:
+        'Lộ trình đào tạo được sắp xếp phù hợp với độ tuổi (Tiểu học, THCS, THPT, Sinh viên & Người đi làm) và thời gian biểu của gia đình.',
       highlights: [
-        "Học phần chia nhỏ từ cơ bản đến nâng cao (10-72 buổi)",
-        "Lịch học linh hoạt: Học nhóm nhỏ hoặc Kèm 1-1",
-        "Giáo trình chuẩn quốc tế Certiport & Microsoft kết hợp Thực chiến AI"
+        'Học phần chia theo từng mốc mục tiêu từ 10 đến 72 buổi',
+        'Lựa chọn học nhóm nhỏ (8–12 học viên) hoặc kèm 1-1',
+        'Cấp tài khoản Cổng học viên riêng ngay khi xác nhận xếp lớp',
       ],
-      systemOutput: "Cấp tài khoản Cổng Học Viên LMS & Kích hoạt lộ trình bài học"
+      systemOutput: 'Tự động khởi tạo tài khoản Cổng học viên (/cong-hoc-vien) và mở khóa giáo trình của lớp.',
     },
     {
       id: 3,
-      title: "3. Học Tập Tương Tác Gamified LMS & AI 24/7",
-      shortTitle: "3. Học Gamified & AI",
-      tag: "Trải Nghiệm",
+      title: '3. Học tập tương tác & Nộp bài trên LMS',
+      shortTitle: '3. Học tập & Nộp bài',
+      tag: 'Trải nghiệm',
       icon: Laptop,
-      color: "from-indigo-500 to-purple-400",
-      textColor: "text-purple-300",
-      bgColor: "bg-purple-500/10 border-purple-500/30",
-      description: "Học qua video bài giảng ngắn, thực hành bài tập nhận điểm EXP, lên cấp và hỏi đáp với Trợ Lý AI Mentor 24/7.",
+      description:
+        'Học viên tham gia buổi học trực tiếp cùng Thầy, theo dõi giáo trình, đánh dấu bài đã hoàn thành và nộp bài tập thực hành trên Cổng học viên.',
       highlights: [
-        "Hệ thống Gamification: Làm bài tập tích EXP, mở khóa danh hiệu & Bảng xếp hạng",
-        "Trợ Lý AI Trực Tuyến: Giải đáp thắc mắc lập trình & hướng dẫn sửa lỗi tức thì",
-        "Video lý thuyết & File thực hành đính kèm trực quan"
+        'Theo dõi % tiến độ hoàn thành từng mô-đun bài học trực quan',
+        'Nộp bài tập và nhận lời phê, hướng dẫn sửa bài chi tiết từ Thầy',
+        'Phụ huynh tra cứu điểm danh và nhận xét của con chỉ bằng Số điện thoại',
       ],
-      systemOutput: "Lưu tiến độ học tập real-time & tự động thông báo kết quả cho Phụ huynh/Học viên"
+      systemOutput: 'Lưu tiến độ bài học theo thời gian thực và hiển thị thông báo khi Thầy chấm bài.',
     },
     {
       id: 4,
-      title: "4. Thực Hành Dự Án & Luyện Thi Thực Chiến",
-      shortTitle: "4. Dự Án & Ôn Thi",
-      tag: "Thực Chiến",
+      title: '4. Thực hành dự án & Luyện đề sát thực tế',
+      shortTitle: '4. Dự án & Luyện đề',
+      tag: 'Thực chiến',
       icon: Terminal,
-      color: "from-amber-500 to-orange-400",
-      textColor: "text-amber-300",
-      bgColor: "bg-amber-500/10 border-amber-500/30",
-      description: "Xây dựng ứng dụng, game Scratch/Python thực tế và làm bài thi thử (Mock Exam) chuẩn cấu trúc Certiport/Microsoft.",
+      description:
+        'Tự tay xây dựng sản phẩm phần mềm, trò chơi Scratch/Python hoàn chỉnh hoặc luyện đề thi thử IC3/MOS trên phần mềm GMetrix.',
       highlights: [
-        "Học viên tự làm Sản phẩm Công nghệ cá nhân (Game, App, Website, AI Prompt)",
-        "Luyện đề thi IC3 Spark, IC3 GS6, MOS trên phần mềm giả lập thi thật",
-        "Giảng viên chấm chữa chi tiết từng thao tác"
+        'Hoàn thiện sản phẩm công nghệ cá nhân (Game 2D, Ứng dụng Python, AI Agent)',
+        'Luyện đề thi chuẩn cấu trúc Certiport IC3 Spark, IC3 GS6 và Microsoft MOS',
+        'Rèn kỹ năng phân tích thuật toán và kiểm thử các trường hợp biên cho kỳ thi HSG',
       ],
-      systemOutput: "Đánh giá mức độ sẵn sàng thi quốc tế 100% trước khi đăng ký thi chính thức"
+      systemOutput: 'Đánh giá toàn diện kỹ năng thực hành và mức độ sẵn sàng trước kỳ thi chính thức.',
     },
     {
       id: 5,
-      title: "5. Vinh Danh & Cấp Chứng Chỉ Quốc Tế",
-      shortTitle: "5. Chứng Chỉ Quốc Tế",
-      tag: "Đầu Ra",
+      title: '5. Hoàn thành khóa học & Cấp chứng nhận',
+      shortTitle: '5. Chứng nhận & Liên thông',
+      tag: 'Đầu ra',
       icon: Award,
-      color: "from-emerald-500 to-green-400",
-      textColor: "text-emerald-300",
-      bgColor: "bg-emerald-500/10 border-emerald-500/30",
-      description: "Sở hữu chứng chỉ tin học quốc tế giá trị toàn cầu, vinh danh tại Hall of Fame và xây dựng Profile ấn tượng.",
+      description:
+        'Học viên hoàn thành mục tiêu đầu ra, tải chứng nhận hoàn thành khóa học dạng PDF trên Cổng học viên và định hướng học phần nâng cao tiếp theo.',
       highlights: [
-        "Nhận chứng chỉ chính thức từ Certiport & Microsoft",
-        "Trưng bày dự án xuất sắc tại Trưng Bày Sản Phẩm Học Viên",
-        "Sẵn sàng hồ sơ du học, điểm ưu tiên xét tuyển & nâng cao năng suất công việc"
+        'Sẵn sàng dự thi lấy chứng chỉ quốc tế Certiport & Microsoft hoặc kỳ thi HSG',
+        'Giới thiệu sản phẩm tiêu biểu tại mục Sản phẩm học viên của Học viện',
+        'Cấp chứng nhận hoàn thành PDF tải trực tiếp trên Cổng học viên',
       ],
-      systemOutput: "Cấp chứng nhận hoàn thành khóa học & lưu vết lịch sử trên LMS"
-    }
+      systemOutput: 'Cấp chứng nhận hoàn thành PDF trong hồ sơ học viên và gợi ý lộ trình nâng cao tiếp theo.',
+    },
   ];
 
-  const currentStepData = steps.find(s => s.id === activeStep) || steps[0];
+  const currentStepData = steps.find((s) => s.id === activeStep) || steps[0];
 
   return (
-    <section id="workflow-section" className="py-16 bg-slate-950 text-white border-b border-slate-800 relative overflow-hidden">
-      {/* Background Subtle Glow Effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-800/80 text-cyan-300 text-xs font-bold uppercase tracking-wider shadow-lg">
-            <Zap className="w-4 h-4 text-amber-400 animate-bounce" />
-            <span>Workflow Đào Tạo & Vận Hành Trực Quan</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Hành Trình Học Tập <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">Đạt Chuẩn Quốc Tế</span>
-          </h2>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Quy trình khép kín 5 bước được thiết kế tối ưu UX cho học viên và phụ huynh — từ đăng ký tư vấn đến khi cầm trên tay Chứng chỉ Quốc tế Certiport & Microsoft.
+    <section className="academy">
+      <div className="academy-wrap" style={{ paddingTop: '36px', paddingBottom: '64px' }}>
+        <div className="about-header">
+          <span className="placement-pill">
+            <Sparkles size={16} /> Quy trình đào tạo 5 bước khép kín
+          </span>
+          <h1>Quy trình học tập tại TA Tech Academy</h1>
+          <p>
+            Từ bước đánh giá năng lực đầu vào miễn phí, xếp lớp cấp tài khoản học viên đến khi hoàn thiện sản phẩm thực tế và chinh phục các kỳ thi.
           </p>
         </div>
 
-        {/* Workflow Visual Progress Bar / Step Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+        {/* 5 Step Tabs */}
+        <div className="roadmap-steps-bar" role="group" aria-label="Các bước quy trình đào tạo">
           {steps.map((step) => {
             const Icon = step.icon;
             const isActive = activeStep === step.id;
             return (
               <button
                 key={step.id}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveStep(step.id)}
-                className={`flex flex-col items-center p-3 sm:p-4 rounded-2xl border transition-all cursor-pointer text-left relative ${
-                  isActive 
-                    ? `bg-slate-900 border-cyan-500 shadow-xl shadow-cyan-500/10 ring-2 ring-cyan-500/30 scale-[1.02]` 
-                    : `bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700 text-slate-400`
-                }`}
+                className="roadmap-step-btn"
               >
-                {/* Active Indicator Top Pill */}
-                {isActive && (
-                  <span className="absolute -top-2.5 px-2 py-0.5 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-black tracking-wider uppercase shadow-md">
-                    Đang xem
-                  </span>
-                )}
-
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2.5 shadow-md ${
-                  isActive ? `bg-gradient-to-tr ${step.color} text-white` : 'bg-slate-800 text-slate-400'
-                }`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-
-                <div className={`text-xs font-bold text-center line-clamp-1 ${isActive ? 'text-white' : 'text-slate-300'}`}>
-                  {step.shortTitle}
-                </div>
-                <span className={`text-[10px] mt-1 font-semibold ${isActive ? step.textColor : 'text-slate-500'}`}>
-                  {step.tag}
+                <span className="roadmap-step-tag">
+                  <Icon size={14} /> {step.tag}
                 </span>
+                <strong>{step.shortTitle}</strong>
               </button>
             );
           })}
         </div>
 
-        {/* Active Step Detailed Card Showcase */}
-        <div className="rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
-            {/* Left Content (7 Cols) */}
-            <div className="lg:col-span-7 space-y-6">
-              
-              <div className="flex flex-wrap items-center gap-3">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${currentStepData.bgColor} ${currentStepData.textColor}`}>
-                  {currentStepData.tag}
-                </span>
-                <span className="text-xs text-slate-400 font-semibold">Bước {currentStepData.id} trên 5</span>
-              </div>
+        {/* Active Step Detail Card */}
+        <article className="roadmap-detail-card">
+          <div className="roadmap-detail-main">
+            <div className="roadmap-meta-row">
+              <span className="enroll-badge">Bước {currentStepData.id} / 5 · {currentStepData.tag}</span>
+            </div>
+            <h2>{currentStepData.title}</h2>
+            <p>{currentStepData.description}</p>
 
-              <div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
-                  <span>{currentStepData.title}</span>
-                </h3>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed mt-2">
-                  {currentStepData.description}
-                </p>
-              </div>
-
-              {/* Feature Bullet Points */}
-              <div className="space-y-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Điểm Nổi Bật Của Bước Này:</div>
+            <div className="workflow-highlights-box">
+              <strong>Hoạt động trọng tâm ở bước này:</strong>
+              <ul>
                 {currentStepData.highlights.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                  <li key={idx}>
+                    <CheckCircle2 size={16} />
                     <span>{item}</span>
-                  </div>
+                  </li>
                 ))}
-              </div>
-
-              {/* System Integration Badge */}
-              <div className="p-3.5 rounded-xl bg-blue-950/40 border border-blue-800/50 flex items-center gap-3 text-xs">
-                <Bot className="w-5 h-5 text-cyan-400 shrink-0" />
-                <div>
-                  <span className="font-bold text-cyan-300">Tương Tác Phân Hệ Hệ Thống: </span>
-                  <span className="text-slate-300">{currentStepData.systemOutput}</span>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  onClick={() => onOpenRegisterModal(`Đăng ký theo quy trình - Bước ${currentStepData.id}: ${currentStepData.title}`)}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-xs shadow-lg shadow-blue-500/25 flex items-center gap-2 cursor-pointer transition-all transform active:scale-95"
-                >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Trải Nghiệm Quy Trình Ngay</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    disabled={activeStep === 1}
-                    onClick={() => setActiveStep(prev => Math.max(1, prev - 1))}
-                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 text-xs font-medium cursor-pointer"
-                  >
-                    &larr; Bước trước
-                  </button>
-                  <button
-                    disabled={activeStep === 5}
-                    onClick={() => setActiveStep(prev => Math.min(5, prev + 1))}
-                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 text-xs font-medium cursor-pointer"
-                  >
-                    Bước tiếp &rarr;
-                  </button>
-                </div>
-              </div>
-
+              </ul>
             </div>
 
-            {/* Right Visual Architecture Box (5 Cols) */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-slate-950 p-5 border border-slate-800 space-y-4 shadow-inner">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Layers className="w-4 h-4 text-cyan-400" />
-                    <span>Sơ Đồ Tương Tác Phân Hệ UX</span>
-                  </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-cyan-400 border border-slate-800">
-                    LIVE SYSTEM
-                  </span>
-                </div>
-
-                {/* Workflow Architecture Card Flow */}
-                <div className="space-y-2.5 text-xs">
-                  <div className={`p-3 rounded-xl border transition-all ${activeStep === 1 ? 'bg-blue-950/80 border-cyan-400 font-bold' : 'bg-slate-900/60 border-slate-800 opacity-60'}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-slate-200">
-                        <UserCheck className="w-3.5 h-3.5 text-blue-400" />
-                        <span>1. Cổng Đăng Ký Tuyển Sinh</span>
-                      </span>
-                      <span className="text-[10px] text-cyan-400">Web Public</span>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-600 rotate-90" />
-                  </div>
-
-                  <div className={`p-3 rounded-xl border transition-all ${activeStep === 2 ? 'bg-blue-950/80 border-teal-400 font-bold' : 'bg-slate-900/60 border-slate-800 opacity-60'}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-slate-200">
-                        <Compass className="w-3.5 h-3.5 text-teal-400" />
-                        <span>2. Hệ Thống CRM Quản Lý Lead</span>
-                      </span>
-                      <span className="text-[10px] text-teal-300">Admin Portal</span>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-600 rotate-90" />
-                  </div>
-
-                  <div className={`p-3 rounded-xl border transition-all ${activeStep === 3 ? 'bg-purple-950/80 border-purple-400 font-bold' : 'bg-slate-900/60 border-slate-800 opacity-60'}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-slate-200">
-                        <Laptop className="w-3.5 h-3.5 text-purple-400" />
-                        <span>3. Cổng Học Viên LMS & AI Mentor</span>
-                      </span>
-                      <span className="text-[10px] text-purple-300">Student Portal</span>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-600 rotate-90" />
-                  </div>
-
-                  <div className={`p-3 rounded-xl border transition-all ${activeStep === 4 ? 'bg-amber-950/80 border-amber-400 font-bold' : 'bg-slate-900/60 border-slate-800 opacity-60'}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-slate-200">
-                        <Terminal className="w-3.5 h-3.5 text-amber-400" />
-                        <span>4. Thi Giả Lập Certiport & Microsoft</span>
-                      </span>
-                      <span className="text-[10px] text-amber-300">Mock Exam</span>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-600 rotate-90" />
-                  </div>
-
-                  <div className={`p-3 rounded-xl border transition-all ${activeStep === 5 ? 'bg-emerald-950/80 border-emerald-400 font-bold' : 'bg-slate-900/60 border-slate-800 opacity-60'}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-slate-200">
-                        <Award className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>5. Cấp Chứng Chỉ Quốc Tế Phê Duyệt</span>
-                      </span>
-                      <span className="text-[10px] text-emerald-300">Global Cert</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
+            <p className="pipeline-note-box">
+              <strong>Tự động hóa trên hệ thống:</strong> {currentStepData.systemOutput}
+            </p>
           </div>
 
-        </div>
-
-        {/* Key UX Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-start gap-4">
-            <div className="p-2.5 rounded-xl bg-blue-500/20 text-cyan-400 shrink-0">
-              <Zap className="w-5 h-5" />
+          <aside className="roadmap-detail-cta">
+            <strong>Bắt đầu hành trình học tập</strong>
+            <h3>{currentStepData.shortTitle}</h3>
+            <p>
+              Làm bài đánh giá năng lực đầu vào 3 phút ngay trên trang hoặc đăng ký để Thầy Nguyễn Tuấn Anh tư vấn lộ trình 1-1.
+            </p>
+            <button
+              type="button"
+              className="primary"
+              style={{ width: '100%' }}
+              onClick={() => onOpenRegisterModal(`Tư vấn lộ trình học - ${currentStepData.title}`)}
+            >
+              Đăng ký tư vấn ngay <ArrowRight size={16} />
+            </button>
+            <div className="workflow-step-nav">
+              <button
+                type="button"
+                disabled={activeStep === 1}
+                onClick={() => setActiveStep((prev) => Math.max(1, prev - 1))}
+              >
+                ← Bước trước
+              </button>
+              <button
+                type="button"
+                disabled={activeStep === 5}
+                onClick={() => setActiveStep((prev) => Math.min(5, prev + 1))}
+              >
+                Bước tiếp →
+              </button>
             </div>
-            <div className="space-y-1">
-              <h4 className="font-bold text-sm text-white">Chuyển Phân Hệ Tức Thì</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Người dùng có thể dễ dàng chuyển đổi giữa giao diện Website giới thiệu, Cổng LMS Học viên và Cổng CRM Quản trị chỉ với 1 click tại Header.
-              </p>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-start gap-4">
-            <div className="p-2.5 rounded-xl bg-purple-500/20 text-purple-400 shrink-0">
-              <Bot className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-bold text-sm text-white">Trợ Lý AI Đa Năng</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Tích hợp AI tư vấn khóa học thông minh cho phụ huynh & hỗ trợ học viên giải đáp kiến thức 24/7 trực tiếp trên website.
-              </p>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-start gap-4">
-            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-bold text-sm text-white">Đào Tạo Trực Tuyến & Hybrid</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Không giới hạn khoảng cách địa lý, học sinh ở bất kỳ đâu cũng có thể tham gia lớp học chất lượng cao và thi lấy chứng chỉ quốc tế.
-              </p>
-            </div>
-          </div>
-        </div>
-
+          </aside>
+        </article>
       </div>
     </section>
   );
