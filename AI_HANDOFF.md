@@ -11,7 +11,7 @@ git log -4 --oneline --decorate
 ## 17/12/2026 — Animation và ứng dụng thực tế cho 48 bài Học cùng AI (đang làm theo đợt)
 
 - **Yêu cầu.** Mỗi bài có một animation minh họa và phần ứng dụng thực tế. Làm theo đợt, mỗi đợt một chủ đề 8 bài. Mỗi đợt: cập nhật mục này, commit, đẩy lên Git, báo số bài đã xong trên 48.
-- **Tiến độ: 32/48.**
+- **Tiến độ: 40/48.**
 
   | Đợt | Bài | Chủ đề | Trạng thái |
   |---|---|---|---|
@@ -19,7 +19,7 @@ git log -4 --oneline --decorate
   | 2 | 9–16 | Giữ quyền quyết định và bảo vệ dữ liệu | ✅ Xong |
   | 3 | 17–24 | Làm sản phẩm từ dữ liệu | ✅ Xong |
   | 4 | 25–32 | Giao việc và giới hạn quyền | ✅ Xong |
-  | 5 | 33–40 | So sánh, kiểm chứng và ghi nguồn | Chưa làm |
+  | 5 | 33–40 | So sánh, kiểm chứng và ghi nguồn | ✅ Xong |
   | 6 | 41–48 | Hướng nghiệp và dự án cuối kỳ | Chưa làm |
 
 - **Cách làm.** Dữ liệu ở [src/data/aiScenes.ts](src/data/aiScenes.ts), mỗi bài gồm:
@@ -39,6 +39,7 @@ git log -4 --oneline --decorate
 - **Kiểm tra đợt 2 (bài 9–16).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Kiểm tra đợt 3 (bài 17–24).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Kiểm tra đợt 4 (bài 25–32).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
+- **Kiểm tra đợt 5 (bài 33–40).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Git.** Đẩy lên `claude/keen-sagan-8yqthf`, nằm trong PR #4 vào `main`. Chưa triển khai VPS.
 
 ## 17/12/2026 — Gộp nhánh Codex với `main`, gỡ mật khẩu VPS bị lộ

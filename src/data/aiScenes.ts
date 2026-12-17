@@ -520,6 +520,127 @@ export const scenes: Partial<Record<number, AiScene>> = {
       challenge: 'Liệt kê các việc cho một sự kiện nhỏ như sinh nhật hay buổi học nhóm. Đánh dấu việc nào AI soạn nháp được, việc nào cần người lớn duyệt.',
     },
   },
+  // ── Chủ đề 5: So sánh, kiểm chứng và ghi nguồn ────────────────────────────
+  33: {
+    title: 'Chấm lời giải, không chấm tên công cụ',
+    frames: [
+      { icon: '🅰️', text: 'Lời giải A: đặt best = 0, gặp số lớn hơn thì cập nhật.' },
+      { icon: '🅱️', text: 'Lời giải B: đặt best bằng số đầu tiên, rồi duyệt phần còn lại.' },
+      { icon: '✔️', text: 'Với dãy 3, 7, 2, cả hai đều trả về 7.' },
+      { icon: '🧪', who: 'em', tone: 'warn', text: 'Thử dãy −8, −3, −5: A trả về 0, một số không hề có trong dãy.' },
+      { icon: '✅', tone: 'ok', text: 'B trả về −3. Chấm bằng phép thử khó trước, rồi mới nhìn tên công cụ.' },
+    ],
+    realWorld: {
+      situation: 'Khi chọn tai nghe, em nhờ bạn che logo rồi nghe thử cùng một bài hát. Em chấm theo âm thanh và độ êm tai, không theo thương hiệu.',
+      people: 'Giám khảo cuộc thi lập trình, người chấm bài thi rọc phách và nhà khoa học làm thí nghiệm “mù” đều giấu tên để chấm công bằng.',
+      challenge: 'Hỏi hai trợ lý AI cùng một câu. Chép hai câu trả lời ra giấy, che tên, chấm theo tiêu chí đặt trước rồi mới xem tên.',
+    },
+  },
+  34: {
+    title: 'Ô trống trung thực hơn con số bịa',
+    frames: [
+      { icon: '📄', text: 'Ba dòng: ① Có 24 phiếu hợp lệ. ② Nhiều bạn thích học nhóm. ③ Có 6 phiếu chưa ký.' },
+      { icon: '🅰️', tone: 'warn', text: 'Bản A trả về 24, 18, 6. Dòng ② không có số 18 nào cả.' },
+      { icon: '🅱️', text: 'Bản B trả về 24 (①), ô trống (②), 6 (③).' },
+      { icon: '📏', who: 'em', text: 'Quy tắc chấm đặt trước: ô đúng phải khớp nguồn, kể cả khi nguồn không có số.' },
+      { icon: '✅', tone: 'ok', text: 'Bản B đúng 3/3, bản A đúng 2/3. Chọn mô hình theo kết quả thử, không theo tên.' },
+    ],
+    realWorld: {
+      situation: 'Một nhân viên nhờ AI trích số tiền từ 50 hóa đơn scan. Hóa đơn bị mờ thì AI nên để trống cho người kiểm tra lại, thay vì đoán ra một con số trông hợp lý.',
+      people: 'Kế toán, chuyên viên nhập liệu hồ sơ bảo hiểm và nhà nghiên cứu tổng hợp tài liệu đều cần dữ liệu trích có gắn nguồn.',
+      challenge: 'Chọn một đoạn văn có 3 con số. Nhờ AI trích số và ghi câu nguồn. Đối chiếu từng ô với đoạn gốc và đếm số ô đúng.',
+    },
+  },
+  35: {
+    title: 'Việc nào chỉ cần hai phút?',
+    frames: [
+      { icon: '🍊', text: 'Việc 1: xếp cam, bưởi, táo, dừa, mít theo bảng chữ cái.' },
+      { icon: '🔤', who: 'em', text: 'Nhìn chữ đầu: bưởi, cam, dừa, mít, táo. Tự làm trong 30 giây.' },
+      { icon: '📢', text: 'Việc 2: “Tất cả đều nộp đúng hạn” và “Có hai bạn nộp muộn trong cùng đợt”.' },
+      { icon: '🤔', who: 'em', tone: 'warn', text: 'Cần hỏi: cùng nhóm không? Cùng hạn không? Cùng đợt không? Việc này cần suy luận kỹ hơn.' },
+      { icon: '✅', tone: 'ok', text: 'Chọn cách làm theo điều cần kiểm tra: việc dễ tự làm, việc khó mới cần hỗ trợ thêm.' },
+    ],
+    realWorld: {
+      situation: 'Cộng hóa đơn 3 món, em bấm máy tính trên điện thoại là đủ. So hai hợp đồng thuê nhà dài 10 trang để tìm điểm khác nhau mới là việc đáng nhờ công cụ mạnh.',
+      people: 'Kỹ sư, bác sĩ và quản lý văn phòng đều chọn công cụ vừa với việc: thước kẻ cho đường thẳng, phần mềm cho bản vẽ phức tạp.',
+      challenge: 'Ghi 5 việc em định nhờ AI trong tuần. Đánh dấu việc nào em tự làm nhanh hơn, việc nào thật sự cần hỗ trợ.',
+    },
+  },
+  36: {
+    title: 'Chương trình luôn trả về 9',
+    frames: [
+      { icon: '🎬', text: 'Đoạn trình diễn: AI tìm đúng số lớn nhất của 2, 9, 5 trong vài giây.' },
+      { icon: '🤖', tone: 'warn', text: 'Một chương trình chỉ biết “luôn trả về 9” cũng vượt qua đúng ví dụ này.' },
+      { icon: '🧪', who: 'em', text: 'Em thêm 3 phép thử: toàn số âm, số lớn nhất lặp lại, dãy chỉ có một số.' },
+      { icon: '📋', who: 'em', text: 'Ghi đáp án trước khi chạy: −1 cho (−4, −1, −7), 5 cho (5, 5, 2), 8 cho (8).' },
+      { icon: '✅', tone: 'ok', text: 'Qua cả ba vẫn chỉ là “đúng với các phép thử này”, chưa phải “giỏi nhất”.' },
+    ],
+    realWorld: {
+      situation: 'Quảng cáo kem chống nắng chỉ chiếu một người không bị cháy da sau một ngày nắng. Muốn tin, người mua cần kết quả thử trên nhiều người, nhiều điều kiện.',
+      people: 'Kiểm thử viên phần mềm, nhà khoa học kiểm chứng thuốc và kỹ sư kiểm định chất lượng đều thiết kế ca thử khó trước khi xem kết quả.',
+      challenge: 'Tìm một quảng cáo ứng dụng hoặc công cụ AI. Ghi ví dụ họ đưa ra, rồi nghĩ thêm hai ca thử khó hơn mà họ chưa chiếu.',
+    },
+  },
+  37: {
+    title: '12/20 đi đâu trong bản báo cáo?',
+    frames: [
+      { icon: '📊', text: 'Bảng: 12 trong 20 người chọn xe buýt.' },
+      { icon: '🧮', text: 'Đoạn phân tích: 12/20 = 60%. Vẫn đúng.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: 'Kết luận: “Ba phần tư số người chọn xe buýt.” Ba phần tư là 75%.' },
+      { icon: '🧵', who: 'em', text: 'Em nối dây: dữ liệu → phép tính → lời kết. Dây đứt ở bước cuối cùng.' },
+      { icon: '✅', tone: 'ok', text: 'Sửa kết luận thành “60%, tức 3/5 số người”. Qua càng nhiều đoạn, càng phải kiểm lại.' },
+    ],
+    realWorld: {
+      situation: 'Một bài báo dài ghi “doanh thu tăng 20%” ở đầu bài nhưng phần kết lại viết “tăng gấp đôi”. Người chỉ đọc đoạn kết sẽ hiểu sai hoàn toàn.',
+      people: 'Kiểm toán viên, biên tập viên báo chí và kỹ sư viết tài liệu kỹ thuật đều dò theo một con số từ bảng gốc đến câu kết.',
+      challenge: 'Khi nhờ AI viết một báo cáo dài, chọn một con số quan trọng và dò theo nó qua mọi đoạn. Đánh dấu chỗ con số bị đổi nghĩa.',
+    },
+  },
+  38: {
+    title: 'Thay “tất cả” bằng đúng đối tượng',
+    frames: [
+      { icon: '📣', text: 'Tiêu đề: “Tạo video miễn phí cho tất cả”.' },
+      { icon: '🔎', tone: 'warn', text: 'Chú thích nhỏ: tháng 5, khu vực A, tài khoản trường được mời, 2 video mỗi tuần.' },
+      { icon: '📲', who: 'em', tone: 'warn', text: 'Bạn định gửi ngay vào nhóm lớp: “Ai cũng dùng được rồi nhé!”' },
+      { icon: '✏️', who: 'em', text: 'Viết lại: “Thử nghiệm tháng 5, khu vực A, chỉ cho tài khoản trường được mời.”' },
+      { icon: '✅', tone: 'ok', text: 'Bản tin ghi điều đã xác nhận, điều chưa rõ, ngày kiểm tra và liên kết gốc.' },
+    ],
+    realWorld: {
+      situation: 'Quảng cáo “miễn phí vận chuyển toàn quốc” thường kèm dòng nhỏ “cho đơn từ 300.000 đồng”. Đọc thiếu dòng này, em vẫn phải trả phí giao hàng cho đơn 150.000 đồng.',
+      people: 'Luật sư bảo vệ người tiêu dùng, phóng viên công nghệ và người viết bài đánh giá sản phẩm đều đọc kỹ phần điều kiện.',
+      challenge: 'Tìm một quảng cáo có chữ “miễn phí” hoặc “tất cả”. Đọc phần điều kiện đi kèm và viết lại tiêu đề cho đúng.',
+    },
+  },
+  39: {
+    title: 'Ba trang, một nguồn',
+    frames: [
+      { icon: '🏛️', text: 'A: thư viện thông báo ngày 10/4 về buổi hướng dẫn tra cứu có AI, 15 giờ ngày 12/4.' },
+      { icon: '🔗', text: 'B là bài đăng của lớp, dẫn lại A.' },
+      { icon: '➕', tone: 'warn', text: 'C chép lại B và thêm: “Ai tham dự cũng sẽ đạt điểm cao.”' },
+      { icon: '🧭', who: 'em', text: 'Vẽ mũi tên về nguồn: cả ba trang chỉ có một nguồn độc lập là A.' },
+      { icon: '✅', tone: 'ok', text: 'Bản tin lấy ngày giờ từ A, bỏ lời hứa điểm cao vì nguồn gốc không hề nói vậy.' },
+    ],
+    realWorld: {
+      situation: 'Một tin “sắp đổi lịch thi” xuất hiện trên 5 trang mạng. Nếu cả 5 trang đều chép từ một bài đăng không rõ tác giả, tin đó vẫn chỉ có một nguồn chưa kiểm chứng.',
+      people: 'Biên tập viên tin tức, người kiểm chứng thông tin (fact-checker) và thủ thư nghiên cứu đều lần ngược về nguồn gốc ban đầu.',
+      challenge: 'Chọn một tin đang được chia sẻ nhiều. Lần ngược ít nhất 2 bước để tìm nơi đăng đầu tiên và ghi lại ngày đăng.',
+    },
+  },
+  40: {
+    title: 'Tách góp ý bố cục khỏi viết hộ',
+    frames: [
+      { icon: '📑', who: 'em', text: 'Em tự tính kết quả khảo sát và lập dàn ý: Câu hỏi, Cách làm, Kết quả, Kết luận.' },
+      { icon: '🤖', who: 'ai', text: 'Đề xuất 1: “Thêm mục Giới hạn.” Đây là góp ý bố cục, được phép.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: 'Đề xuất 2: “Kết quả này áp dụng cho toàn trường.” Đây là phân tích, em phải tự làm.' },
+      { icon: '🗂️', who: 'em', text: 'Em giữ bản trước khi sửa, nhận đề xuất 1 và bỏ đề xuất 2.' },
+      { icon: '✅', tone: 'ok', text: 'Ghi nhận: “AI góp ý thêm mục Giới hạn. Số liệu và kết luận do em tự phân tích.”' },
+    ],
+    realWorld: {
+      situation: 'Nhiều trường đại học và tạp chí khoa học yêu cầu tác giả ghi rõ đã dùng AI vào việc gì, như sửa chính tả hay gợi ý bố cục, và phần nào tự làm.',
+      people: 'Sinh viên, nhà nghiên cứu, nhà báo và người viết báo cáo cho công ty đều chịu trách nhiệm với nội dung đứng tên mình.',
+      challenge: 'Với bài tập tiếp theo có dùng AI, viết hai dòng ghi nhận: AI hỗ trợ việc gì, phần nào em tự làm và tự kiểm tra.',
+    },
+  },
 };
 
 /** Danh sách id bài đã có đủ animation và phần ứng dụng thực tế. */
