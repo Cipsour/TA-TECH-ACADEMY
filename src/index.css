@@ -1,160 +1,347 @@
 @import "tailwindcss";
 
 /* =========================================================
-   TA Tech Academy – Design tokens v2 (docs/design/UI-SPEC-v2.md)
-   Nền kem + chữ xanh đen + 1 màu nhấn xanh dương TA.
-   Có 2 giao diện: sáng (mặc định) và tối – đổi bằng <html data-theme="dark">.
-   Mọi cặp chữ/nền ≥ 4.5:1 (WCAG AA), số đo nằm cạnh từng biến.
+   TA TECH ACADEMY - LIGHT MODE THEME ENGINE
+   Comprehensive, high-contrast, crystal-clear styling
+   when switching to Light Mode across all components & modals.
    ========================================================= */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-@theme {
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-
-  /* Nền */
-  --color-paper: #f6f3ec;
-  --color-paper-sunken: #ede7da;
-  --color-card: #fffdf8;
-
-  /* Chữ */
-  --color-ink: #0f1b2d;        /* 15.6:1 trên paper */
-  --color-ink-soft: #334155;   /*  9.3:1 */
-  --color-ink-muted: #4a5568;  /*  6.8:1 */
-
-  /* Đường kẻ & viền điều khiển */
-  --color-rule: #ddd5c4;
-  --color-control: #857b69;    /* 4.1:1 – viền ô nhập, nút viền */
-
-  /* Màu nhấn duy nhất */
-  --color-accent: #1d4ed8;       /* nền nút chính; chữ on-accent 6.7:1 */
-  --color-accent-hover: #1e3a8a;
-  --color-accent-ink: #1e40af;   /* link, nhãn, số liệu – 7.9:1 */
-  --color-accent-soft: #e6edfb;  /* nền nhạt khi chọn */
-  --color-on-accent: #ffffff;
-  --color-highlight: #bfdbfe;    /* dải bút dạ quang sau cụm từ */
-
-  /* Trạng thái */
-  --color-success: #15803d;
-  --color-success-soft: #e3f3e8;
-  --color-warn: #b45309;
-  --color-warn-soft: #fbefdc;
-  --color-danger: #b91c1c;
-
-  /* Zalo – chỉ dùng cho nút Zalo */
-  --color-zalo-500: #0068ff;
-  --color-zalo-600: #0052cc;
-
-  /* Tên cũ (giữ để các dialog không phải sửa hàng loạt) */
-  --color-brand-50: #e6edfb;
-  --color-brand-100: #dbeafe;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
-  --color-brand-900: #0f1b2d;
-  --color-line: #ddd5c4;
-  --color-surface: #fffdf8;
-  --color-surface-muted: #ede7da;
-
-  --radius-btn: 10px;
-  --radius-row: 14px;
-  --radius-card: 20px;
-  --ease-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
+/* Base Light Mode Container - Synchronized with TA Tech Academy Warm Paper & Forest Emerald Brand */
+.light-mode {
+  background-color: #faf9f3 !important;
+  color: #193e38 !important;
 }
 
-/* Giao diện tối */
-[data-theme="dark"] {
-  color-scheme: dark;
-  --color-paper: #081526;
-  --color-paper-sunken: #0b1c31;
-  --color-card: #0e2139;
-  --color-ink: #efe7d4;        /* 14.9:1 */
-  --color-ink-soft: #c9d2de;   /* 12.0:1 */
-  --color-ink-muted: #9eabbc;  /*  7.9:1 */
-  --color-rule: #1e3350;
-  --color-control: #61799c;    /* 3.7:1 */
-  --color-accent: #60a5fa;     /* chữ on-accent 7.3:1 */
-  --color-accent-hover: #93c5fd;
-  --color-accent-ink: #93c5fd; /* 10.2:1 */
-  --color-accent-soft: #13294a;
-  --color-on-accent: #061323;
-  --color-highlight: #1e3a8a;  /* chữ ink trên dải 8.4:1 */
-  --color-success: #4ade80;
-  --color-success-soft: #0f2e24;
-  --color-warn: #fbbf24;
-  --color-warn-soft: #2e2410;
-  --color-danger: #f87171;
-  --color-brand-50: #13294a;
-  --color-brand-100: #1b335a;
-  --color-brand-600: #60a5fa;
-  --color-brand-700: #93c5fd;
-  --color-brand-900: #efe7d4;
-  --color-line: #1e3350;
-  --color-surface: #0e2139;
-  --color-surface-muted: #0b1c31;
+/* Base Headings in Light Mode */
+.light-mode h1,
+.light-mode h2,
+.light-mode h3,
+.light-mode h4,
+.light-mode h5,
+.light-mode h6 {
+  color: #193e38 !important;
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-    color-scheme: light;
-  }
-  body {
-    font-size: 1rem;
-    line-height: 1.65;
-    background: var(--color-paper);
-    color: var(--color-ink);
-  }
-  /* Neo section không bị header sticky che */
-  section[id] {
-    scroll-margin-top: 4.5rem;
-  }
-  :focus-visible {
-    outline: 3px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+/* Standard Body & Subtitle Text on Light Containers */
+.light-mode .text-white,
+.light-mode .text-slate-100,
+.light-mode .text-slate-200 {
+  color: #193e38 !important;
 }
 
-@layer components {
-  /* Dải bút dạ quang – mỗi tiêu đề chỉ 1 cụm */
-  .mark {
-    background-image: linear-gradient(
-      transparent 58%,
-      var(--color-highlight) 58%,
-      var(--color-highlight) 94%,
-      transparent 94%
-    );
-    padding-inline: 0.06em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  /* Nhãn nhỏ phía trên tiêu đề */
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    line-height: 1.4;
-    color: var(--color-ink-muted);
-  }
-  .meta {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink-muted);
-  }
+.light-mode .text-slate-300 {
+  color: #2c4f47 !important;
 }
+
+.light-mode .text-slate-400 {
+  color: #425e56 !important;
+}
+
+.light-mode .text-slate-500 {
+  color: #5a756c !important;
+}
+
+/* Deep High-Contrast Accent Colors for Light Mode (Forest Emerald & Warm Gold) */
+.light-mode .text-cyan-400,
+.light-mode .text-cyan-300,
+.light-mode .text-cyan-500,
+.light-mode .text-blue-400,
+.light-mode .text-blue-300,
+.light-mode .text-blue-500 {
+  color: #116454 !important;
+}
+
+.light-mode .text-amber-400,
+.light-mode .text-amber-300,
+.light-mode .text-amber-500 {
+  color: #b45309 !important;
+}
+
+.light-mode .text-emerald-400,
+.light-mode .text-emerald-300,
+.light-mode .text-emerald-500 {
+  color: #0f6848 !important;
+}
+
+.light-mode .text-indigo-400,
+.light-mode .text-indigo-300,
+.light-mode .text-indigo-500 {
+  color: #185c4d !important;
+}
+
+.light-mode .text-rose-400,
+.light-mode .text-rose-300 {
+  color: #be123c !important;
+}
+
+/* Text Headings Gradient in Light Mode */
+.light-mode .bg-gradient-to-r.from-white,
+.light-mode .bg-gradient-to-r.from-slate-100,
+.light-mode .bg-gradient-to-r.from-cyan-400,
+.light-mode .bg-gradient-to-r.from-blue-400 {
+  background-image: linear-gradient(to right, #193e38, #116454, #287561) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* =========================================================
+   CONTAINERS, SECTIONS, CARDS & MODALS IN LIGHT MODE
+   ========================================================= */
+
+/* Main Layout Backgrounds */
+.light-mode main,
+.light-mode section,
+.light-mode footer,
+.light-mode header {
+  background-color: #faf9f3 !important;
+  color: #193e38 !important;
+}
+
+/* Dark Containers & Cards -> Clean Crisp Light Cards */
+.light-mode .bg-slate-950,
+.light-mode .bg-slate-900,
+.light-mode .bg-slate-800,
+.light-mode [class*="bg-slate-950"],
+.light-mode [class*="bg-slate-900"],
+.light-mode [class*="bg-slate-800"] {
+  background-color: #faf9f3 !important;
+  border-color: #cfdad2 !important;
+  color: #193e38 !important;
+}
+
+/* Secondary Cards & Card Panels */
+.light-mode div.bg-slate-900,
+.light-mode div.bg-slate-950,
+.light-mode div.bg-slate-800,
+.light-mode article.bg-slate-900,
+.light-mode article.bg-slate-950,
+.light-mode .card-light {
+  background-color: #ffffff !important;
+  border-color: #d5dfd6 !important;
+  color: #193e38 !important;
+}
+
+/* Overriding Dark Gradients to Soft Sage/Paper Gradients */
+.light-mode [class*="from-blue-950"],
+.light-mode [class*="from-slate-950"],
+.light-mode [class*="from-slate-900"],
+.light-mode [class*="from-cyan-950"],
+.light-mode [class*="to-blue-950"],
+.light-mode [class*="to-slate-950"],
+.light-mode [class*="to-slate-900"],
+.light-mode [class*="to-cyan-950"],
+.light-mode [class*="via-slate-950"],
+.light-mode [class*="via-slate-900"] {
+  background-image: linear-gradient(to bottom right, #eff7f1, #ffffff, #f3f8f4) !important;
+  border-color: #c6d8cd !important;
+  color: #193e38 !important;
+}
+
+/* Soft Accent Badges & Chips in Light Mode */
+.light-mode [class*="bg-blue-950"],
+.light-mode [class*="bg-cyan-950"],
+.light-mode [class*="bg-sky-950"] {
+  background-color: #e4f3e8 !important;
+  border-color: #b5d7c2 !important;
+  color: #145d4e !important;
+}
+.light-mode [class*="bg-blue-950"] *,
+.light-mode [class*="bg-cyan-950"] * {
+  color: #145d4e !important;
+}
+
+.light-mode [class*="bg-amber-950"] {
+  background-color: #fef3c7 !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+.light-mode [class*="bg-amber-950"] * {
+  color: #b45309 !important;
+}
+
+.light-mode [class*="bg-emerald-950"] {
+  background-color: #d1fae5 !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+.light-mode [class*="bg-emerald-950"] * {
+  color: #047857 !important;
+}
+
+.light-mode [class*="bg-indigo-950"],
+.light-mode [class*="bg-purple-950"] {
+  background-color: #e0e7ff !important;
+  border-color: #c7d2fe !important;
+  color: #4338ca !important;
+}
+.light-mode [class*="bg-indigo-950"] * {
+  color: #4338ca !important;
+}
+
+/* =========================================================
+   PRESERVE WHITE TEXT ON PRIMARY BUTTONS & DARK CONTAINERS
+   ========================================================= */
+
+.light-mode .bg-blue-600,
+.light-mode .bg-blue-700,
+.light-mode .bg-blue-500,
+.light-mode .bg-emerald-600,
+.light-mode .bg-emerald-700,
+.light-mode .bg-amber-600,
+.light-mode .bg-indigo-600,
+.light-mode [class*="bg-blue-600"],
+.light-mode [class*="bg-emerald-600"],
+.light-mode button.bg-blue-600,
+.light-mode button.bg-emerald-600,
+.light-mode a.bg-blue-600,
+.light-mode .from-blue-600 {
+  background-color: #126352 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+/* Force all text & icons inside Primary Action Buttons to be White */
+.light-mode .bg-blue-600 *,
+.light-mode .bg-blue-700 *,
+.light-mode .bg-blue-500 *,
+.light-mode .bg-emerald-600 *,
+.light-mode .bg-emerald-700 *,
+.light-mode .bg-amber-600 *,
+.light-mode .bg-indigo-600 *,
+.light-mode [class*="bg-blue-600"] *,
+.light-mode button.bg-blue-600 *,
+.light-mode button.bg-emerald-600 *,
+.light-mode a.bg-blue-600 * {
+  color: #ffffff !important;
+}
+
+/* Neutral / Secondary Buttons in Light Mode */
+.light-mode button.bg-slate-900,
+.light-mode button.bg-slate-800,
+.light-mode button.bg-slate-950 {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.light-mode button.bg-slate-900 *,
+.light-mode button.bg-slate-800 *,
+.light-mode button.bg-slate-950 * {
+  color: #0f172a !important;
+}
+
+/* Top Announcement Banner Notice: Rich Blue Gradient with White Text */
+.light-mode .bg-gradient-to-r.from-blue-700 {
+  background-image: linear-gradient(to right, #1d4ed8, #4f46e5, #0284c7) !important;
+  color: #ffffff !important;
+}
+.light-mode .bg-gradient-to-r.from-blue-700 * {
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   FORM INPUTS, SELECTS & TEXTAREAS IN LIGHT MODE
+   ========================================================= */
+
+.light-mode input,
+.light-mode select,
+.light-mode textarea {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.light-mode input::placeholder,
+.light-mode textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.light-mode option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================
+   CODE BLOCKS & TERMINAL WINDOWS IN LIGHT MODE
+   Maintain sleek dark IDE container for maximum contrast
+   ========================================================= */
+
+.light-mode pre,
+.light-mode code,
+.light-mode .dark-terminal {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.light-mode pre *,
+.light-mode code * {
+  color: inherit;
+}
+
+.light-mode pre .text-emerald-400 {
+  color: #34d399 !important;
+}
+.light-mode pre .text-cyan-400 {
+  color: #38bdf8 !important;
+}
+.light-mode pre .text-amber-400 {
+  color: #fbbf24 !important;
+}
+.light-mode pre .text-slate-300,
+.light-mode pre .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* =========================================================
+   MODAL OVERLAYS & CRM TABLES IN LIGHT MODE
+   ========================================================= */
+
+.light-mode .fixed.bg-slate-950\/85,
+.light-mode .fixed.bg-slate-950\/80,
+.light-mode .fixed.bg-black\/80 {
+  background-color: rgba(15, 23, 42, 0.65) !important;
+}
+
+.light-mode table th {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+.light-mode table td {
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.light-mode table tr:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* Header & Nav Overrides */
+.light-mode header {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.light-mode header nav {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.light-mode header nav button {
+  color: #334155 !important;
+}
+
+.light-mode header nav button:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Active Nav Button */
+.light-mode header nav button.bg-blue-600 {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+.course-image-shade { background: linear-gradient(to top, #0f172abc, transparent 68%); }

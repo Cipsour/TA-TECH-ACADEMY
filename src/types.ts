@@ -23,6 +23,7 @@ export interface Lead {
   source: LeadSource;
   status: LeadStatus;
   createdAt: string;
+  parentCode?: string;
 }
 
 export interface Lesson {
@@ -62,28 +63,14 @@ export interface Course {
 export interface StudentProject {
   id: string;
   title: string;
-  /** Họ tên đầy đủ – chỉ hiển thị dạng viết tắt (abbreviateName) */
   studentName: string;
   studentAge: number;
-  projectType: string;
-  thumbnail: string;
-  description: string;
   techStack: string[];
-  /** Link sản phẩm/video thật. Bắt buộc có trước khi đưa lên site. */
-  demoUrl: string;
-  /** Phụ huynh đã đồng ý cho hiện tên viết tắt + sản phẩm */
-  parentConsent: boolean;
-}
-
-export interface RoadmapStage {
-  id: string;
-  stageNumber: number;
-  title: string;
-  targetAge: string;
-  duration: string;
+  thumbnail: string;
+  projectType: string;
+  likesCount: number;
+  demoUrl?: string;
   description: string;
-  skillsLearned: string[];
-  isCore: boolean;
 }
 
 export interface RoadmapItem {
@@ -113,4 +100,15 @@ export interface FAQItem {
   question: string;
   answer: string;
   category: string;
+}
+
+export interface RoadmapStage {
+  id: string;
+  stageNumber: number;
+  title: string;
+  targetAge: string;
+  duration: string;
+  description: string;
+  skillsLearned: string[];
+  isCore: boolean;
 }
