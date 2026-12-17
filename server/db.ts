@@ -50,23 +50,23 @@ export interface Booking {
 const INITIAL_SEEDS: Lead[] = [
   {
     id: "lead-101",
-    name: "Nguyen Van An",
+    name: "Nguyễn Văn An",
     phone: "0912345678",
     email: "an.nguyen@gmail.com",
-    grade: "Grade 7 (Secondary)",
-    desiredCourse: "Middle School Programming Roadmap (Python & Scratch)",
-    notes: "Phụ huynh tìm lớp cuối tuần cho con định hướng lập trình & robotics.",
+    grade: "THCS (Lớp 7)",
+    desiredCourse: "Lộ trình Lập trình THCS 72 Buổi (Scratch & Python)",
+    notes: "Phụ huynh tìm lớp cuối tuần cho con định hướng lập trình & thuật toán.",
     source: "FORM",
     status: "NEW",
     createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
   },
   {
     id: "lead-102",
-    name: "Tran Thi Mai",
+    name: "Trần Thị Mai",
     phone: "0987654321",
     email: "mai.tran@office.com",
-    grade: "Working Professional",
-    desiredCourse: "Applied AI & Prompt Engineering for Productivity",
+    grade: "Người đi làm",
+    desiredCourse: "Chương trình Ứng dụng AI Thực chiến (Applied AI)",
     notes: "Muốn học gói đào tạo AI ứng dụng cho khối văn phòng buổi tối.",
     source: "ZALO",
     status: "CONTACTED",
@@ -74,11 +74,11 @@ const INITIAL_SEEDS: Lead[] = [
   },
   {
     id: "lead-103",
-    name: "Le Hoang Nam",
+    name: "Lê Hoàng Nam",
     phone: "0901122334",
     email: "nam.le@student.edu.vn",
-    grade: "University Senior",
-    desiredCourse: "MOS Certification (Word, Excel, PowerPoint)",
+    grade: "Sinh viên năm cuối",
+    desiredCourse: "Luyện thi Chứng chỉ MOS Quốc tế (Word / Excel / PowerPoint)",
     notes: "Cần chứng chỉ tin học quốc tế chuẩn bị nộp hồ sơ tốt nghiệp.",
     source: "FORM",
     status: "CONVERTED",
@@ -98,9 +98,10 @@ const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 export function hashPassword(password: string): string {
   const salt = process.env.AUTH_SALT || "";
   if (process.env.NODE_ENV === "production" && salt.length < 16) {
-    throw new Error("AUTH_SALT phải có ít nhất 16 ký tự khi NODE_ENV=production");
+    throw new Error("AUTH_SALT phải có ít nhất 16 ký tự khi NODE_ENV=production.");
   }
-  const effectiveSalt = salt || "dev-only-auth-salt";
+  // Chỉ dùng giá trị dự phòng khi phát triển trên máy.
+  const effectiveSalt = salt || "ta_tech_academy_auth_salt_2026";
   return crypto.createHmac('sha256', effectiveSalt).update(password).digest('hex');
 }
 
@@ -111,36 +112,9 @@ export function verifyPassword(password: string, hash: string): boolean {
   return hashPassword(password) === hash;
 }
 
-// Tài khoản mẫu. Trên production: chỉ tạo admin khi có ADMIN_PASSWORD, không tạo tài khoản học viên mẫu.
-const IS_PRODUCTION_SEED = process.env.NODE_ENV === "production";
-const ADMIN_SEED_PASSWORD = process.env.ADMIN_PASSWORD || "Admin@123456";
-const STUDENT_SEED_PASSWORD = process.env.STUDENT_SEED_PASSWORD || "Hocvien@123456";
-const ALL_SEED_USERS: User[] = [
-  {
-    id: "user-admin-01",
-    email: "admin@tuananhtinhoc.info.vn",
-    name: "Thầy Tuấn Anh (Admin)",
-    role: "ADMIN",
-    passwordHash: hashPassword(ADMIN_SEED_PASSWORD),
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
-    phone: "0988888888",
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: "user-student-01",
-    email: "hocvien@tuananhtinhoc.info.vn",
-    name: "Nguyễn Minh Quân (Học viên)",
-    role: "STUDENT",
-    passwordHash: hashPassword(STUDENT_SEED_PASSWORD),
-    avatarUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop&q=80",
-    phone: "0912345678",
-    createdAt: new Date().toISOString()
-  }
-];
-
-const INITIAL_USERS: User[] = IS_PRODUCTION_SEED
-  ? ALL_SEED_USERS.filter(u => u.role === "ADMIN" && !!process.env.ADMIN_PASSWORD)
-  : ALL_SEED_USERS;
+export function isDemoAccount(id: string): boolean {
+  return id === "user-admin-01" || id === "user-student-01";
+}
 
 // Khởi tạo Prisma Client an toàn (nếu đã cài đặt và có DATABASE_URL)
 let prismaInstance: any = null;
@@ -337,8 +311,8 @@ export async function updateLead(id: string, updates: { status?: Lead['status'];
 /**
  * Xuất dữ liệu Leads dạng CSV chuẩn UTF-8 (có BOM hiển thị tiếng Việt chuẩn trong Excel)
  */
-export async function generateLeadsCsv(): Promise<string> {
-  const leads = await getAllLeads();
+export async function generateLeadsCsv(rowsToExport?: Lead[]): Promise<string> {
+  const leads = rowsToExport ?? await getAllLeads();
   
   const headers = ["Mã Lead", "Họ và Tên", "Số Điện Thoại", "Email", "Khối Lớp / Đối Tượng", "Khóa Học Đăng Ký", "Nguồn", "Trạng Thái", "Ghi Chú", "Thời Gian Tạo"];
   
@@ -365,30 +339,18 @@ export async function generateLeadsCsv(): Promise<string> {
 }
 
 /**
- * Đảm bảo file users.json luôn tồn tại và có tài khoản mẫu
+ * Đọc tài khoản cũ từ file nếu môi trường còn sử dụng kho này.
  */
 async function ensureUsersStorage(): Promise<User[]> {
   try {
-    if (!fsSync.existsSync(DATA_DIR)) {
-      await fs.mkdir(DATA_DIR, { recursive: true });
-    }
-
-    if (!fsSync.existsSync(USERS_FILE)) {
-      await fs.writeFile(USERS_FILE, JSON.stringify(INITIAL_USERS, null, 2), 'utf-8');
-      return INITIAL_USERS;
-    }
-
     const content = await fs.readFile(USERS_FILE, 'utf-8');
-    if (!content.trim()) {
-      await fs.writeFile(USERS_FILE, JSON.stringify(INITIAL_USERS, null, 2), 'utf-8');
-      return INITIAL_USERS;
-    }
-
-    const parsed = JSON.parse(content);
-    return Array.isArray(parsed) ? parsed : INITIAL_USERS;
+    const parsed = content.trim() ? JSON.parse(content) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(user => typeof user?.id === 'string' && typeof user.email === 'string' && !isDemoAccount(user.id))
+      : [];
   } catch (err) {
-    console.error("Lỗi khi đọc file users.json, fallback INITIAL_USERS:", err);
-    return INITIAL_USERS;
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') console.error("Không đọc được data/users.json.");
+    return [];
   }
 }
 
@@ -405,6 +367,7 @@ export async function findUserByEmail(email: string): Promise<User | null> {
         where: { email: normalizedEmail }
       });
       if (dbUser) {
+        if (isDemoAccount(dbUser.id)) return null;
         return {
           id: dbUser.id,
           email: dbUser.email,
@@ -429,6 +392,7 @@ export async function findUserByEmail(email: string): Promise<User | null> {
  * Tìm kiếm người dùng bằng ID
  */
 export async function findUserById(id: string): Promise<User | null> {
+  if (isDemoAccount(id)) return null;
   const prisma = await getPrismaClient();
   if (prisma) {
     try {

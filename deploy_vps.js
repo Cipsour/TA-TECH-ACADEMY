@@ -1,36 +1,16 @@
-import { Client } from 'ssh2';
+import { spawnSync } from "node:child_process";
 
-const conn = new Client();
+const target = process.env.ACADEMY_SSH_TARGET;
+if (!target || !/^(?:[a-z0-9_][\w.-]*@)?[a-z0-9][a-z0-9.-]*$/i.test(target)) {
+  console.error("Đặt ACADEMY_SSH_TARGET thành tên máy hoặc tài khoản SSH đã cấu hình khóa.");
+  process.exit(1);
+}
 
-console.log('Connecting to VPS 14.225.46.204 via SSH...');
-
-conn.on('ready', () => {
-  console.log('>>> SSH Connection Successful!');
-  console.log('>>> Running deploy command on VPS...');
-  
-  const command = 'cd /var/www/tuananhtinhoc-academy && git pull origin main && ./deploy-server.sh';
-  
-  conn.exec(command, (err, stream) => {
-    if (err) {
-      console.error('Exec error:', err);
-      conn.end();
-      return;
-    }
-    stream.on('close', (code, signal) => {
-      console.log('>>> Command completed with exit code:', code);
-      conn.end();
-    }).on('data', (data) => {
-      process.stdout.write(data.toString());
-    }).stderr.on('data', (data) => {
-      process.stderr.write(data.toString());
-    });
-  });
-}).on('error', (err) => {
-  console.error('>>> SSH Connection Error:', err);
-}).connect({
-  host: '14.225.46.204',
-  port: 22,
-  username: 'root',
-  password: '1Sonline@2026@',
-  readyTimeout: 20000
-});
+const result = spawnSync("ssh", [
+  "-o", "BatchMode=yes",
+  "-o", "StrictHostKeyChecking=yes",
+  target,
+  "cd /var/www/TA-TECH-ACADEMY && git pull --ff-only origin main && bash deploy-server.sh",
+], { stdio: "inherit" });
+if (result.error) console.error(result.error.message);
+process.exitCode = result.status ?? 1;

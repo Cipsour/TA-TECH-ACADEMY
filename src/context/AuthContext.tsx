@@ -1,13 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AuthUser } from '../types';
 
-export type LoginResult = { success: true; role: AuthUser['role'] } | { success: false; error?: string };
-
 interface AuthContextType {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<LoginResult>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string; role?:AuthUser["role"] }>;
   logout: () => void;
   isLoginModalOpen: boolean;
   loginTargetRole: 'ADMIN' | 'STUDENT' | null;
@@ -69,7 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     restoreSession();
   }, []);
 
-  const login = async (email: string, password: string): Promise<LoginResult> => {
+  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string; role?:AuthUser["role"] }> => {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -83,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setToken(data.token);
         localStorage.setItem('ta_auth_token', data.token);
         setIsLoginModalOpen(false);
-        return { success: true, role: data.user.role };
+        return { success: true, role:data.user.role };
       } else {
         return { success: false, error: data.error || 'Đăng nhập không thành công.' };
       }
