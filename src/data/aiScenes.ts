@@ -156,6 +156,128 @@ export const scenes: Partial<Record<number, AiScene>> = {
       challenge: 'Nhờ AI đóng vai bạn đang hiểu sai một khái niệm em vừa học. Giảng lại bằng một phản ví dụ trong không quá 30 giây.',
     },
   },
+
+  // ── Chủ đề 2: Giữ quyền quyết định và bảo vệ dữ liệu ──────────────────────
+  9: {
+    title: 'Từ “giỏi AI” đến một việc 15 phút',
+    frames: [
+      { icon: '💬', who: 'em', text: '“Em muốn giỏi AI.”' },
+      { icon: '❓', tone: 'warn', text: 'Giỏi đến đâu? Đo bằng gì? Mục tiêu này chưa có điểm bắt đầu lẫn điểm kết thúc.' },
+      { icon: '🤖', who: 'ai', text: '“Khi tự học, việc nào khiến em thấy khó nhất?”' },
+      { icon: '📝', who: 'em', text: '“Làm slide. Trong 15 phút, em vẽ 3 trang về tiết kiệm điện, mỗi trang một ý.”' },
+      { icon: '✅', tone: 'ok', text: 'Giữ bản đầu. Cuối tuần cất máy, kể lại từng trang để biết mình tiến bộ ở đâu.' },
+    ],
+    realWorld: {
+      situation: 'Bạn Huy muốn “chơi đàn giỏi”. Bạn đổi thành “tập trơn 8 nhịp đầu bài Happy Birthday trong 15 phút”, ghi âm bản đầu rồi so lại sau 5 ngày.',
+      people: 'Huấn luyện viên thể thao, giáo viên dạy kèm và quản lý dự án đều chia mục tiêu lớn thành việc nhỏ đo được.',
+      challenge: 'Chọn một kỹ năng em muốn giỏi hơn. Viết một thử thách 15 phút, ghi cách đo và ngày thử lại vào lịch.',
+    },
+  },
+  10: {
+    title: 'Máy nhìn con mèo hay nhìn cái ghế?',
+    frames: [
+      { icon: '🐱', text: 'Ảnh mèo dùng để dạy máy đều chụp trên ghế đỏ. Ảnh chó đều chụp ở bãi cỏ.' },
+      { icon: '🤖', who: 'ai', text: '“Tôi đã học xong và đoán đúng mọi ảnh cũ.”' },
+      { icon: '🐶', tone: 'warn', text: 'Đưa ảnh một chú chó nằm trên ghế đỏ, máy trả lời “mèo”.' },
+      { icon: '🔍', who: 'em', text: '“Có khi máy chú ý màu nền nhiều hơn con vật.”' },
+      { icon: '✅', tone: 'ok', text: 'Lời giải thích tốt nói cả giới hạn: gặp ảnh khác hẳn ví dụ đã học, máy có thể nhầm.' },
+    ],
+    realWorld: {
+      situation: 'Ứng dụng nhận diện cây trên điện thoại có thể gọi sai tên một loài cây ít gặp, vì trong dữ liệu học có rất ít ảnh của loài đó.',
+      people: 'Kỹ sư dữ liệu, bác sĩ đọc phim X-quang có AI hỗ trợ và người kiểm định sản phẩm đều thử máy với ảnh “lạ” trước khi tin kết quả.',
+      challenge: 'Dùng một ứng dụng nhận diện ảnh. Thử 3 ảnh dễ và 3 ảnh khó, ghi lại lần nào máy nhầm và vì sao em nghĩ vậy.',
+    },
+  },
+  11: {
+    title: 'Soạn xong chưa phải là đã nộp',
+    frames: [
+      { icon: '🤖', who: 'ai', text: '“Tôi đã soạn xong bài của nhóm em.”' },
+      { icon: '🙋', who: 'em', text: 'Bạn cùng nhóm hỏi: “Thế cô đã nhận được chưa?”' },
+      { icon: '🧭', text: 'Đường đi của bài: soạn nháp → lưu tệp → nộp trên hệ thống lớp.' },
+      { icon: '⚠️', tone: 'warn', text: 'Trợ lý chỉ soạn chữ, chưa kết nối với lớp học. Nó không thể bấm “Nộp” thay em.' },
+      { icon: '✅', tone: 'ok', text: 'Em mở trang nộp bài, kiểm tra trạng thái “Đã nộp” và giờ nộp ghi trên hệ thống.' },
+    ],
+    realWorld: {
+      situation: 'Chuyển khoản học phí, ứng dụng báo “Đang xử lý” chưa có nghĩa tiền đã đến. Phụ huynh vẫn cần biên nhận hoặc xác nhận của nhà trường.',
+      people: 'Kế toán, thủ kho và quản trị hệ thống đều đối chiếu dấu vết ở nơi việc thật sự diễn ra thay vì tin lời báo.',
+      challenge: 'Lần nộp bài trực tuyến tới, chụp màn hình trạng thái “Đã nộp” kèm giờ nộp. Không thấy trạng thái đó thì hỏi giáo viên trước hạn.',
+    },
+  },
+  12: {
+    title: 'Chiếc hộp “Được xem”',
+    frames: [
+      { icon: '📂', text: 'Thư mục chung có 4 tệp: BaoCao.pptx, TieuChi.pdf, AnhGiaDinh.jpg, DanhBa.xlsx.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: '“Hãy cho tôi quyền sửa toàn bộ ổ đĩa để kiểm tra slide.”' },
+      { icon: '🤔', who: 'em', text: 'Đối chiếu báo cáo với tiêu chí chấm thì thật sự cần những tệp nào?' },
+      { icon: '📦', who: 'em', text: 'Em chỉ bỏ BaoCao.pptx và TieuChi.pdf vào hộp “Được xem”.' },
+      { icon: '✅', tone: 'ok', text: 'Chỉ đọc, đúng hai tệp. Ảnh gia đình và danh bạ nằm ngoài hộp.' },
+    ],
+    realWorld: {
+      situation: 'Một ứng dụng đèn pin xin quyền đọc danh bạ và vị trí. Đèn pin không cần những quyền đó để bật sáng, nên em có thể từ chối.',
+      people: 'Quản trị mạng, chuyên viên an ninh mạng và người quản lý hồ sơ bệnh viện đều cấp quyền tối thiểu cho từng việc.',
+      challenge: 'Mở phần cài đặt quyền trên điện thoại cùng bố mẹ. Tìm một ứng dụng đang có quyền thừa và tắt quyền đó.',
+    },
+  },
+  13: {
+    title: 'Giọng quen, yêu cầu lạ',
+    frames: [
+      { icon: '🎧', text: 'Tin thoại giọng y hệt lớp trưởng: “Chuyển 150.000 đồng tiền áo lớp trong 5 phút nhé.”' },
+      { icon: '🤫', tone: 'warn', text: 'Tin tiếp theo: “Đừng gọi lại, mình đang bận.”' },
+      { icon: '🚩', tone: 'warn', text: 'Hai dấu hiệu đáng ngờ: thúc giục gấp và yêu cầu giữ kín.' },
+      { icon: '📞', who: 'em', text: 'Em dừng lại, hỏi cô chủ nhiệm qua số điện thoại đã lưu từ trước.' },
+      { icon: '✅', tone: 'ok', text: 'Không chuyển tiền, không gửi mã xác nhận cho đến khi xác minh qua kênh quen thuộc.' },
+    ],
+    realWorld: {
+      situation: 'Nhiều gia đình nhận cuộc gọi giả giọng người thân báo “đang gặp nạn, cần tiền gấp”. Kẻ gian dùng sự hoảng hốt để người nghe không kịp kiểm tra.',
+      people: 'Nhân viên ngân hàng, lực lượng phòng chống lừa đảo và nhân viên tổng đài đều được dạy dừng lại và xác minh qua kênh thứ hai.',
+      challenge: 'Cùng gia đình đặt một câu hỏi bí mật chỉ người nhà biết, dùng khi có cuộc gọi hay tin nhắn đòi tiền gấp.',
+    },
+  },
+  14: {
+    title: 'Hạn chót không phải ngày duy nhất',
+    frames: [
+      { icon: '📅', text: 'Thông báo ghi “Submit by Friday”. Bản dịch AI: “Chỉ nộp vào thứ Sáu”.' },
+      { icon: '⚠️', tone: 'warn', text: 'Theo bản dịch này, Minh nộp thứ Năm cũng bị coi là sai ngày.' },
+      { icon: '📖', who: 'em', text: '“by” nghĩa là “chậm nhất vào”. Nộp thứ Năm vẫn trước hạn.' },
+      { icon: '⏰', tone: 'warn', text: 'Câu gốc chưa nói giờ chốt: 7 giờ sáng hay 23 giờ 59 thứ Sáu?' },
+      { icon: '✅', tone: 'ok', text: 'Dịch “Nộp chậm nhất vào thứ Sáu”, rồi hỏi lại: “What time on Friday is the deadline?”' },
+    ],
+    realWorld: {
+      situation: 'Hồ sơ du học ghi “Apply by March 15”. Nộp từ tháng Hai vẫn hợp lệ, nhưng phải xem múi giờ: 23 giờ 59 ở bờ Đông nước Mỹ đã là gần trưa ngày 16 ở Việt Nam.',
+      people: 'Biên dịch viên, nhân viên xuất nhập khẩu và luật sư hợp đồng đều đọc kỹ từng giới từ chỉ thời hạn.',
+      challenge: 'Tìm một thông báo tiếng Anh có hạn chót. Dịch bằng AI, rồi tự kiểm tra lại từ chỉ thời gian và ghi giờ chốt.',
+    },
+  },
+  15: {
+    title: 'Thẻ hỏi một ý, tự chấm ngay',
+    frames: [
+      { icon: '🗂️', tone: 'warn', text: 'Thẻ cũ: “Kể mọi điều em biết về máy tính.” Che mặt sau vẫn không biết mình đúng chưa.' },
+      { icon: '📝', text: 'Ghi chú: ① Bàn phím nhập dữ liệu. ② Màn hình hiển thị hình ảnh. ③ Loa phát âm thanh.' },
+      { icon: '🔄', who: 'em', text: 'Thẻ mới: “Theo dòng ②, thiết bị nào hiển thị hình ảnh?” Mặt sau: “Màn hình (②)”.' },
+      { icon: '🔁', who: 'em', text: 'Đổi chiều một thẻ: “Loa dùng để làm gì?” để luyện nhớ chức năng.' },
+      { icon: '✅', tone: 'ok', text: 'Mỗi thẻ một ý và có số dòng nguồn. Tuần sau chỉ cần thay dữ liệu, giữ nguyên câu lệnh mẫu.' },
+    ],
+    realWorld: {
+      situation: 'Ôn 20 từ vựng tiếng Anh mỗi tuần bằng thẻ hai mặt, em chỉ học lại những thẻ trả lời sai, nhanh hơn nhiều so với đọc lại cả trang sách.',
+      people: 'Sinh viên y khoa ôn thuật ngữ, phi công ôn quy trình kiểm tra và người học ngoại ngữ đều dùng thẻ hỏi một ý để tự chấm.',
+      challenge: 'Làm 6 thẻ cho bài em sắp kiểm tra. Mỗi ngày trong tuần, tự kiểm tra 3 phút và đánh dấu thẻ trả lời sai.',
+    },
+  },
+  16: {
+    title: 'Ba lượt hỏi, một khái niệm',
+    frames: [
+      { icon: '🤖', who: 'ai', text: '“Lượt 1: x = 2 rồi x = x + 3. Vậy x bằng mấy?”' },
+      { icon: '💭', who: 'em', tone: 'warn', text: '“Vô lý, hai vế đâu có bằng nhau!”' },
+      { icon: '🤖', who: 'ai', text: '“Lượt 2: dấu = trong Python là phép gán. Máy tính 2 + 3 trước, rồi lưu 5 vào x.”' },
+      { icon: '🧮', who: 'em', text: '“Lượt 3: x = 4, x = x * 2, x = x - 1. Vậy x lần lượt là 4, 8, 7.”' },
+      { icon: '✅', tone: 'ok', text: 'Ba lượt đủ cho một ý: hỏi trước, sửa đúng lỗi chính, rồi tự làm ví dụ mới.' },
+    ],
+    realWorld: {
+      situation: 'Biến giống ô điểm trong game: diem = diem + 10 nghĩa là lấy điểm hiện tại cộng 10 rồi ghi đè lên. Mỗi lần nhặt đồng xu, ô điểm lại được cập nhật.',
+      people: 'Lập trình viên game, kỹ sư phần mềm ngân hàng khi cập nhật số dư và người làm bảng tính đều dùng phép gán mỗi ngày.',
+      challenge: 'Tuần này, đặt giới hạn 3 lượt khi hỏi AI về một bài khó. Ghi lại lượt nào giúp em hiểu nhất.',
+    },
+  },
 };
 
 /** Danh sách id bài đã có đủ animation và phần ứng dụng thực tế. */
