@@ -12,6 +12,7 @@ export const NAV_ITEMS = [
   { id: 'lich-khai-giang', label: 'Lịch khai giảng' },
   { id: 'lo-trinh', label: 'Lộ trình' },
   { id: 've-thay', label: 'Về thầy' },
+  { id: 'hoc-cung-ai', label: 'Học cùng AI' },
   { id: 'hoi-dap', label: 'Hỏi đáp' },
 ] as const;
 

@@ -74,7 +74,7 @@ describe('SiteHeader – nền sáng/tối', () => {
     renderWithSite(<SiteHeader />);
     await user.click(screen.getByRole('button', { name: 'Mở menu' }));
     const menu = screen.getByRole('navigation', { name: 'Menu' });
-    expect(within(menu).getAllByRole('link')).toHaveLength(5);
+    expect(within(menu).getAllByRole('link')).toHaveLength(6);
     expect(within(menu).getByRole('button', { name: 'Cho con làm test 4 phút' })).toBeInTheDocument();
     expect(within(menu).getByRole('button', { name: 'Hỏi qua Zalo' })).toBeInTheDocument();
     expect(within(menu).getByRole('button', { name: /Chuyển sang nền/ })).toBeInTheDocument();

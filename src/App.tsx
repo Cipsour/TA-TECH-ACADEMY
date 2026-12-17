@@ -11,6 +11,7 @@ import { ScheduleSection } from './components/home/ScheduleSection';
 import { HowItWorks } from './components/home/HowItWorks';
 import { ThcsRoadmap } from './components/home/ThcsRoadmap';
 import { TeacherSection } from './components/home/TeacherSection';
+import { AiGuidesSection } from './components/home/AiGuidesSection';
 import { FaqSection } from './components/home/FaqSection';
 import { FinalCta } from './components/home/FinalCta';
 import { StudentProjects } from './components/StudentProjects';
@@ -42,6 +43,7 @@ const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void;
         <ThcsRoadmap />
         <StudentProjects />
         <TeacherSection />
+        <AiGuidesSection />
         <FaqSection />
         <FinalCta />
       </main>
