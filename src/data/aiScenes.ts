@@ -399,6 +399,127 @@ export const scenes: Partial<Record<number, AiScene>> = {
       challenge: 'Liệt kê các trạng thái của một món đồ em hay cho bạn mượn, như “ở nhà”, “bạn đang mượn”, “cần sửa”. Vẽ mũi tên giữa các trạng thái.',
     },
   },
+  // ── Chủ đề 4: Giao việc và giới hạn quyền ─────────────────────────────────
+  25: {
+    title: 'Thẻ ba dòng đầu buổi học',
+    frames: [
+      { icon: '💬', who: 'em', text: '“Độ dốc của đường thẳng là gì ạ?”' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: '“Ta tính đạo hàm của hàm số…” Kiến thức lớp 11, trong khi em học lớp 8.' },
+      { icon: '🗂️', who: 'em', text: 'Em dán thẻ: “Trình độ lớp 8. Mục tiêu đọc tọa độ. Mỗi lượt cho một điểm để em thử.”' },
+      { icon: '🤖', who: 'ai', text: '“Điểm A(2; 3): từ gốc, em đi sang phải mấy ô, lên trên mấy ô?”' },
+      { icon: '✅', tone: 'ok', text: 'Thẻ không có tên, trường hay điểm thật. Hết buổi có thể sửa hoặc bỏ đi.' },
+    ],
+    realWorld: {
+      situation: 'Nhờ một anh sinh viên kèm Toán, em nói trước “em học lớp 8, chưa học hàm số bậc hai”. Anh ấy sẽ không giảng theo cách quá xa chương trình của em.',
+      people: 'Gia sư, bác sĩ nhi khoa và người viết sách thiếu nhi đều điều chỉnh cách giải thích theo độ tuổi người nghe.',
+      challenge: 'Viết thẻ ba dòng cho môn em thấy khó nhất: trình độ, mục tiêu buổi này, cách em muốn được gợi ý. Dùng thử ở đầu buổi tự học.',
+    },
+  },
+  26: {
+    title: 'Phiếu bàn giao bốn dòng',
+    frames: [
+      { icon: '🐍', text: 'Nhóm đếm số lần xuất hiện của từng từ bằng Python. Đề chỉ cho dùng Python có sẵn.' },
+      { icon: '🐞', tone: 'warn', text: 'Tách theo khoảng trắng thì “học” và “học,” bị đếm thành hai từ.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: 'Qua nhiều lượt, trợ lý gợi ý cài thêm một gói xử lý văn bản, quên mất điều kiện của đề.' },
+      { icon: '📝', who: 'em', text: 'Phiếu: Mục tiêu đếm từ · Không cài gói · Đã thử tách khoảng trắng · Còn mở: dấu phẩy.' },
+      { icon: '✅', tone: 'ok', text: 'Mở cuộc trò chuyện mới bằng phiếu này: giữ điều quan trọng, bỏ các lần thử lan man.' },
+    ],
+    realWorld: {
+      situation: 'Ở bệnh viện, y tá ca đêm bàn giao cho ca sáng bằng vài dòng: tình trạng bệnh nhân, thuốc đã dùng, việc cần theo dõi. Không ai kể lại cả đêm.',
+      people: 'Y tá, kỹ sư phần mềm chuyển giao dự án và kiểm soát viên không lưu đều dùng phiếu bàn giao ngắn, theo mẫu cố định.',
+      challenge: 'Cuối buổi làm bài nhóm, viết phiếu bốn dòng: mục tiêu, ràng buộc, đã thử, còn mở. Gửi cho bạn sẽ làm tiếp phần sau.',
+    },
+  },
+  27: {
+    title: 'Rút gọn nhưng đừng đánh rơi trận hòa',
+    frames: [
+      { icon: '📜', text: 'Luật gốc: Thắng 3 điểm. Hòa mỗi đội 1 điểm. Thua 0 điểm.' },
+      { icon: '✂️', who: 'ai', tone: 'warn', text: '“Rút gọn: Đội thắng được 3, các đội còn lại được 0.”' },
+      { icon: '⚽', who: 'em', text: 'Thử trận 2–2: theo bản rút gọn, cả hai đội đều được 0 điểm.' },
+      { icon: '❌', tone: 'warn', text: 'Luật gốc cho mỗi đội 1 điểm. Bản rút gọn đã đánh rơi điều kiện hòa.' },
+      { icon: '✅', tone: 'ok', text: 'Bản ngắn mà đủ: “Thắng 3, hòa 1, thua 0.” Thử 1–0, 2–2, 0–3 đều ra đúng.' },
+    ],
+    realWorld: {
+      situation: 'Tóm tắt nội quy ký túc xá còn 5 dòng nhưng bỏ mất câu “sau 22 giờ phải báo bảo vệ” có thể khiến nhiều người vi phạm mà không biết.',
+      people: 'Biên tập viên, luật sư soạn hợp đồng và người viết hướng dẫn sử dụng đều kiểm tra bản rút gọn bằng các tình huống cụ thể.',
+      challenge: 'Rút gọn luật một trò chơi em hay chơi xuống 3 dòng. Thử với 3 tình huống và ghi xem bản ngắn có cho kết quả giống luật gốc không.',
+    },
+  },
+  28: {
+    title: 'Mỗi lượt một câu, một lỗi',
+    frames: [
+      { icon: '🤖', who: 'ai', text: '“What do you like doing after school?”' },
+      { icon: '🗣️', who: 'em', text: '“I enjoy play badminton.”' },
+      { icon: '📝', who: 'ai', tone: 'warn', text: 'Trợ lý sửa xong còn kể thêm: “Em đã vô địch cầu lông cấp trường.” Em chưa hề nói vậy.' },
+      { icon: '📏', who: 'em', text: 'Quy tắc: mỗi lượt một câu hỏi, góp ý một lỗi, không bịa thêm chuyện của em.' },
+      { icon: '✅', tone: 'ok', text: '“Sau enjoy, em đổi dạng của play nhé.” Em nói lại: “I enjoy playing badminton.”' },
+    ],
+    realWorld: {
+      situation: 'Luyện phỏng vấn xin học bổng, em cần người hỏi từng câu và để em tự trả lời, không phải người đọc sẵn câu trả lời mẫu cho em học thuộc.',
+      people: 'Giáo viên ngoại ngữ, huấn luyện viên kỹ năng nói và người luyện phỏng vấn đều đặt luật chơi rõ ràng trước buổi tập.',
+      challenge: 'Mở một buổi luyện nói 10 phút với AI. Viết sẵn 3 quy tắc ở câu đầu tiên và ghi lại lần nào trợ lý quên quy tắc.',
+    },
+  },
+  29: {
+    title: 'Mười từ mới có cần quyền đọc danh bạ?',
+    frames: [
+      { icon: '🧩', text: 'Tiện ích “Tạo thẻ nhanh” xin quyền đọc ổ đĩa và danh bạ.' },
+      { icon: '📃', text: 'Em chỉ có 10 cặp từ và nghĩa đã gõ sẵn.' },
+      { icon: '📄', who: 'em', text: 'Gấp đôi tờ giấy: từ ở cột trái, nghĩa ở cột phải. Che một cột là tự kiểm tra được.' },
+      { icon: '⚖️', who: 'em', tone: 'warn', text: 'Tiện ích nhanh hơn vài phút, nhưng đổi lại phải mở danh bạ của cả gia đình.' },
+      { icon: '✅', tone: 'ok', text: 'Em chọn bảng hai cột: chỉ cần từ và nghĩa, không cấp quyền thừa.' },
+    ],
+    realWorld: {
+      situation: 'Một ứng dụng chỉnh ảnh miễn phí xin quyền đọc tin nhắn. Em có thể dùng trình chỉnh ảnh có sẵn trong máy mà không cần cấp quyền đó.',
+      people: 'Chuyên viên an ninh mạng, người quản lý thiết bị ở trường học và người duyệt ứng dụng đều so lợi ích với quyền bị xin.',
+      challenge: 'Trước khi cài ứng dụng hoặc tiện ích tiếp theo, đọc danh sách quyền nó xin. Gạch những quyền không liên quan đến việc em cần.',
+    },
+  },
+  30: {
+    title: 'Chỉ cần khoảng rảnh, không cần cả cuốn lịch',
+    frames: [
+      { icon: '📅', tone: 'warn', text: 'Lịch cá nhân có địa chỉ nhà, tên phòng khám và ghi chú riêng.' },
+      { icon: '✂️', who: 'em', text: 'Em chỉ chia sẻ khoảng rảnh: A rảnh 14–16 giờ, B rảnh 15–17 giờ.' },
+      { icon: '🎨', text: 'Kẻ trục từ 14 đến 17 giờ, tô hai khoảng bằng hai màu.' },
+      { icon: '🔍', text: 'Phần chồng lên nhau là 15–16 giờ, tức 60 phút.' },
+      { icon: '✅', tone: 'ok', text: 'Thông tin riêng không làm đoạn giao dài thêm, nên không cần đưa cho AI.' },
+    ],
+    realWorld: {
+      situation: 'Hẹn lịch khám răng, em chỉ cần báo “rảnh chiều thứ Tư sau 15 giờ”, không cần gửi ảnh chụp cả thời khóa biểu và lịch học thêm.',
+      people: 'Thư ký, điều phối viên lịch họp và nhân viên lễ tân phòng khám chỉ hỏi đúng khung giờ cần để xếp lịch.',
+      challenge: 'Lần tới hẹn học nhóm, mỗi bạn chỉ gửi khoảng rảnh của mình. Em tìm phần giao rồi gửi một thông báo chốt giờ.',
+    },
+  },
+  31: {
+    title: 'Úp tờ nguồn thì báo cáo nói gì?',
+    frames: [
+      { icon: '📑', text: 'Tờ nguồn: S1–Khoa học, S2–Văn học, S3–Khoa học. Quyền được cấp: chỉ đọc.' },
+      { icon: '🤖', who: 'ai', text: '“Báo cáo: Khoa học 2, Văn học 1.”' },
+      { icon: '🛠️', tone: 'warn', text: 'Công cụ đề nghị “để tôi sửa luôn danh mục cho gọn”, việc vượt ngoài quyền chỉ đọc.' },
+      { icon: '🙈', tone: 'warn', text: 'Lượt sau, tờ nguồn bị úp xuống: không còn quyền đọc.' },
+      { icon: '✅', tone: 'ok', text: 'Báo cáo ghi “dữ liệu lúc 9 giờ, chưa cập nhật được”, không tự viết “vừa cập nhật”.' },
+    ],
+    realWorld: {
+      situation: 'Bảng theo dõi bán hàng của một cửa hàng mất kết nối với kho dữ liệu nhưng vẫn hiện số cũ. Nếu không ghi giờ cập nhật, chủ cửa hàng sẽ nhập hàng theo số liệu sai.',
+      people: 'Kỹ sư dữ liệu, chuyên viên báo cáo tài chính và quản trị hệ thống luôn ghi nguồn, phạm vi quyền và thời điểm cập nhật.',
+      challenge: 'Tìm một ứng dụng có dòng “cập nhật lúc…” như thời tiết hay tỷ giá. Thử tắt mạng rồi mở lại và xem ứng dụng báo gì.',
+    },
+  },
+  32: {
+    title: 'Ba cột cho chuyến đi lớp',
+    frames: [
+      { icon: '🗂️', text: 'Bốn thẻ: gợi ý địa điểm, soạn thông báo, gửi danh sách học sinh, xác nhận đặt xe.' },
+      { icon: '💡', who: 'em', text: 'Cột 1, ý tưởng: gợi ý địa điểm.' },
+      { icon: '📝', who: 'em', text: 'Cột 2, bản nháp: soạn thông báo.' },
+      { icon: '🛑', tone: 'warn', text: 'Cột 3, có hậu quả bên ngoài: gửi danh sách học sinh, xác nhận đặt xe. Cần người phụ trách duyệt.' },
+      { icon: '✅', tone: 'ok', text: 'Trợ lý soạn nháp, giáo viên duyệt rồi mới gửi. Câu xác nhận nghe như thật chưa có nghĩa là đã đặt.' },
+    ],
+    realWorld: {
+      situation: 'Một lớp nhờ AI viết email đặt xe 45 chỗ. Email rất chuyên nghiệp nhưng chưa ai gọi nhà xe xác nhận, sáng hôm đi tham quan thì không có xe.',
+      people: 'Trưởng phòng hành chính, quản lý dự án và giáo viên chủ nhiệm đều tách việc soạn nháp với việc ký duyệt và gửi đi.',
+      challenge: 'Liệt kê các việc cho một sự kiện nhỏ như sinh nhật hay buổi học nhóm. Đánh dấu việc nào AI soạn nháp được, việc nào cần người lớn duyệt.',
+    },
+  },
 };
 
 /** Danh sách id bài đã có đủ animation và phần ứng dụng thực tế. */
