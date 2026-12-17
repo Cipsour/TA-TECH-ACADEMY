@@ -40,6 +40,7 @@ git log -4 --oneline --decorate
 - **Kiểm tra đợt 3 (bài 17–24).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Kiểm tra đợt 4 (bài 25–32).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Kiểm tra đợt 5 (bài 33–40).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
+- **Kiểm tra đợt 6 (bài 41–48).** Lint đạt, build đạt, test 32/32 (test đã nâng lên yêu cầu đủ 48/48). Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Git.** Mỗi đợt một commit trên `claude/keen-sagan-8yqthf`, nằm trong PR #4 vào `main`. Chưa triển khai VPS.
 - **Việc còn lại.** Chủ dự án duyệt nội dung 48 đoạn minh họa và phần "Ngoài lớp học", rồi merge PR #4 và triển khai lên VPS (xem mục gộp nhánh bên dưới để biết các bước bảo mật trước khi deploy).
 
