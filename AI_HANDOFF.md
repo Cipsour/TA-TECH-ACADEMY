@@ -8,6 +8,36 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 17/12/2026 — Animation và ứng dụng thực tế cho 48 bài Học cùng AI (đang làm theo đợt)
+
+- **Yêu cầu.** Mỗi bài có một animation minh họa và phần ứng dụng thực tế. Làm theo đợt, mỗi đợt một chủ đề 8 bài. Mỗi đợt: cập nhật mục này, commit, đẩy lên Git, báo số bài đã xong trên 48.
+- **Tiến độ: 8/48.**
+
+  | Đợt | Bài | Chủ đề | Trạng thái |
+  |---|---|---|---|
+  | 1 | 1–8 | Hỏi để tự hiểu bài | ✅ Xong |
+  | 2 | 9–16 | Giữ quyền quyết định và bảo vệ dữ liệu | Chưa làm |
+  | 3 | 17–24 | Làm sản phẩm từ dữ liệu | Chưa làm |
+  | 4 | 25–32 | Giao việc và giới hạn quyền | Chưa làm |
+  | 5 | 33–40 | So sánh, kiểm chứng và ghi nguồn | Chưa làm |
+  | 6 | 41–48 | Hướng nghiệp và dự án cuối kỳ | Chưa làm |
+
+- **Cách làm.** Dữ liệu ở [src/data/aiScenes.ts](src/data/aiScenes.ts), mỗi bài gồm:
+  - `title`: tên đoạn minh họa.
+  - `frames`: 3–5 khung `{icon, text, who?: 'em'|'ai', tone?: 'warn'|'ok'}`. Khung cuối phải có `tone: 'ok'`. Mỗi khung tối đa 140 ký tự.
+  - `realWorld`: `{situation, people, challenge}`, tức tình huống đời thật, người hoặc nghề dùng kỹ năng, thử thách trong tuần. Mỗi ý tối thiểu 40 ký tự.
+- **Giao diện.**
+  - [src/components/AiScene.tsx](src/components/AiScene.tsx) có hai component. `AiScene` tự phát khi cuộn tới (2,6 giây mỗi khung), có nút Phát/Tạm dừng, Khung tiếp, Xem lại; khi người dùng bật giảm chuyển động thì hiện đủ khung ngay. `AiRealWorld` là khối "Ngoài lớp học".
+  - Gắn vào [AiReader.tsx](src/components/AiReader.tsx): minh họa ngay sau phần mở bài, "Ngoài lớp học" sau phần "Đến lượt em". Bài chưa có dữ liệu thì không hiện hai khối này.
+  - CSS ở cuối [ai-learning.css](src/components/ai-learning.css).
+- **Animation có sẵn từ trước.** Bảy bài 1, 15, 17, 18, 23, 30, 48 vốn đã có mô hình tương tác trong `AiLab.tsx`. Animation mới là phần bổ sung, không thay thế.
+- **Đợt tiếp theo.** Đọc nội dung bài bằng `src/data/aiLibrary.ts` (tiêu đề, hook) và `src/data/aiLessons.ts` (story, prompt, exercise), viết tiếp các khóa số theo thứ tự. Test [tests/ai-scenes.test.mjs](tests/ai-scenes.test.mjs) yêu cầu các bài có minh họa phải liền mạch từ bài 1. Khi đủ 48 bài, thêm vào test kiểm tra `sceneIds().length === 48`.
+- **Kiểm tra đợt 1.**
+  - `pnpm run lint` đạt, `pnpm run build` đạt, `pnpm run test` đạt 32/32.
+  - Kiểm tra trên Chromium (iPhone 13 và 1366 px): bài 1–8 tự phát đủ 5/5 khung, không có lỗi trang. Chế độ giảm chuyển động và giao diện tối hiển thị đúng.
+  - Đã sửa một lỗi: hẹn giờ thiếu phụ thuộc `shown` nên animation dừng ở khung 2.
+- **Git.** Đẩy lên `claude/keen-sagan-8yqthf`, nằm trong PR #4 vào `main`. Chưa triển khai VPS.
+
 ## 17/12/2026 — Gộp nhánh Codex với `main`, gỡ mật khẩu VPS bị lộ
 
 - **Yêu cầu được duyệt.** Lấy `codex/ai-careers-article` làm nền, chuyển sang các phần riêng còn giá trị của `main`, gộp vào `main` qua pull request. Gỡ mật khẩu VPS đang lộ.

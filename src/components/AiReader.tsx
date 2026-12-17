@@ -4,6 +4,8 @@ import { AI_PATH, chapterOf, chapters, lessonPath, levelName, library, type Less
 import { lessons } from '../data/aiLessons';
 import { sources } from '../data/aiSources';
 import { AiLab } from './AiLab';
+import { AiRealWorld, AiScene } from './AiScene';
+import { scenes } from '../data/aiScenes';
 
 interface ReaderProps {
   item: LessonInfo;
@@ -15,6 +17,7 @@ interface ReaderProps {
 export default function AiReader({item, completed, temporary, complete}: ReaderProps) {
   const {id, level, title, hook} = item;
   const article = lessons[id];
+  const scene = scenes[id];
   const [choice, setChoice] = useState<number>();
   const [draft, setDraft] = useState('');
   const [reveal, setReveal] = useState(false);
@@ -51,6 +54,7 @@ export default function AiReader({item, completed, temporary, complete}: ReaderP
       <p className="ai-lead">{hook}</p>
       <p>{article.story}</p>
     </header>
+    {scene && <AiScene scene={scene}/>}
     <AiLab id={id}/>
     <section className="ai-box" id="ai-quiz">
       <h2>Em chọn cách nào?</h2>
@@ -97,6 +101,7 @@ export default function AiReader({item, completed, temporary, complete}: ReaderP
           reveal && correct && <button className="ai-btn" onClick={complete}><CheckCircle2 size={18}/> Em đã tự đối chiếu, hoàn thành bài</button>}
       </div>
     </section>
+    {scene && <AiRealWorld info={scene.realWorld}/>}
     {article.related && <a className="ai-link" href={'/kham-pha?try='+article.related}>Luyện thêm trong Góc khám phá <ArrowRight size={17}/></a>}
     <details className="ai-refs">
       <summary>Nguồn tham khảo và lưu ý</summary>

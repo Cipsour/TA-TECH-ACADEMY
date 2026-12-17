@@ -127,3 +127,37 @@
 .lab-scale { text-align:center; margin:42px 0 20px; color:#ffcc75; }
 .lab-scale div { text-align:left; border-bottom:5px solid; }
 .lab-scale span { float:right; }
+
+/* Minh họa từng bài (AiScene) */
+.ai-scene { border:1px solid var(--border); background:var(--panel); border-radius:20px; padding:clamp(18px,3.5vw,30px); }
+.ai-reader .ai-scene small { color:var(--accent); font-weight:700; letter-spacing:.06em; margin-bottom:4px; }
+.ai-scene ol { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:12px; min-height:7.5rem; }
+.ai-scene li { display:flex; align-items:flex-start; gap:12px; padding:12px 15px; border-radius:16px; background:var(--tint); max-width:92%; line-height:1.5; }
+.ai-scene li p { margin:0; }
+.ai-scene .scene-em { margin-left:auto; flex-direction:row-reverse; background:#dff0ff; color:#12324d; border-bottom-right-radius:4px; }
+.ai-scene .scene-ai { border-bottom-left-radius:4px; }
+.ai-scene .scene-note { max-width:100%; background:transparent; border:1px dashed var(--border); }
+.ai-scene .scene-warn { background:var(--warm); box-shadow:inset 4px 0 #d68027; }
+.ai-scene .scene-ok { background:#d8f2ad; color:#17473a; box-shadow:inset 4px 0 #378064; }
+.theme-dark .ai-scene .scene-em { background:#1d3a55; color:#e3f1ff; }
+.theme-dark .ai-scene .scene-ok { background:#2f5a3a; color:#effbe2; }
+.ai-scene .scene-icon { font-size:1.7rem; line-height:1.15; flex:none; display:inline-block; }
+.ai-scene .scene-who { display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; opacity:.75; }
+.scene-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:18px; }
+.scene-dots { display:flex; gap:6px; margin-right:auto; }
+.scene-dots span { width:22px; height:6px; border-radius:6px; background:var(--border); transition:background .3s; }
+.scene-dots span.on { background:var(--accent); }
+.scene-bar button { display:flex; align-items:center; gap:7px; min-height:44px; padding:8px 14px; border-radius:11px; border:1px solid var(--border); color:var(--accent); font-weight:650; font-size:.95rem; }
+.scene-bar button:hover { border-color:var(--accent); background:var(--tint); }
+
+/* Ngoài lớp học (AiRealWorld) */
+.ai-real ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+.ai-real li { display:flex; gap:14px; align-items:flex-start; padding:16px 18px; border-radius:16px; border:1px solid var(--border); background:var(--panel); }
+.ai-real li svg { color:var(--accent); margin-top:4px; }
+.ai-real li p { margin:0; }
+.ai-real li b { display:block; color:var(--accent); font-size:.95rem; }
+@media(max-width:760px) {
+  .ai-scene li { max-width:100%; padding:10px 12px; }
+  .ai-scene .scene-icon { font-size:1.45rem; }
+  .scene-dots { width:100%; }
+}
