@@ -278,6 +278,127 @@ export const scenes: Partial<Record<number, AiScene>> = {
       challenge: 'Tuần này, đặt giới hạn 3 lượt khi hỏi AI về một bài khó. Ghi lại lượt nào giúp em hiểu nhất.',
     },
   },
+  // ── Chủ đề 3: Làm sản phẩm từ dữ liệu ─────────────────────────────────────
+  17: {
+    title: 'Đếm lượt hay đếm người?',
+    frames: [
+      { icon: '📊', text: 'Thứ Hai có 12 lượt mượn sách. Thứ Ba có 18 lượt mượn.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: '“Thứ Ba thư viện đón thêm 6 bạn.”' },
+      { icon: '🔁', who: 'em', text: 'Một lượt là một lần mượn. Cùng một bạn có thể quay lại quầy lần nữa.' },
+      { icon: '👥', text: 'Thứ Ba có thể chỉ 9 bạn, mỗi bạn mượn 2 lần: vẫn đúng 18 lượt.' },
+      { icon: '✅', tone: 'ok', text: '“Lượt mượn tăng 6, tức tăng 50%.” Chưa đủ dữ liệu để nói số người tăng.' },
+    ],
+    realWorld: {
+      situation: 'Một video có 10.000 lượt xem có thể chỉ do 4.000 người xem, vì nhiều người mở lại nhiều lần. Báo cáo nhầm đơn vị khiến người đọc đánh giá sai.',
+      people: 'Chuyên viên phân tích dữ liệu, nhà báo dữ liệu và người làm marketing luôn ghi rõ đơn vị: lượt, người hay đơn hàng.',
+      challenge: 'Tìm một con số thống kê trên báo hoặc mạng xã hội. Khoanh đơn vị của nó và viết một điều con số đó chưa cho em biết.',
+    },
+  },
+  18: {
+    title: 'Trục bắt đầu ở đâu?',
+    frames: [
+      { icon: '📊', text: 'Hai cột 48 và 50 lượt, trục đứng bắt đầu ở 46.' },
+      { icon: '👀', tone: 'warn', text: 'Nhìn nhanh: cột thứ hai cao gấp đôi cột thứ nhất.' },
+      { icon: '🧮', who: 'em', text: 'Đọc số: 50 − 48 chỉ chênh 2 lượt, khoảng 4%.' },
+      { icon: '📏', who: 'em', text: 'Vẽ lại với trục bắt đầu từ 0: hai cột gần như cao bằng nhau.' },
+      { icon: '✅', tone: 'ok', text: 'Ghi rõ mốc đầu trục và đơn vị, để hình không nói khác với số.' },
+    ],
+    realWorld: {
+      situation: 'Quảng cáo khoe “pin dùng lâu hơn hẳn” bằng hai cột 10 giờ và 11 giờ, trục bắt đầu ở 9 giờ. Thực tế chỉ hơn 1 giờ, tức 10%.',
+      people: 'Nhà báo dữ liệu, chuyên viên phân tích tài chính và người làm báo cáo cho lãnh đạo đều kiểm tra trục trước khi đọc biểu đồ.',
+      challenge: 'Tìm một biểu đồ cột trên mạng hoặc trong sách. Xem trục bắt đầu ở đâu, rồi viết một câu chú thích trung thực.',
+    },
+  },
+  19: {
+    title: 'Từ 30 phiếu đến một kết luận vừa sức',
+    frames: [
+      { icon: '📋', text: '30 phiếu của một lớp: 18 bóng đá, 9 cầu lông, 3 môn khác.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: 'Tiêu đề slide được gợi ý: “Cả trường mê bóng đá”.' },
+      { icon: '❓', who: 'em', text: '“30 phiếu này mới hỏi một lớp thôi mà.”' },
+      { icon: '🖼️', who: 'em', text: 'Slide 2: Bóng đá 60% (18/30). Cầu lông 30% (9/30). Khác 10% (3/30).' },
+      { icon: '✅', tone: 'ok', text: 'Slide 3 ghi giới hạn: “Kết quả của một lớp, chưa đại diện cho cả trường.”' },
+    ],
+    realWorld: {
+      situation: 'Một cửa hàng hỏi 20 khách quen rồi quảng cáo “90% khách hàng hài lòng”. Người đọc cần biết 90% của bao nhiêu người và ai đã được hỏi.',
+      people: 'Nhà nghiên cứu thị trường, cán bộ thống kê và nhà khoa học xã hội luôn ghi cỡ mẫu cạnh tỷ lệ phần trăm.',
+      challenge: 'Khảo sát ít nhất 10 bạn về một câu hỏi. Trình bày kết quả có số phiếu cạnh phần trăm và một câu nêu giới hạn.',
+    },
+  },
+  20: {
+    title: 'Hai màn hình, hai quyền xem',
+    frames: [
+      { icon: '📰', text: 'Áp phích “Ngày hội đọc”: 8 giờ sáng thứ Bảy, tại thư viện, ghi chú “Bạn A chưa nộp tiền”.' },
+      { icon: '🔒', tone: 'warn', text: 'Chỉ khóa quyền sửa là chưa đủ: khách có quyền xem vẫn đọc được ghi chú nội bộ.' },
+      { icon: '🖥️', who: 'em', text: 'Màn hình ban tổ chức: giữ đủ bốn phần.' },
+      { icon: '📱', who: 'em', text: 'Màn hình của khách: chỉ còn tên sự kiện, giờ và địa điểm.' },
+      { icon: '✅', tone: 'ok', text: 'Em tạo một bản sạch riêng để chia sẻ. Ghi chú tiền nong ở lại trong nhóm.' },
+    ],
+    realWorld: {
+      situation: 'Gửi bảng danh sách lớp để mời họp phụ huynh, chỉ cần tên và giờ họp. Cột số điện thoại và ghi chú học phí nên xóa khỏi bản gửi đi.',
+      people: 'Thư ký, nhân viên nhân sự và người tổ chức sự kiện thường giữ một bản nội bộ và một bản công khai riêng.',
+      challenge: 'Trước khi chia sẻ một tài liệu nhóm, mở chế độ xem của người nhận và đọc lại từ đầu đến cuối như một người ngoài.',
+    },
+  },
+  21: {
+    title: 'Ba cảnh tìm số 9',
+    frames: [
+      { icon: '🃏', text: 'Cảnh 1: năm thẻ đã sắp tăng dần: 2, 4, 7, 9, 12.' },
+      { icon: '👉', who: 'em', text: 'Cảnh 2: chỉ vào thẻ giữa là 7. Số 9 lớn hơn 7, bỏ nửa bên trái.' },
+      { icon: '✋', who: 'em', text: 'Cảnh 3: còn 9 và 12, chọn số giữa bên trái là 9. Tìm thấy!' },
+      { icon: '⚠️', tone: 'warn', text: 'Nếu dãy chưa sắp xếp, ví dụ 9, 2, 7, 4, 12, thì không được bỏ nửa nào cả.' },
+      { icon: '✅', tone: 'ok', text: 'Mỗi bước bỏ được một nửa, nhưng chỉ khi dãy đã sắp tăng dần.' },
+    ],
+    realWorld: {
+      situation: 'Tra từ điển giấy, em mở khoảng giữa, thấy vần “M” thì biết từ “sách” nằm phía sau. Mỗi lần lật bỏ được khoảng nửa số trang còn lại.',
+      people: 'Lập trình viên, kỹ sư cơ sở dữ liệu và người dò lỗi trong mã (thử từng nửa đoạn mã) đều dùng ý tưởng chia đôi.',
+      challenge: 'Chơi “đoán số từ 1 đến 100” với bạn. Đoán theo kiểu chia đôi và đếm xem em cần nhiều nhất bao nhiêu lượt.',
+    },
+  },
+  22: {
+    title: 'Một câu sai thành một bài học',
+    frames: [
+      { icon: '🎮', who: 'em', text: 'Em nhập 7 cho phép tính 3 × 4.' },
+      { icon: '❌', tone: 'warn', text: 'Ứng dụng báo “Sai” rồi chuyển câu. Em không biết mình đã cộng 3 với 4.' },
+      { icon: '💡', who: 'em', text: 'Em bấm “Gợi ý”: hiện ba hộp, mỗi hộp bốn chấm.' },
+      { icon: '🔢', who: 'em', text: 'Em đếm 4, 8, 12 rồi sửa đáp án thành 12.' },
+      { icon: '✅', tone: 'ok', text: 'Gợi ý cách nhóm đồ vật mà chưa lộ đáp án. Mỗi câu đúng chỉ được cộng 1 điểm.' },
+    ],
+    realWorld: {
+      situation: 'Một ứng dụng học ngoại ngữ tốt không chỉ báo “Sai” mà còn gạch chân chữ viết nhầm, để em biết sửa ở đâu trước khi làm câu tiếp.',
+      people: 'Nhà thiết kế trò chơi giáo dục, nhà thiết kế trải nghiệm người dùng (UX) và giáo viên đều thiết kế phản hồi giúp người học tự sửa.',
+      challenge: 'Chọn một ứng dụng học em đang dùng. Cố tình trả lời sai một câu và ghi lại: ứng dụng có cho em biết sai ở đâu không?',
+    },
+  },
+  23: {
+    title: '31 bạn, không ai bị bỏ quên',
+    frames: [
+      { icon: '🧮', text: '31 chia 5, lấy phần nguyên được 6 nhóm.' },
+      { icon: '⚠️', tone: 'warn', text: '6 nhóm × 5 bạn chỉ có 30 chỗ. Một bạn bị bỏ quên.' },
+      { icon: '🃏', who: 'em', text: 'Em phát lần lượt 31 thẻ vào 7 nhóm, hết vòng lại quay về nhóm đầu.' },
+      { icon: '👥', who: 'em', text: 'Kết quả: 3 nhóm 5 bạn và 4 nhóm 4 bạn.' },
+      { icon: '✅', tone: 'ok', text: 'Đủ 31 bạn, mỗi bạn một nhóm, hai nhóm bất kỳ chênh nhau nhiều nhất 1 bạn.' },
+    ],
+    realWorld: {
+      situation: 'Chuyến tham quan có 45 học sinh, mỗi xe 16 chỗ. Lấy phần nguyên 45 : 16 được 2 xe, chỉ chở 32 người. Phải thuê 3 xe.',
+      people: 'Người điều phối sự kiện, nhân viên xếp lịch và lập trình viên viết phần mềm chia ca đều làm tròn lên và thử các trường hợp biên.',
+      challenge: 'Tính số bàn cho một bữa tiệc: có bao nhiêu khách, mỗi bàn mấy người? Thử với số khách vừa chia hết và số khách dư 1 người.',
+    },
+  },
+  24: {
+    title: 'Khóa đúng bản sách, không khóa cả tên sách',
+    frames: [
+      { icon: '📚', text: 'Thư viện có 2 cuốn Dế Mèn, dán mã S01 và S02.' },
+      { icon: '🙋', text: 'Bạn A mượn S01. Thẻ S01 lật sang “Đang mượn”.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: '“Hãy khóa luôn tên sách Dế Mèn.” Như vậy S02 trên kệ cũng không ai mượn được.' },
+      { icon: '🔄', who: 'em', text: 'Em chỉ lật thẻ đúng mã: S01 “Đang mượn”, S02 vẫn “Còn trên kệ”.' },
+      { icon: '✅', tone: 'ok', text: 'Nút Mượn chỉ bấm được khi bản sách còn trên kệ, nút Trả chỉ khi bản đó đang được mượn.' },
+    ],
+    realWorld: {
+      situation: 'Rạp chiếu phim khóa từng ghế, không khóa cả suất chiếu. Ghế G5 đã bán thì ghế G6 bên cạnh vẫn đặt được.',
+      people: 'Lập trình viên hệ thống đặt vé, quản lý kho hàng và thủ thư đều theo dõi trạng thái từng món đồ theo mã riêng.',
+      challenge: 'Liệt kê các trạng thái của một món đồ em hay cho bạn mượn, như “ở nhà”, “bạn đang mượn”, “cần sửa”. Vẽ mũi tên giữa các trạng thái.',
+    },
+  },
 };
 
 /** Danh sách id bài đã có đủ animation và phần ứng dụng thực tế. */
