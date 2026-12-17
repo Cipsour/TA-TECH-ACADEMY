@@ -14,10 +14,10 @@ export const FinalCta: React.FC = () => {
         <div className="rounded-[20px] border border-rule bg-card px-6 py-10 sm:px-14 sm:py-16 shadow-[0_30px_60px_-38px_rgb(15_27_45/0.35)]">
           <p className="eyebrow text-accent-ink">Chưa chắc con hợp khóa nào?</p>
           <h2 className="mt-3 max-w-[640px] font-display text-[2rem] leading-[1.12] sm:text-5xl font-semibold tracking-[-0.015em] text-ink text-balance">
-            Cho con <span className="mark">làm test 3 phút</span>
+            Cho con <span className="mark">làm test 4 phút</span>
           </h2>
           <p className="mt-4 max-w-[560px] text-lg leading-relaxed text-ink-muted">
-            6 câu hỏi ngắn. Làm xong có gợi ý khóa học và điểm bắt đầu phù hợp, hoặc nhắn thầy qua Zalo nếu cần hỏi thêm.
+            12 câu ngắn, có thử thách hình ảnh. Làm xong có gợi ý khóa học và điểm bắt đầu phù hợp, hoặc nhắn thầy qua Zalo nếu cần hỏi thêm.
           </p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {PERKS.map((p) => (
@@ -29,7 +29,7 @@ export const FinalCta: React.FC = () => {
           </ul>
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
             <button type="button" onClick={() => startTest('final_cta')} className={buttonClass('primary', 'lg')}>
-              Cho con làm test 3 phút <ArrowRight className="w-5 h-5" />
+              Cho con làm test 4 phút <ArrowRight className="w-5 h-5" />
             </button>
             <button type="button" onClick={() => openZalo('final_cta', { intent: 'ask' })} className={buttonClass('outline', 'lg')}>
               <MessageCircle className="w-5 h-5 text-zalo-500" /> Hỏi qua Zalo

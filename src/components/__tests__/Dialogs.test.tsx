@@ -110,21 +110,24 @@ describe('CourseDetailDialog', () => {
   });
 });
 
-const ANSWERS = ['THCS (lớp 6–9)', 'Tự làm game, app', 'Đã làm Scratch', 'Gõ văn bản, làm slide cơ bản', '32', '6 bước'];
+const ANSWERS = [
+  'THCS (lớp 6–9)', 'Tự làm game, app', 'Đã làm Scratch', 'Gõ văn bản, làm slide cơ bản',
+  'Hình vuông', 'Quay đầu và đi tiếp', '0, 2, 4 (mỗi số một dòng)', 'C4', 'Dòng 2', '7', 'A → B → C → D', '32',
+];
 
-describe('PlacementTest – test 3 phút', () => {
+describe('PlacementTest – test 4 phút, 12 câu', () => {
   it('test_start bắn đúng 1 lần ở câu đầu; test_complete khi xong; có nút quay lại', async () => {
     const user = userEvent.setup();
     render(<PlacementTest source="hero" onClose={() => undefined} onRequestCallback={() => undefined} />);
     expect(gtagEvents()).toHaveLength(0); // mở test chưa tính là bắt đầu
     await user.click(screen.getByRole('button', { name: ANSWERS[0], exact: true } as never));
     await user.click(screen.getByRole('button', { name: /Câu trước/ }));
-    expect(screen.getByText(/Câu 1\/6/)).toBeInTheDocument();
+    expect(screen.getByText(/Câu 1\/12/)).toBeInTheDocument();
     for (const a of ANSWERS) await user.click(screen.getByRole('button', { name: a }));
     const names = gtagEvents().map((e) => e.name);
     expect(names.filter((n) => n === 'test_start')).toHaveLength(1);
     expect(names.filter((n) => n === 'test_complete')).toHaveLength(1);
-    expect(gtagEvents().find((e) => e.name === 'test_complete')?.params).toMatchObject({ source: 'hero', course: 'course-middle-school-roadmap', logic_correct: 2 });
+    expect(gtagEvents().find((e) => e.name === 'test_complete')?.params).toMatchObject({ source: 'hero', course: 'course-middle-school-roadmap', logic_correct: 2, correct_count: 8 });
   });
 
   it('màn kết quả: tên khóa, điểm bắt đầu, lớp gần nhất, 2 nút hành động, học phí', async () => {
@@ -148,7 +151,7 @@ describe('PlacementTest – test 3 phút', () => {
     render(<PlacementTest source="hero" onClose={() => undefined} onRequestCallback={() => undefined} />);
     for (const a of ANSWERS) await user.click(screen.getByRole('button', { name: a }));
     await user.click(screen.getByRole('button', { name: 'Làm lại test' }));
-    expect(screen.getByText(/Câu 1\/6/)).toBeInTheDocument();
+    expect(screen.getByText(/Câu 1\/12/)).toBeInTheDocument();
   });
 });
 

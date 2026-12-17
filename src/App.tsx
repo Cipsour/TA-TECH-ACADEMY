@@ -21,7 +21,7 @@ import { LmsPortal } from './components/LmsPortal';
 import { AdminCrm } from './components/AdminCrm';
 import { LoginModal } from './components/LoginModal';
 
-/** Trang công khai: 1 trang, 1 hành động chính (test 3 phút), Zalo là kênh phụ. */
+/** Trang công khai: 1 trang, 1 hành động chính (test 4 phút), Zalo là kênh phụ. */
 const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void; overlayOpen: boolean }> = ({
   onStudentArea,
   onAdminArea,

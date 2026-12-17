@@ -148,7 +148,7 @@ export const SiteHeader: React.FC = () => {
               }}
               className={buttonClass('primary', 'md', true)}
             >
-              Cho con làm test 3 phút
+              Cho con làm test 4 phút
             </button>
             <button
               type="button"

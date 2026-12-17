@@ -38,7 +38,7 @@ describe('Hành trình phụ huynh', () => {
       'Giữ chỗ Lập trình THCS, khai giảng T7 02/01',
     ]);
     // Chỉ 1 nút chính trong hero
-    expect(within(hero).getAllByRole('button', { name: /Cho con làm test 3 phút/ })).toHaveLength(1);
+    expect(within(hero).getAllByRole('button', { name: /Cho con làm test 4 phút/ })).toHaveLength(1);
     // Không còn số liệu chưa có bằng chứng, không còn "Vật lý", không lộ mật khẩu
     const text = document.body.textContent ?? '';
     for (const bad of ['900+', '98%', '4.95', '1,200+', 'x10', '100%', 'Vật lý', 'Vật Lý', 'đặt cọc', 'không mất phí', 'Admin@123456']) expect(text).not.toContain(bad);
@@ -64,15 +64,15 @@ describe('Hành trình phụ huynh', () => {
     }
   });
 
-  it('A. Làm test → để lại SĐT → đăng ký thành công (≤ 13 thao tác)', async () => {
+  it('A. Làm test → để lại SĐT → đăng ký thành công (≤ 18 thao tác: 12 câu test + 6 thao tác khác)', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input) =>
       String(input) === '/api/leads' ? mockFetchOnce(201, { success: true, lead: { id: 'l1' } }) : mockFetchOnce(404, {}),
     );
     const u = countingUser();
     render(<App />);
 
-    await u.click(screen.getAllByRole('button', { name: /Cho con làm test 3 phút/ })[0]);
-    for (const a of ['THCS (lớp 6–9)', 'Tự làm game, app', 'Chưa học', 'Gõ văn bản, làm slide cơ bản', '32', '6 bước'])
+    await u.click(screen.getAllByRole('button', { name: /Cho con làm test 4 phút/ })[0]);
+    for (const a of ['THCS (lớp 6–9)', 'Tự làm game, app', 'Chưa học', 'Gõ văn bản, làm slide cơ bản', 'Hình vuông', 'Quay đầu và đi tiếp', '0, 2, 4 (mỗi số một dòng)', 'C4', 'Dòng 2', '7', 'A → B → C → D', '32'])
       await u.click(screen.getByRole('button', { name: a }));
     expect(screen.getByRole('heading', { name: 'Gợi ý cho con: Lập trình THCS' })).toBeInTheDocument();
     expect(screen.getByText(/Bắt đầu từ: Học phần 1/)).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('Hành trình phụ huynh', () => {
     await u.click(screen.getByRole('button', { name: 'Gửi đăng ký học thử' }));
 
     expect(await screen.findByRole('dialog', { name: 'Đã nhận thông tin' })).toBeInTheDocument();
-    expect(u.actions).toBeLessThanOrEqual(13);
+    expect(u.actions).toBeLessThanOrEqual(18);
     const body = JSON.parse(String((fetchSpy.mock.calls.find((c) => String(c[0]) === '/api/leads')![1] as RequestInit).body));
     expect(body).toMatchObject({ name: 'Nguyễn Thị Lan', phone: '0912345678', grade: 'Lớp 6', desiredCourse: 'Lập trình THCS', source: 'FORM' });
     expect(body.notes).toBe('Nguồn: test_result');
@@ -146,7 +146,7 @@ describe('Hành trình phụ huynh', () => {
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 5000 });
     window.dispatchEvent(new Event('scroll'));
     expect(await screen.findByRole('button', { name: 'Hỏi thầy qua Zalo' })).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: /Cho con làm test 3 phút/ })[0]);
+    await user.click(screen.getAllByRole('button', { name: /Cho con làm test 4 phút/ })[0]);
     expect(screen.queryByRole('button', { name: 'Hỏi thầy qua Zalo' })).not.toBeInTheDocument();
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
   });

@@ -6,7 +6,7 @@ import { Section } from '../ui/Section';
 import { buttonClass } from '../ui/Button';
 
 export const STEPS = [
-  { title: 'Làm test 3 phút', text: '6 câu hỏi ngắn về khối lớp, mục tiêu và nền tảng. Có gợi ý khóa và điểm bắt đầu ngay khi làm xong.' },
+  { title: 'Làm test 4 phút', text: '12 câu ngắn: hồ sơ và thử thách hình ảnh kiểu Scratch, Python. Có gợi ý khóa và điểm bắt đầu ngay khi làm xong.' },
   { title: 'Học thử miễn phí', text: `1 buổi qua ${LEARNING_MODE.platform} để con làm quen thầy và cách học trước khi quyết định.` },
   { title: 'Chọn lớp & bắt đầu', text: `Đóng phí theo khóa, học phần hoặc tháng. Lớp tối đa ${LEARNING_MODE.maxClassSize} bạn, mỗi học phần có sản phẩm cụ thể.` },
 ] as const;

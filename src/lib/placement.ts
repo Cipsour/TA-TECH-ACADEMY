@@ -1,5 +1,5 @@
 /**
- * Bài test đầu vào 3 phút: chấm theo luật (rule-based), không dùng AI.
+ * Bài test đầu vào 4 phút: chấm theo luật (rule-based), không dùng AI.
  * Tách khỏi UI để test được.
  */
 import type { CourseId } from '../data/offerings';
@@ -81,4 +81,54 @@ export function recommend(a: PlacementAnswers): Recommendation {
     startPoint: THCS_START[a.experience],
     reason: 'Con học lập trình bằng cách làm game và app, mỗi học phần có 1 sản phẩm.',
   };
+}
+
+/** 6 kỹ năng đo trong bài test thử thách */
+export type SkillId = 'sequence' | 'loop' | 'condition' | 'variable' | 'debug' | 'algorithm';
+
+export const SKILL_IDS: readonly SkillId[] = ['sequence', 'loop', 'condition', 'variable', 'debug', 'algorithm'];
+
+export const SKILL_LABEL: Record<SkillId, string> = {
+  sequence: 'Tuần tự',
+  loop: 'Vòng lặp',
+  condition: 'Điều kiện',
+  variable: 'Biến',
+  debug: 'Tìm lỗi',
+  algorithm: 'Thuật toán',
+};
+
+/** Quy đổi số câu thử thách đúng (0–8) thành mức logic 0–2 cho recommend(). */
+export function toLogicLevel(correctCount: number): number {
+  const n = Math.max(0, Math.trunc(correctCount));
+  if (n >= 6) return 2;
+  if (n >= 3) return 1;
+  return 0;
+}
+
+/** Danh hiệu theo số câu đúng (0–8). */
+export function tierFor(correctCount: number): 'Tập sự' | 'Tập viên' | 'Lập trình viên' {
+  const n = Math.max(0, Math.trunc(correctCount));
+  if (n >= 7) return 'Lập trình viên';
+  if (n >= 4) return 'Tập viên';
+  return 'Tập sự';
+}
+
+export interface SkillItem {
+  skill: SkillId;
+  correct: boolean;
+}
+
+/** Điểm 0–100 cho từng kỹ năng: số câu đúng / tổng câu của kỹ năng đó. Câu bỏ qua tính là sai. */
+export function computeSkills(items: readonly SkillItem[]): Record<SkillId, number> {
+  const total: Record<SkillId, number> = { sequence: 0, loop: 0, condition: 0, variable: 0, debug: 0, algorithm: 0 };
+  const right: Record<SkillId, number> = { ...total };
+  for (const it of items) {
+    total[it.skill] += 1;
+    if (it.correct) right[it.skill] += 1;
+  }
+  const out = { ...total };
+  for (const id of SKILL_IDS) {
+    out[id] = total[id] === 0 ? 0 : Math.round((right[id] / total[id]) * 100);
+  }
+  return out;
 }
