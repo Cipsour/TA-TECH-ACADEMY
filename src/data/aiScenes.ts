@@ -1,5 +1,5 @@
 // Animation minh họa và phần "Ngoài lớp học" cho từng bài Học cùng AI.
-// Bổ sung theo đợt (mỗi đợt một chủ đề 8 bài). Bài chưa có dữ liệu thì trang đọc tự ẩn hai khối này.
+// Đủ 48/48 bài. Bài mới thêm vào thư viện cần có mục ở đây; thiếu thì trang đọc tự ẩn hai khối này.
 
 /** Ai đang nói trong khung: em (học sinh), trợ lý AI, hoặc lời dẫn (bỏ trống). */
 export type SceneSpeaker = 'em' | 'ai';
@@ -639,6 +639,127 @@ export const scenes: Partial<Record<number, AiScene>> = {
       situation: 'Nhiều trường đại học và tạp chí khoa học yêu cầu tác giả ghi rõ đã dùng AI vào việc gì, như sửa chính tả hay gợi ý bố cục, và phần nào tự làm.',
       people: 'Sinh viên, nhà nghiên cứu, nhà báo và người viết báo cáo cho công ty đều chịu trách nhiệm với nội dung đứng tên mình.',
       challenge: 'Với bài tập tiếp theo có dùng AI, viết hai dòng ghi nhận: AI hỗ trợ việc gì, phần nào em tự làm và tự kiểm tra.',
+    },
+  },
+  // ── Chủ đề 6: Hướng nghiệp và dự án cuối kỳ ───────────────────────────────
+  41: {
+    title: 'Một nghề gồm nhiều việc',
+    frames: [
+      { icon: '🏷️', text: 'Tuyển thành viên câu lạc bộ gồm 5 việc: chọn tiêu chí, soạn thông báo, trả lời câu hỏi, xử lý lịch trùng, xác nhận kết quả.' },
+      { icon: '🤖', who: 'ai', text: 'Trợ lý soạn bản nháp thông báo trong vài giây.' },
+      { icon: '⚖️', tone: 'warn', text: 'Hai bạn cùng cần suất cuối, hoàn cảnh khác nhau. Một lá thư viết hay chưa đủ để quyết định.' },
+      { icon: '🗺️', who: 'em', text: 'AI soạn nháp thông báo và câu trả lời. Người phụ trách giữ tiêu chí, lịch trùng và kết quả.' },
+      { icon: '✅', tone: 'ok', text: 'AI làm thay một việc, chưa làm thay cả nghề. Hỏi người làm thật để kiểm tra dự đoán.' },
+    ],
+    realWorld: {
+      situation: 'Máy ATM đã làm thay việc rút tiền ở quầy, nhưng nhân viên ngân hàng vẫn tư vấn khoản vay, xử lý khiếu nại và kiểm tra hồ sơ bất thường.',
+      people: 'Người tư vấn hướng nghiệp, chuyên viên nhân sự và nhà nghiên cứu thị trường lao động đều phân tích nghề theo từng nhiệm vụ cụ thể.',
+      challenge: 'Phỏng vấn một người thân 10 phút: một ngày làm việc của họ gồm những việc gì? Đánh dấu việc AI hỗ trợ được và việc cần con người.',
+    },
+  },
+  42: {
+    title: 'Gạch chân động từ trong tin tuyển dụng',
+    frames: [
+      { icon: '📰', text: 'Tin A: làm sạch bảng tính, vẽ biểu đồ, trình bày cho nhóm kinh doanh.' },
+      { icon: '🗞️', text: 'Tin B: đọc dữ liệu bằng SQL, vẽ biểu đồ, giải thích xu hướng.' },
+      { icon: '🖍️', who: 'em', text: 'Gạch chân động từ: “vẽ biểu đồ” có ở cả hai tin, “trình bày” gần nghĩa với “giải thích”.' },
+      { icon: '📅', who: 'em', text: 'Dự án 7 ngày: lượt mượn sách từ thứ Hai đến thứ Sáu là 12, 18, 15, 21, 14.' },
+      { icon: '✅', tone: 'ok', text: 'Vẽ biểu đồ và viết 3 câu giải thích xu hướng. Tự chấm: đúng số liệu, đúng đơn vị.' },
+    ],
+    realWorld: {
+      situation: 'Một bạn lớp 11 muốn làm thiết kế đồ họa đọc 5 tin tuyển dụng, thấy tin nào cũng cần thiết kế theo yêu cầu khách hàng, nên tự làm thử 3 poster cho câu lạc bộ trường.',
+      people: 'Chuyên viên tuyển dụng, người tư vấn hướng nghiệp và sinh viên sắp ra trường đều đọc tin tuyển dụng để tìm kỹ năng cốt lõi.',
+      challenge: 'Tìm 2 tin tuyển dụng của nghề em quan tâm. Gạch chân động từ, tìm một kỹ năng chung và đặt một dự án nhỏ 7 ngày.',
+    },
+  },
+  43: {
+    title: '15 trên 20 không phải là cả nước',
+    frames: [
+      { icon: '🏢', text: 'Khảo sát mời 20 công ty trong một câu lạc bộ công nghệ.' },
+      { icon: '📈', text: '15 công ty cho biết đã thử một công cụ AI trong tháng vừa qua.' },
+      { icon: '🤖', who: 'ai', tone: 'warn', text: 'Tóm tắt: “75% doanh nghiệp trong nước đã ứng dụng AI thường xuyên.”' },
+      { icon: '⭕', who: 'em', text: 'Hai chỗ đổi nghĩa: 20 công ty trong câu lạc bộ thành “doanh nghiệp trong nước”, “đã thử” thành “thường xuyên”.' },
+      { icon: '✅', tone: 'ok', text: '“15/20 công ty được mời từ câu lạc bộ công nghệ đã thử AI trong tháng qua.”' },
+    ],
+    realWorld: {
+      situation: 'Một trang tin viết “học sinh dành 5 giờ mỗi ngày cho mạng xã hội” nhưng chỉ hỏi người theo dõi trang. Người hay lên mạng lại dễ trả lời khảo sát trực tuyến hơn.',
+      people: 'Nhà thống kê, nhà nghiên cứu xã hội học và chuyên viên phân tích chính sách đều hỏi “ai được hỏi, chọn thế nào” trước khi đọc kết quả.',
+      challenge: 'Tìm một bài báo có cụm “khảo sát cho thấy”. Ghi lại ai được hỏi, bao nhiêu người, và một câu em muốn hỏi người làm khảo sát.',
+    },
+  },
+  44: {
+    title: 'Mười giây trước khi xe buýt đến',
+    frames: [
+      { icon: '🚌', text: 'Em là bạn mới, xe buýt sắp đến, chỉ có 10 giây để xem trang câu lạc bộ.' },
+      { icon: '🎞️', tone: 'warn', text: 'Bản nháp chỉ có video giới thiệu và dòng chữ “Cùng khám phá tương lai”.' },
+      { icon: '🤖', who: 'ai', text: '“Em cần biết gì trước tiên để quyết định ngày mai có tham gia được không?”' },
+      { icon: '📱', who: 'em', text: 'Ba dòng đầu trang: Thứ Tư, 16 giờ · Phòng B2 · Mang theo vở.' },
+      { icon: '✅', tone: 'ok', text: 'Thử lại: một bạn đọc trong 10 giây và trả lời đúng khi nào, ở đâu, mang gì.' },
+    ],
+    realWorld: {
+      situation: 'Trang của một quán ăn có ảnh rất đẹp nhưng phải bấm 4 lần mới thấy giờ mở cửa. Khách đang đói sẽ chuyển sang quán khác ngay.',
+      people: 'Nhà thiết kế trải nghiệm người dùng (UX), người viết nội dung website và chủ cửa hàng trực tuyến đều hỏi khách cần gì trước khi thiết kế.',
+      challenge: 'Mở trang web của trường hoặc một câu lạc bộ. Hẹn giờ 10 giây và ghi lại em tìm được thông tin nào, còn thiếu thông tin nào.',
+    },
+  },
+  45: {
+    title: 'Hai phiếu đồng ý vẫn có thể cùng sai',
+    frames: [
+      { icon: '📋', text: 'Phiếu gốc: Thứ Sáu, 16 giờ, phòng B2.' },
+      { icon: '✍️', text: 'Người viết giới thiệu ghi đúng cả ba mục: Thứ Sáu, 16 giờ, phòng B2.' },
+      { icon: '📅', tone: 'warn', text: 'Người lập lịch ghi nhầm thành thứ Bảy.' },
+      { icon: '🔁', tone: 'warn', text: 'Người thử đọc lấy nội dung từ lịch và xác nhận thứ Bảy. Hai phiếu “đồng ý” cùng sai.' },
+      { icon: '✅', tone: 'ok', text: 'Mọi vai đối chiếu với phiếu gốc. Bảng ngày, giờ, phòng chỉ ra đúng chỗ cần sửa.' },
+    ],
+    realWorld: {
+      situation: 'Thiệp cưới in ngày 12, nhưng trang sự kiện trên mạng ghi ngày 13 vì người đăng chép từ bản nháp cũ. Khách đến theo hai ngày khác nhau.',
+      people: 'Quản lý dự án, biên tập viên sách và kỹ sư phần mềm làm việc nhóm đều giữ một nguồn dữ liệu chung để mọi người đối chiếu.',
+      challenge: 'Với một sự kiện của lớp, lập một phiếu gốc chung. Trước khi đăng ở bất kỳ đâu, đối chiếu ngày, giờ, địa điểm với phiếu gốc.',
+    },
+  },
+  46: {
+    title: 'Thử trang như một vị khách',
+    frames: [
+      { icon: '🖥️', who: 'ai', tone: 'warn', text: '“Trang đã sẵn sàng vì nhìn đẹp trên máy tính.”' },
+      { icon: '📱', who: 'em', text: 'Thử trên điện thoại: nút “Xem lịch” dẫn đến một trang trống.' },
+      { icon: '⌨️', who: 'em', text: 'Dùng phím Tab đi qua các nút, kiểm tra xem không dùng chuột có mở được lịch không.' },
+      { icon: '🖼️', tone: 'warn', text: 'Ảnh tải về chưa rõ quyền dùng, trang còn số điện thoại của một bạn.' },
+      { icon: '✅', tone: 'ok', text: 'Phiếu duyệt ghi lỗi, cách sửa, dấu hiệu đã đạt. Thử lại xong mới công khai.' },
+    ],
+    realWorld: {
+      situation: 'Trước khi mở bán, một cửa hàng trực tuyến nhờ 3 người quen đặt thử đơn trên điện thoại. Họ phát hiện nút “Thanh toán” bị che mất trên màn hình nhỏ.',
+      people: 'Kiểm thử viên phần mềm, chuyên viên hỗ trợ tiếp cận (accessibility) và quản lý sản phẩm đều thử như người dùng thật trước khi phát hành.',
+      challenge: 'Nhờ hai người thân dùng thử một sản phẩm em làm. Chỉ quan sát, không hướng dẫn, và ghi lại chỗ họ bị kẹt.',
+    },
+  },
+  47: {
+    title: 'Nhật ký làm sạch dữ liệu',
+    frames: [
+      { icon: '🗃️', text: 'Bảng gốc 5 dòng: A–Có, B–Không, A–Có, C–trống, D–Có.' },
+      { icon: '📝', who: 'em', text: 'Giữ bảng gốc, làm trên bản sao. Bỏ dòng A thứ hai vì trùng giống hệt, ghi lý do.' },
+      { icon: '🔢', who: 'em', text: 'Không tính ô trống của C. Còn 3 phiếu: A–Có, B–Không, D–Có.' },
+      { icon: '🧮', text: 'Tỷ lệ trả lời Có: 2/3, khoảng 67%.' },
+      { icon: '✅', tone: 'ok', text: 'Gửi cả bảng gốc, nhật ký và phép tính. Một tuần sau, bạn vẫn tính lại đúng 2/3.' },
+    ],
+    realWorld: {
+      situation: 'Một nhóm công bố kết quả khảo sát nhưng không lưu đã loại những phiếu nào. Khi có người hỏi lại, chính nhóm cũng không tính ra được con số cũ.',
+      people: 'Nhà khoa học dữ liệu, kiểm toán viên và nhà nghiên cứu y học đều lưu nhật ký xử lý để người khác làm lại được kết quả.',
+      challenge: 'Lần tới làm bảng điểm hay bảng khảo sát, thêm một trang “Nhật ký” ghi mỗi thay đổi: ngày, dòng nào, lý do.',
+    },
+  },
+  48: {
+    title: 'Nút biến mất, cách học vẫn còn',
+    frames: [
+      { icon: '🔍', tone: 'warn', text: 'Tối trước ngày kiểm tra, nút tạo thẻ ôn tập biến mất sau khi ứng dụng đổi giao diện.' },
+      { icon: '💬', who: 'em', text: '“Em cần nhìn câu hỏi trước, tự nhớ câu trả lời rồi mới xem mặt sau.”' },
+      { icon: '📄', who: 'em', text: 'Gấp đôi tờ giấy: câu hỏi bên trái, đáp án bên phải.' },
+      { icon: '🃏', who: 'em', text: '① Biến lưu giá trị có thể thay đổi. ② Điều kiện chọn nhánh. ③ Vòng lặp lặp lại nhóm lệnh.' },
+      { icon: '✅', tone: 'ok', text: 'Hiểu mục tiêu của thao tác thì đổi sang công cụ nào em cũng tự làm được.' },
+    ],
+    realWorld: {
+      situation: 'Ứng dụng ghi chú quen thuộc ngừng hoạt động. Người hiểu mình cần “ghi nhanh và tìm lại được” sẽ chuyển sang công cụ khác trong vài phút.',
+      people: 'Kỹ sư phần mềm, giáo viên và nhân viên văn phòng thường xuyên phải học công cụ mới khi phần mềm đổi giao diện.',
+      challenge: 'Chọn một thao tác em hay làm trên máy như tạo thẻ hay chia sẻ tệp. Viết mục tiêu của nó trong một câu, không nhắc tên nút hay ứng dụng.',
     },
   },
 };

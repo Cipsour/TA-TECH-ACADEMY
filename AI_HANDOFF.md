@@ -8,10 +8,10 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
-## 17/12/2026 — Animation và ứng dụng thực tế cho 48 bài Học cùng AI (đang làm theo đợt)
+## 17/12/2026 — Animation và ứng dụng thực tế cho 48 bài Học cùng AI (hoàn thành 48/48)
 
 - **Yêu cầu.** Mỗi bài có một animation minh họa và phần ứng dụng thực tế. Làm theo đợt, mỗi đợt một chủ đề 8 bài. Mỗi đợt: cập nhật mục này, commit, đẩy lên Git, báo số bài đã xong trên 48.
-- **Tiến độ: 40/48.**
+- **Tiến độ: 48/48.**
 
   | Đợt | Bài | Chủ đề | Trạng thái |
   |---|---|---|---|
@@ -20,7 +20,7 @@ git log -4 --oneline --decorate
   | 3 | 17–24 | Làm sản phẩm từ dữ liệu | ✅ Xong |
   | 4 | 25–32 | Giao việc và giới hạn quyền | ✅ Xong |
   | 5 | 33–40 | So sánh, kiểm chứng và ghi nguồn | ✅ Xong |
-  | 6 | 41–48 | Hướng nghiệp và dự án cuối kỳ | Chưa làm |
+  | 6 | 41–48 | Hướng nghiệp và dự án cuối kỳ | ✅ Xong |
 
 - **Cách làm.** Dữ liệu ở [src/data/aiScenes.ts](src/data/aiScenes.ts), mỗi bài gồm:
   - `title`: tên đoạn minh họa.
@@ -31,7 +31,7 @@ git log -4 --oneline --decorate
   - Gắn vào [AiReader.tsx](src/components/AiReader.tsx): minh họa ngay sau phần mở bài, "Ngoài lớp học" sau phần "Đến lượt em". Bài chưa có dữ liệu thì không hiện hai khối này.
   - CSS ở cuối [ai-learning.css](src/components/ai-learning.css).
 - **Animation có sẵn từ trước.** Bảy bài 1, 15, 17, 18, 23, 30, 48 vốn đã có mô hình tương tác trong `AiLab.tsx`. Animation mới là phần bổ sung, không thay thế.
-- **Đợt tiếp theo.** Đọc nội dung bài bằng `src/data/aiLibrary.ts` (tiêu đề, hook) và `src/data/aiLessons.ts` (story, prompt, exercise), viết tiếp các khóa số theo thứ tự. Test [tests/ai-scenes.test.mjs](tests/ai-scenes.test.mjs) yêu cầu các bài có minh họa phải liền mạch từ bài 1. Khi đủ 48 bài, thêm vào test kiểm tra `sceneIds().length === 48`.
+- **Đã đủ 48/48.** Test [tests/ai-scenes.test.mjs](tests/ai-scenes.test.mjs) yêu cầu mọi bài trong `library` đều có minh họa. Thêm bài mới vào thư viện thì phải thêm mục trong `aiScenes.ts`, nếu không test sẽ báo lỗi. Đã thử bấm "Bài tiếp theo" (bài 40 sang 41): animation đặt lại về khung 1 rồi tự phát cho bài mới.
 - **Kiểm tra đợt 1.**
   - `pnpm run lint` đạt, `pnpm run build` đạt, `pnpm run test` đạt 32/32.
   - Kiểm tra trên Chromium (iPhone 13 và 1366 px): bài 1–8 tự phát đủ 5/5 khung, không có lỗi trang. Chế độ giảm chuyển động và giao diện tối hiển thị đúng.
@@ -40,7 +40,8 @@ git log -4 --oneline --decorate
 - **Kiểm tra đợt 3 (bài 17–24).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Kiểm tra đợt 4 (bài 25–32).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
 - **Kiểm tra đợt 5 (bài 33–40).** Lint đạt, build đạt, test 32/32. Chromium (iPhone 13 và 1366 px): các bài tự phát đủ 5/5 khung, không có lỗi trang.
-- **Git.** Đẩy lên `claude/keen-sagan-8yqthf`, nằm trong PR #4 vào `main`. Chưa triển khai VPS.
+- **Git.** Mỗi đợt một commit trên `claude/keen-sagan-8yqthf`, nằm trong PR #4 vào `main`. Chưa triển khai VPS.
+- **Việc còn lại.** Chủ dự án duyệt nội dung 48 đoạn minh họa và phần "Ngoài lớp học", rồi merge PR #4 và triển khai lên VPS (xem mục gộp nhánh bên dưới để biết các bước bảo mật trước khi deploy).
 
 ## 17/12/2026 — Gộp nhánh Codex với `main`, gỡ mật khẩu VPS bị lộ
 

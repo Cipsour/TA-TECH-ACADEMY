@@ -27,7 +27,7 @@ test('Animation và phần Ngoài lớp học của từng bài đủ dữ liệ
   assert.equal(titles.size, ids.length, 'Tên minh họa bị trùng');
 });
 
-test('Các bài có minh họa được bổ sung liền mạch từ bài 1', () => {
-  const ids = sceneIds();
-  assert.deepEqual(ids, ids.map((_, i) => i + 1));
+test('Đủ 48/48 bài có animation và phần Ngoài lớp học', () => {
+  assert.deepEqual(sceneIds(), library.map(l => l.id));
+  assert.equal(sceneIds().length, 48);
 });
