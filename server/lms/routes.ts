@@ -279,7 +279,7 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
       }
       Object.assign(current, input);
       // Đổi hạn nộp thì tính lại nộp trễ
-      for (const s of submissions) s.isLate = isLate(s.submittedAt, current.dueAt);
+      for (const s of submissions) s.isLate = isLate(s.deadlineBasis ?? s.submittedAt, current.dueAt);
       return current;
     });
     res.json({ success: true, assignment });
@@ -338,6 +338,9 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
       result = await store.mutate((data) => {
         const { assignment, cls, previous } = submittable(data, req.params.id, user.id);
         const submittedAt = now();
+        // Thầy yêu cầu làm lại thì không tính trễ vì lần nộp lại
+        const redoing = previous && (previous.status === 'returned' || (previous.deadlineBasis ?? previous.submittedAt) !== previous.submittedAt);
+        const deadlineBasis = redoing ? (previous.deadlineBasis ?? previous.submittedAt) : submittedAt;
         const submission: Submission = {
           ...input,
           id: previous?.id ?? newId('submission'),
@@ -346,7 +349,8 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
           files,
           attempt: (previous?.attempt ?? 0) + 1,
           submittedAt,
-          isLate: isLate(submittedAt, assignment.dueAt),
+          isLate: isLate(deadlineBasis, assignment.dueAt),
+          deadlineBasis,
           status: 'submitted',
           score: null,
           feedback: previous?.feedback ?? '', // giữ nhận xét lần trước để đối chiếu khi chấm lại
@@ -394,10 +398,11 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
   }));
 
   router.patch('/submissions/:id/grade', staff, wrap(async (req, res) => {
-    const input = parse(gradeSchema, req.body);
+    const { attempt, ...input } = parse(gradeSchema, req.body);
     if (input.status === 'graded' && input.score === null) throw new HttpError(400, 'Nhập điểm trước khi chấm xong.');
     const submission = await store.mutate((data) => {
       const current = must(data.submissions.find((s) => s.id === req.params.id), 'bài nộp');
+      if (attempt !== undefined && attempt !== current.attempt) throw new HttpError(409, 'Học viên vừa nộp bản mới. Tải lại trang để xem bản mới rồi chấm.');
       const assignment = must(data.assignments.find((a) => a.id === current.assignmentId), 'bài tập');
       if (input.score !== null && input.score > assignment.maxScore) throw new HttpError(400, `Điểm tối đa của bài này là ${assignment.maxScore}.`);
       return Object.assign(current, input, { gradedAt: now() });

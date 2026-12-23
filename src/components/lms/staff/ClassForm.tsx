@@ -32,7 +32,11 @@ export const ClassForm: React.FC<{ initial?: LmsClass; onSaved: (c: LmsClass) =>
       setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
       return;
     }
-    const result = await run(() => (initial ? api.updateClass(initial.id, parsed.data) : api.createClass(parsed.data)));
+    // Sửa lớp: chỉ gửi trường đã đổi, để form mở từ trước không ghi đè học viên vừa thêm ở nơi khác
+    const changed = initial
+      ? Object.fromEntries(Object.entries(parsed.data).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(initial[k as keyof LmsClass] ?? '')))
+      : {};
+    const result = await run(() => (initial ? api.updateClass(initial.id, changed) : api.createClass(parsed.data)));
     if (result) onSaved(result.value);
   };
 

@@ -188,7 +188,7 @@ interface PrismaLike {
   };
 }
 
-const PRISMA_RETRY_MS = 60_000;
+const PRISMA_RETRY_MS = 10_000;
 let prismaClient: Promise<PrismaLike | null> | null = null;
 let prismaRetryAt = 0;
 
@@ -208,9 +208,16 @@ async function connectPrisma(): Promise<PrismaLike | null> {
   }
 }
 
-async function getPrismaClient(): Promise<PrismaLike | null> {
+function databaseConfigured(): boolean {
   const url = process.env.DATABASE_URL?.trim();
-  if (!url || url.includes('MY_DATABASE_URL') || url.includes('your_password')) return null;
+  return !!url && !url.includes('MY_DATABASE_URL') && !url.includes('your_password');
+}
+
+/** Có cấu hình database nhưng chưa kết nối được: không được kết luận "không có tài khoản" hay tạo tài khoản trùng trong file. */
+const databaseDown = () => new HttpError(503, 'Chưa kết nối được cơ sở dữ liệu. Thử lại sau ít phút.');
+
+async function getPrismaClient(): Promise<PrismaLike | null> {
+  if (!databaseConfigured()) return null;
   if (!prismaClient) {
     if (Date.now() < prismaRetryAt) return null;
     prismaClient = connectPrisma();
@@ -338,7 +345,7 @@ const toUser = (u: DbUser): User => ({
 
 async function findUser(where: { id: string } | { email: string }): Promise<User | null> {
   const prisma = await getPrismaClient();
-  let dbError: unknown = null;
+  let dbError: unknown = !prisma && databaseConfigured() ? databaseDown() : null;
   if (prisma) {
     try {
       const row = await prisma.user.findUnique({ where });
@@ -364,6 +371,7 @@ export function findUserById(id: string): Promise<User | null> {
 
 export async function getAllUsers(): Promise<Omit<User, 'passwordHash'>[]> {
   const prisma = await getPrismaClient();
+  if (!prisma && databaseConfigured()) throw databaseDown();
   let dbUsers: User[] = [];
   if (prisma) {
     try {

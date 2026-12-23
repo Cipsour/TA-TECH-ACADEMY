@@ -82,9 +82,15 @@ export const assignmentSchema = z.object({
   dueAt: z.string().datetime({ offset: true }).nullable().default(null),
   maxScore: z.number().min(1).max(100).default(10),
 });
+/** Trình duyệt gửi multipart đổi \n thành \r\n: đưa về \n trước khi đếm độ dài. */
+const multilineText = z
+  .string()
+  .transform((v) => v.replace(/\r\n?/g, '\n'))
+  .pipe(z.string().max(LMS_LIMITS.maxTextLength, `Tối đa ${LMS_LIMITS.maxTextLength} ký tự.`))
+  .default('');
 export const submissionSchema = z.object({
-  text: z.string().max(LMS_LIMITS.maxTextLength).default(''),
-  code: z.string().max(LMS_LIMITS.maxTextLength).default(''),
+  text: multilineText,
+  code: multilineText,
   link: z.union([z.literal(''), httpUrl]).default(''),
 });
 export const gradeSchema = z.object({
@@ -92,6 +98,8 @@ export const gradeSchema = z.object({
   status: z.enum(['graded', 'returned']),
   score: z.number().min(0).max(100).nullable().default(null),
   feedback: z.string().trim().max(LMS_LIMITS.maxTextLength).default(''),
+  /** Lần nộp thầy đang xem; học viên đã nộp lại sau đó → 409, không chấm nhầm bản chưa xem */
+  attempt: z.number().int().min(1).optional(),
 });
 
 export type CreateStudentInput = z.input<typeof createStudentSchema>;
@@ -119,6 +127,8 @@ export interface SubmissionFile { id: string; name: string; size: number }
 export interface Submission {
   id: string; assignmentId: string; studentId: string; text: string; code: string; link: string;
   files: SubmissionFile[]; attempt: number; submittedAt: string; isLate: boolean;
+  /** Mốc dùng để xét trễ hạn: làm lại theo yêu cầu của thầy thì giữ mốc của lần nộp trước */
+  deadlineBasis?: string;
   status: 'submitted' | 'graded' | 'returned'; score: number | null; feedback: string; gradedAt: string | null;
 }
 export interface SubmissionWithContext extends Submission { studentName: string; assignmentTitle: string; classId: string; className: string; maxScore: number }

@@ -39,7 +39,7 @@ export const GradeForm: React.FC<GradeFormProps> = ({ submission: s, maxScore, o
     };
     setErrors(found);
     if (found.score || found.feedback) return;
-    const result = await run(() => api.grade(s.id, { status, score, feedback }));
+    const result = await run(() => api.grade(s.id, { status, score, feedback, attempt: s.attempt }));
     if (!result) return;
     unsaved.delete(key);
     onGraded(result.value);

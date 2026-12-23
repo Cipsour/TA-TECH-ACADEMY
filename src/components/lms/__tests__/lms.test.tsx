@@ -200,8 +200,8 @@ describe('Khu thầy', () => {
     await user.click(screen.getByRole('button', { name: 'Yêu cầu làm lại' }));
     expect(await screen.findByText('Không còn bài nào chờ chấm')).toBeInTheDocument();
     expect(bodies).toEqual([
-      { status: 'graded', score: 9.5, feedback: 'Tốt' },
-      { status: 'returned', score: null, feedback: 'Thiếu range' },
+      { status: 'graded', score: 9.5, feedback: 'Tốt', attempt: 1 },
+      { status: 'returned', score: null, feedback: 'Thiếu range', attempt: 1 },
     ]);
   });
 

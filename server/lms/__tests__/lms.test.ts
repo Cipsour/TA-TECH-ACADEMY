@@ -121,6 +121,35 @@ describe('nộp bài và chấm bài', () => {
     expect((await s.an.api.get(`/api/lms/classes/${s.classA}`)).status).toBe(200);
   });
 
+  it('làm lại theo yêu cầu của thầy sau hạn không bị tính trễ', async () => {
+    const s = await scenario();
+    const task = await s.makeAssignment(s.classA, { dueAt: new Date(Date.now() + 1500).toISOString() });
+    const url = `/api/lms/assignments/${task}/submission`;
+    const first = (await s.an.api.upload(url).field('text', 'đúng hạn')).body.submission;
+    expect(first.isLate).toBe(false);
+    await s.teacher.patch(`/api/lms/submissions/${first.id}/grade`, { status: 'returned', feedback: 'Sửa lại' });
+    await new Promise((r) => setTimeout(r, 1600));
+    expect((await s.an.api.upload(url).field('text', 'làm lại')).body.submission).toMatchObject({ attempt: 2, isLate: false });
+  });
+
+  it('chấm theo lần nộp đã xem: học viên nộp lại giữa chừng → 409, không gắn điểm nhầm', async () => {
+    const s = await scenario();
+    const url = `/api/lms/assignments/${s.taskA}/submission`;
+    const { id } = (await s.an.api.upload(url).field('text', 'lần 1')).body.submission;
+    await s.an.api.upload(url).field('text', 'lần 2');
+    const grade = (attempt: number) => s.teacher.patch(`/api/lms/submissions/${id}/grade`, { status: 'graded', score: 5, attempt });
+    expect((await grade(1)).status).toBe(409);
+    expect((await grade(2)).body.submission).toMatchObject({ status: 'graded', text: 'lần 2' });
+  });
+
+  it('xuống dòng CRLF của trình duyệt không làm bài sát giới hạn bị từ chối', async () => {
+    const s = await scenario();
+    const lines = Array(10_000).fill('a').join('\n'); // 19.999 ký tự, CRLF thì vượt 20.000
+    const res = await s.an.api.upload(`/api/lms/assignments/${s.taskA}/submission`).field('code', lines.replace(/\n/g, '\r\n'));
+    expect(res.status).toBe(201);
+    expect(res.body.submission.code).toBe(lines);
+  });
+
   it('từ chối bài trống, sai đuôi, quá cỡ, quá nhiều file, link javascript: và không để lại file rác', async () => {
     const s = await scenario();
     const post = () => s.an.api.upload(`/api/lms/assignments/${s.taskA}/submission`);

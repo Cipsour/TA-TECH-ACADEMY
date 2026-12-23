@@ -33,8 +33,10 @@ async function startServer() {
     registerSeo(app, distPath);
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`TA TECH Academy Server running on http://0.0.0.0:${PORT}`);
+  // Production đứng sau Nginx: chỉ nghe trong máy, để không ai gọi thẳng cổng này né giới hạn theo IP.
+  const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
+  app.listen(PORT, HOST, () => {
+    console.log(`TA TECH Academy Server running on http://${HOST}:${PORT}`);
   });
 }
 

@@ -56,7 +56,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (data.success && data.user) {
           setUser(data.user);
           setToken(storedToken);
-        } else {
+        } else if (res.status === 401 || res.status === 404) {
+          // Chỉ bỏ phiên khi máy chủ nói phiên không còn hợp lệ; lỗi 5xx tạm thời thì giữ lại
           localStorage.removeItem('ta_auth_token');
           setUser(null);
           setToken(null);

@@ -158,3 +158,23 @@ Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.inf
 - **Không đổi `AUTH_SALT`** trên máy đang chạy: tài khoản tạo theo kiểu cũ sẽ không đăng nhập được.
 - Chỉ chạy 1 tiến trình PM2 (`instances: 1`), vì dữ liệu lưu bằng file.
 - Sau lần cập nhật có LMS, mọi người phải đăng nhập lại một lần.
+
+### Nâng cấp lên bản có LMS (làm 1 lần, cho VPS đang chạy bản cũ)
+
+Script deploy cũ trên VPS chưa biết sao lưu `data/`, nên lần đầu hãy lấy script mới rồi chạy. Đứng trong thư mục dự án:
+
+```bash
+cp -a data ~/data-truoc-nang-cap
+```
+
+```bash
+git fetch origin main && git show origin/main:deploy-server.sh > /tmp/deploy-ta.sh && bash /tmp/deploy-ta.sh
+```
+
+Nếu sau đó **admin không đăng nhập được** (bản cũ có thể đã băm mật khẩu bằng salt mặc định), đặt lại mật khẩu:
+
+```bash
+pm2 stop tuananhtinhoc-academy; npx tsx scripts/reset-admin-password.ts; pm2 start tuananhtinhoc-academy
+```
+
+Production giờ chỉ nghe ở `127.0.0.1` sau Nginx. Cần mở ra ngoài (ví dụ chạy trong Docker) thì đặt `HOST=0.0.0.0` trong `.env`.
