@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { usePage } from '../learn/head';
 import { HOME_META } from '../learn/meta';
 import { StudentProjects } from '../StudentProjects';
+import { AiGuidesSection } from './AiGuidesSection';
 import { CoursesSection } from './CoursesSection';
 import { FaqSection } from './FaqSection';
 import { FinalCta } from './FinalCta';
@@ -58,6 +59,7 @@ export const HomePage: React.FC<{ teaser?: React.ReactNode }> = ({ teaser }) => 
       {teaser ?? <LazyTeaser />}
       <StudentProjects />
       <TeacherSection />
+      <AiGuidesSection />
       <FaqSection />
       <FinalCta />
     </>

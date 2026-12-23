@@ -13,6 +13,7 @@ const LINKS = [
   { href: PATHS.docs, label: 'Tài liệu miễn phí' },
   { href: PATHS.learnOnline, label: 'Học online thế nào' },
   { href: '/#ve-thay', label: 'Về thầy' },
+  { href: '/#hoc-cung-ai', label: 'Học cùng AI' },
   { href: '/#hoi-dap', label: 'Hỏi đáp' },
 ] as const;
 
