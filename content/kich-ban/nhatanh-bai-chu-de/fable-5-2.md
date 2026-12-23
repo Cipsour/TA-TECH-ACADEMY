@@ -42,8 +42,8 @@
 ## 5. Checklist kiểm chứng AI
 
 - Đã tách điểm benchmark khỏi thử nghiệm của chính mình chưa?
-- **Ưu đãi gói Pro đã hết hạn (16/11/2026), hôm nay là 16/12/2026.** Kiểm tra lại gói và giá trước khi dạy.
-- Anthropic khuyên bắt đầu với Opus 5.5, chỉ lên Fable khi việc thật sự khó.
+- **Ưu đãi gói Pro đã hết hạn (16/11/2026).** Kiểm tra lại gói và giá trước khi dạy.
+- Nên bắt đầu với model rẻ hơn, chỉ lên Fable khi việc thật sự khó. (Cần kiểm chứng: khuyến nghị gốc nhắc Opus 5.5, nay là bản legacy.)
 
 ## 6. Ghi chú bản quyền
 

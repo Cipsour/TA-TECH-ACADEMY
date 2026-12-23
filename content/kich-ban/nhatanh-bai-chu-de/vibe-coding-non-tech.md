@@ -42,7 +42,7 @@
 - Đã duyệt kế hoạch trước khi viết code chưa?
 - Key và mật khẩu có nằm ngoài khung chat và GitHub không?
 - Quyền xem dữ liệu đã thử bằng hai tài khoản chưa?
-- **Mâu thuẫn về SUPABASE_SECRET_KEY:** chương 6 yêu cầu key này trong .env.local cho phần server; chương 9 khi lên Vercel ghi "không nhập secret key của Supabase". Đối chiếu tài liệu Supabase; không tự chọn phía nào.
+- **SUPABASE_SECRET_KEY (đã đối chiếu tài liệu Supabase, 23/12/2026):** secret key chỉ dùng ở phần server và không được gắn tiền tố `NEXT_PUBLIC_`; chỉ publishable key được đưa ra trình duyệt. Chương 6 đúng. Chương 9 cần sửa thành: chỉ nhập secret key trên Vercel khi app có phần server cần nó, dưới tên biến không có `NEXT_PUBLIC_`; app chỉ có giao diện thì không cần key này. Không bao giờ dán key vào chat hay commit lên GitHub. Key cũ `anon`/`service_role` đang được thay thế, kiểm tra trang Supabase trước khi dạy.
 - Giá Claude Pro và Vercel Pro đã kiểm tra chưa?
 
 ## 6. Ghi chú bản quyền

@@ -5,7 +5,7 @@
 - **Thời lượng:** khoảng 50 phút
 
 > **Bản THCS (đơn giản):**
-> - Claude có 4 cỡ, từ Haiku nhỏ và rẻ đến Fable lớn và đắt nhất.
+> - Claude có 4 cỡ, từ Haiku nhỏ và rẻ đến Fable lớn và đắt nhất. (Tên và phiên bản model thay đổi nhanh, cần kiểm chứng trên trang docs trước khi dạy.)
 > - Model lớn thường giỏi hơn nhưng tốn tiền hơn.
 > - Trước khi chọn, hỏi: việc này cần làm tốt đến đâu?
 
