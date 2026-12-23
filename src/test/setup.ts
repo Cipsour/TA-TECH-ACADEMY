@@ -3,6 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
 beforeEach(() => {
+  if (typeof window === 'undefined') return; // file test chạy môi trường node
   // jsdom không có các API này
   window.open = vi.fn(() => null) as unknown as typeof window.open;
   Element.prototype.scrollIntoView = vi.fn();
@@ -19,6 +20,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  if (typeof window === 'undefined') return;
   cleanup();
   document.body.style.overflow = '';
   vi.useRealTimers();

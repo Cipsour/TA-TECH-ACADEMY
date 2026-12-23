@@ -1,8 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { Client } from 'ssh2';
+
+// Thông tin đăng nhập lấy từ biến môi trường, KHÔNG ghi vào mã nguồn. Chỉ dùng SSH key, không dùng mật khẩu.
+const host = process.env.VPS_HOST;
+const username = process.env.VPS_USER;
+const keyPath = process.env.VPS_SSH_KEY_PATH;
+if (!host || !username || !keyPath) {
+  console.error('Thiếu VPS_HOST, VPS_USER hoặc VPS_SSH_KEY_PATH.');
+  process.exit(1);
+}
 
 const conn = new Client();
 
-console.log('Connecting to VPS 14.225.46.204 via SSH...');
+console.log('Connecting to VPS via SSH...');
 
 conn.on('ready', () => {
   console.log('>>> SSH Connection Successful!');
@@ -28,9 +38,9 @@ conn.on('ready', () => {
 }).on('error', (err) => {
   console.error('>>> SSH Connection Error:', err);
 }).connect({
-  host: '14.225.46.204',
+  host,
   port: 22,
-  username: 'root',
-  password: '1Sonline@2026@',
+  username,
+  privateKey: readFileSync(keyPath),
   readyTimeout: 20000
 });

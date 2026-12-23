@@ -5,6 +5,9 @@ import { AI_SOURCES } from '../../data/ai/sources';
 import type { AiLesson, AiLevelFilter } from '../../data/ai/types';
 import { buildAiHash, exercisesFor, lessonsForLevel, lessonStatus, parseAiHash, type LessonStatus } from '../../lib/aiCatalog';
 import { useAiProgress } from '../../hooks/useAiProgress';
+import { PATHS } from '../../lib/router';
+import { buttonClass } from '../ui/Button';
+import { Link } from '../ui/Link';
 import { Section } from '../ui/Section';
 import { CopyButton } from './ai/CopyPrompt';
 import { ExercisePanel } from './ai/ExercisePanel';
@@ -195,6 +198,9 @@ export const AiGuidesSection: React.FC = () => {
         </div>
         <SourcesList sources={AI_SOURCES} />
         <p className="mt-4 text-sm text-ink-muted">Tiến độ được lưu ngay trên trình duyệt này, không gửi đi đâu.</p>
+      </div>
+      <div className="mt-6">
+        <Link href={PATHS.aiLibrary} className={buttonClass('outline', 'lg')}>Học thêm: thư viện 48 bài ngắn</Link>
       </div>
     </Section>
   );

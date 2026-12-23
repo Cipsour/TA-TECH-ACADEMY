@@ -158,3 +158,113 @@
     color: var(--color-ink-muted);
   }
 }
+
+/* =========================================================
+   Nội dung Markdown (tài liệu, đề bài, nhận xét)
+   ========================================================= */
+@layer components {
+  .prose-ta {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--color-ink-soft);
+    overflow-wrap: break-word;
+    /* Màu cú pháp – đo trên nền paper-sunken, đều ≥ 4.5:1 */
+    --tok-kw: #1e40af;
+    --tok-str: #166534;
+    --tok-num: #9a3412;
+    --tok-com: #4a5568;
+  }
+  [data-theme="dark"] .prose-ta {
+    --tok-kw: #93c5fd;
+    --tok-str: #86efac;
+    --tok-num: #fdba74;
+    --tok-com: #9eabbc;
+  }
+  .prose-ta > :first-child { margin-top: 0; }
+  .prose-ta > :last-child { margin-bottom: 0; }
+  .prose-ta :is(p, ul, ol, blockquote, .table-scroll, .code-block, details.answer) { margin-block: 1rem; }
+  .prose-ta :is(h1, h2, h3, h4) { color: var(--color-ink); line-height: 1.25; font-weight: 600; text-wrap: balance; scroll-margin-top: 5rem; }
+  .prose-ta :is(h1, h2) { font-family: var(--font-display); font-size: 1.625rem; margin: 2.75rem 0 0.875rem; }
+  .prose-ta h3 { font-size: 1.25rem; margin: 2rem 0 0.625rem; }
+  .prose-ta h4 { font-size: 1.0625rem; margin: 1.5rem 0 0.5rem; }
+  .prose-ta :is(strong, th) { color: var(--color-ink); font-weight: 600; }
+  .prose-ta a { color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-ta ul { list-style: disc; padding-left: 1.375rem; }
+  .prose-ta ol { list-style: decimal; padding-left: 1.625rem; }
+  .prose-ta li { margin-block: 0.375rem; }
+  .prose-ta li > :is(ul, ol, p) { margin-block: 0.375rem; }
+  .prose-ta li::marker { color: var(--color-ink-muted); }
+  .prose-ta li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.375rem; }
+  .prose-ta input[type="checkbox"] { width: 1.125rem; height: 1.125rem; margin-right: 0.5rem; vertical-align: -0.15em; }
+  .prose-ta blockquote { border-left: 3px solid var(--color-accent); background: var(--color-accent-soft); border-radius: 0 14px 14px 0; padding: 0.875rem 1.125rem; color: var(--color-ink); }
+  .prose-ta blockquote > :first-child { margin-top: 0; }
+  .prose-ta blockquote > :last-child { margin-bottom: 0; }
+  .prose-ta hr { border: 0; border-top: 1px solid var(--color-rule); margin-block: 2.5rem; }
+  .prose-ta img { max-width: 100%; height: auto; border-radius: 14px; }
+
+  .prose-ta :not(pre) > code { font-family: var(--font-mono); font-size: 0.92em; background: var(--color-paper-sunken); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: 6px; padding: 0.08em 0.35em; overflow-wrap: anywhere; }
+  [data-theme="dark"] .prose-ta :not(pre) > code { background: #13294a; }
+
+  .prose-ta .code-block { border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-paper-sunken); overflow: hidden; }
+  .prose-ta .code-block figcaption { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; padding-left: 1rem; border-bottom: 1px solid var(--color-rule); font-size: 1rem; font-weight: 600; color: var(--color-ink-muted); }
+  .prose-ta .code-label { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .prose-ta .code-copy { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 1rem; font-weight: 600; color: var(--color-accent-ink); cursor: pointer; border-radius: 0 13px 0 0; }
+  .prose-ta .code-copy:hover { background: var(--color-accent-soft); }
+  .prose-ta pre { overflow-x: auto; margin: 0; padding: 0.875rem 1rem 1rem; font-family: var(--font-mono); font-size: 1rem; line-height: 1.6; color: var(--color-ink); tab-size: 4; }
+  .prose-ta pre code { font: inherit; }
+  .prose-ta :is(pre, .table-scroll):focus-visible { outline-offset: -3px; }
+  .prose-ta .code-block.is-output { background: var(--color-card); border-style: dashed; border-color: var(--color-control); }
+  .prose-ta .code-block.is-error { border-color: var(--color-warn); }
+  .prose-ta .code-block.is-error .code-label { color: var(--color-warn); }
+  [data-theme="light"] .prose-ta .code-block.is-error .code-label, :root:not([data-theme]) .prose-ta .code-block.is-error .code-label { color: #92400e; }
+  .prose-ta .tok-kw { color: var(--tok-kw); }
+  .prose-ta .tok-str { color: var(--tok-str); }
+  .prose-ta .tok-num { color: var(--tok-num); }
+  .prose-ta .tok-com { color: var(--tok-com); }
+
+  .prose-ta .table-scroll { overflow-x: auto; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-card); }
+  .prose-ta table { width: 100%; border-collapse: collapse; line-height: 1.5; }
+  .prose-ta :is(th, td) { padding: 0.625rem 0.875rem; text-align: left; vertical-align: top; min-width: 6rem; overflow-wrap: normal; }
+  .prose-ta :is(th, td):first-child { min-width: 2.5rem; }
+  .prose-ta th { background: var(--color-paper-sunken); }
+  .prose-ta tr + tr :is(td, th), .prose-ta tbody tr td { border-top: 1px solid var(--color-rule); }
+  .prose-ta :is(td, th) > code { white-space: nowrap; }
+
+  .prose-ta details.answer { border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-card); padding-inline: 1.125rem; }
+  .prose-ta details.answer > summary { min-height: 3rem; padding-block: 0.75rem; font-weight: 600; color: var(--color-accent-ink); cursor: pointer; }
+  .prose-ta details.answer[open] { padding-bottom: 0.5rem; }
+
+  /* Focus do chương trình đặt vào tiêu đề trang: không cần viền */
+  h1[tabindex="-1"]:focus { outline: none; }
+}
+
+@keyframes ta-frame-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* =========================================================
+   In ra giấy: chữ đen nền trắng, bỏ menu/nút, không cắt đôi một buổi
+   ========================================================= */
+@media print {
+  @page { margin: 14mm; }
+  :root, [data-theme="dark"] {
+    color-scheme: light;
+    --color-paper: #fff;
+    --color-paper-sunken: #f4f4f4;
+    --color-card: #fff;
+    --color-ink: #000;
+    --color-ink-soft: #1a1a1a;
+    --color-ink-muted: #444;
+    --color-rule: #ccc;
+    --color-accent-ink: #1e40af;
+    --color-accent-soft: #f4f4f4;
+    --color-highlight: transparent;
+  }
+  html { font-size: 12px; }
+  .no-print, [role="status"], button.fixed { display: none !important; }
+  main { min-height: 0 !important; }
+  details::details-content { content-visibility: visible; display: block; block-size: auto; opacity: 1; }
+  .track-session, .code-block, tr, h1, h2, h3, h4 { break-inside: avoid; }
+  h1, h2, h3, h4, summary { break-after: avoid; }
+  .prose-ta pre { white-space: pre-wrap; }
+}

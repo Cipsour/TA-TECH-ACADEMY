@@ -44,7 +44,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin
       setError(res.error || 'Đăng nhập thất bại.');
       return;
     }
-    onLoginSuccess?.(res.role === 'ADMIN' ? 'ADMIN' : 'STUDENT');
+    onLoginSuccess?.(res.role === 'STUDENT' ? 'STUDENT' : 'ADMIN'); // TEACHER cũng vào khu quản trị
     onClose();
   };
 
@@ -69,7 +69,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin
         <button type="submit" disabled={loading} className={buttonClass('primary', 'lg', true)}>
           {loading ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
-        <p className="text-sm text-ink-muted text-center">Chưa có tài khoản học viên? Thầy sẽ cấp sau khi con vào lớp.</p>
+        <p className="text-ink-muted text-center">Chưa có tài khoản? Thầy cấp khi học viên vào lớp. Quên mật khẩu thì nhắn Zalo cho thầy đặt lại.</p>
       </form>
     </Modal>
   );
