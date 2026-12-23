@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Search } from 'lucide-react';
 import { chapterOf, chapters, levelName, library, searchLessons } from '../../content/ai/library';
-import { useAiProgress } from '../../lib/aiProgress';
+import { useAiLibraryProgress } from '../../lib/aiLibraryProgress';
 import { PATHS } from '../../lib/router';
 import { usePage } from '../learn/head';
 import { AI_LIBRARY_META } from '../learn/meta';
@@ -13,7 +13,7 @@ const LEVELS = ['6', '8', '10', 'SV'].map((id) => ({ id, label: levelName(id) })
 
 export const AiLibraryPage: React.FC = () => {
   usePage(AI_LIBRARY_META);
-  const { done } = useAiProgress();
+  const { done } = useAiLibraryProgress();
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -40,6 +40,7 @@ export const AiLibraryPage: React.FC = () => {
         <Link href={PATHS.aiLesson(next?.id ?? 1)} className={buttonClass('primary', 'lg')}>
           {!next ? 'Ôn lại từ đầu' : done.length > 0 ? `Học tiếp bài ${next.id}` : 'Bắt đầu bài 1'} <ArrowRight className="w-5 h-5" aria-hidden="true" />
         </Link>
+        <Link href="/#hoc-cung-ai" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">Mới bắt đầu? Xem lộ trình 12 bài</Link>
         {done.length > 0 && (
           <div className="min-w-0 basis-64">
             <p id="tien-do-ai" className="text-ink-soft">Đã xong {done.length}/{library.length} bài trên trình duyệt này</p>

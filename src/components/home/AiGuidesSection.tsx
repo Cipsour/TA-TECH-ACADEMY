@@ -1,112 +1,207 @@
-import React, { useState } from 'react';
-import { Check, Copy, ShieldCheck } from 'lucide-react';
-import { AI_GUIDES, type AiAudience, type AiGuide } from '../../data/aiGuides';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, ChevronDown, Link2, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { AI_LESSONS } from '../../data/ai/lessons';
+import { AI_SOURCES } from '../../data/ai/sources';
+import type { AiLesson, AiLevelFilter } from '../../data/ai/types';
+import { buildAiHash, exercisesFor, lessonsForLevel, lessonStatus, parseAiHash, type LessonStatus } from '../../lib/aiCatalog';
+import { useAiProgress } from '../../hooks/useAiProgress';
 import { PATHS } from '../../lib/router';
 import { buttonClass } from '../ui/Button';
 import { Link } from '../ui/Link';
 import { Section } from '../ui/Section';
+import { CopyButton } from './ai/CopyPrompt';
+import { ExercisePanel } from './ai/ExercisePanel';
+import { LevelTabs } from './ai/LevelTabs';
+import { SourcesList } from './ai/SourcesList';
 
-type Filter = 'Tất cả' | AiAudience;
-const FILTERS: readonly Filter[] = ['Tất cả', 'THCS', 'THPT', 'Sinh viên'];
+const STATUS_LABEL: Readonly<Record<LessonStatus, string>> = { 'chua-hoc': 'Chưa học', 'dang-lam': 'Đang làm', 'da-xong': 'Đã xong' };
+const LESSON_IDS: ReadonlySet<string> = new Set(AI_LESSONS.map((l) => l.id));
 
-export function filterGuides(guides: readonly AiGuide[], f: Filter): readonly AiGuide[] {
-  return f === 'Tất cả' ? guides : guides.filter((g) => g.audience.includes(f));
+/** Giữ để các nơi khác (và test cũ) vẫn lọc được bài theo cấp. */
+export function filterGuides(guides: readonly AiLesson[], f: AiLevelFilter): readonly AiLesson[] {
+  return lessonsForLevel(guides, f);
 }
 
-const CopyPrompt: React.FC<{ text: string }> = ({ text }) => {
-  const [done, setDone] = useState(false);
-  const copy = async () => {
+export const AiGuidesSection: React.FC = () => {
+  const [level, setLevel] = useState<AiLevelFilter>('Tất cả');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState<string | null>(null);
+  const { progress, persisted, saveExercise, markRead } = useAiProgress(LESSON_IDS);
+
+  const applyHash = useCallback(() => {
+    const t = parseAiHash(window.location.hash, AI_LESSONS);
+    if (!t) return;
+    setLevel(t.level);
+    if (t.lessonId) {
+      setOpenId(t.lessonId);
+      window.setTimeout(() => {
+        const el = document.getElementById(`ai-lesson-${t.lessonId}`);
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }, 0);
+    }
+  }, []);
+
+  useEffect(() => {
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [applyHash]);
+
+  const syncHash = (lv: AiLevelFilter, id: string | null) => {
     try {
-      await navigator.clipboard.writeText(text);
-      setDone(true);
-      window.setTimeout(() => setDone(false), 2000);
+      window.history.replaceState(null, '', buildAiHash(lv, id));
     } catch {
-      setDone(false);
+      /* môi trường chặn history: bỏ qua */
     }
   };
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-rule bg-card px-4 font-semibold text-accent-ink hover:bg-paper-sunken cursor-pointer"
-    >
-      {done ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-      {done ? 'Đã chép' : 'Chép prompt mẫu'}
-    </button>
-  );
-};
 
-export const AiGuidesSection: React.FC = () => {
-  const [filter, setFilter] = useState<Filter>('Tất cả');
-  const list = filterGuides(AI_GUIDES, filter);
+  const list = useMemo(() => lessonsForLevel(AI_LESSONS, level), [level]);
+  const doneCount = list.filter((l) => lessonStatus(l, level, progress) === 'da-xong').length;
+
+  const copyLink = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}${buildAiHash(level, id)}`);
+      setLinkCopied(id);
+      window.setTimeout(() => setLinkCopied(null), 2000);
+    } catch {
+      setLinkCopied(null);
+    }
+  };
+
   return (
     <Section
       id="hoc-cung-ai"
       eyebrow="Miễn phí"
       title="Học cùng AI, nhưng vẫn tự nghĩ"
       highlight="tự nghĩ"
-      intro="Hướng dẫn ngắn cho học sinh và sinh viên: dùng AI hiệu quả và biết kiểm tra câu trả lời của nó."
+      intro="Lộ trình ngắn cho từng cấp: học cách dùng AI, làm bài tập nhỏ và tự chấm. Tiến độ chỉ lưu trên máy bạn."
     >
-      <div role="group" aria-label="Lọc theo đối tượng" className="mb-6 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={`min-h-11 rounded-full border px-4 font-semibold cursor-pointer ${
-              filter === f ? 'border-ink bg-ink text-paper' : 'border-rule bg-card text-ink hover:bg-paper-sunken'
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-3 max-w-[900px]">
-        {list.map((g) => (
-          <details key={g.id} className="group rounded-[14px] border border-rule bg-card">
-            <summary className="flex min-h-16 cursor-pointer list-none flex-col gap-1 px-5 py-3 [&::-webkit-details-marker]:hidden">
-              <span className="text-lg font-semibold text-ink">{g.title}</span>
-              <span className="text-sm text-ink-muted">
-                {g.audience.join(' · ')} · {g.minutes} phút
-              </span>
-            </summary>
-            <div className="px-5 pb-5 grid gap-4 text-ink-soft leading-relaxed">
-              <p>{g.summary}</p>
-              <ol className="list-decimal pl-5 grid gap-1">
-                {g.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-              <blockquote className="rounded-[10px] bg-paper-sunken p-4 text-ink">{g.prompt}</blockquote>
-              <div>
-                <CopyPrompt text={g.prompt} />
+      <p className="mb-6 flex max-w-[900px] items-start gap-2 rounded-[12px] border border-rule bg-card p-4 text-ink-soft">
+        <TriangleAlert className="mt-0.5 w-5 h-5 shrink-0 text-accent-ink" aria-hidden="true" />
+        <span>
+          Mỗi công cụ AI có giới hạn độ tuổi riêng (thường từ 13 hoặc 18 tuổi). Học sinh nhỏ tuổi nên làm cùng bố mẹ hoặc thầy cô và dùng tài khoản do người lớn quản lý. Không nhập tên thật, địa chỉ, số điện thoại.
+        </span>
+      </p>
+
+      <LevelTabs
+        value={level}
+        onChange={(v) => {
+          setLevel(v);
+          setOpenId(null);
+          syncHash(v, null);
+        }}
+      />
+
+      <div id="ai-panel" role="tabpanel" aria-label="Danh sách bài" className="max-w-[900px] pb-24 sm:pb-0">
+        <p className="mb-3 font-semibold text-ink" aria-live="polite">
+          Đã xong {doneCount}/{list.length} bài
+        </p>
+        {!persisted && (
+          <p role="status" className="mb-3 text-ink-muted">
+            Không lưu được tiến độ trên trình duyệt này. Bạn vẫn làm bài bình thường.
+          </p>
+        )}
+        <div className="grid gap-3">
+          {list.map((g) => {
+            const open = openId === g.id;
+            const status = lessonStatus(g, level, progress);
+            const exs = exercisesFor(g, level);
+            const sources = AI_SOURCES.filter((s) => g.sourceIds.includes(s.id));
+            return (
+              <div key={g.id} id={`ai-lesson-${g.id}`} className="rounded-[14px] border border-rule bg-card scroll-mt-24">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`ai-body-${g.id}`}
+                    onClick={() => {
+                      const next = open ? null : g.id;
+                      setOpenId(next);
+                      syncHash(level, next);
+                    }}
+                    className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-left"
+                  >
+                    <span className="flex flex-col gap-1">
+                      <span className="text-lg font-semibold text-ink">{g.title}</span>
+                      <span className="text-sm text-ink-muted">
+                        {g.levels.join(' · ')} · {g.minutes} phút{exs.length > 0 ? ` · ${exs.length} bài tập` : ''}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-ink-soft">
+                      {status === 'da-xong' && <CheckCircle2 className="w-5 h-5 text-accent-ink" aria-hidden="true" />}
+                      {STATUS_LABEL[status]}
+                      <ChevronDown className={`w-5 h-5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    </span>
+                  </button>
+                </h3>
+                {open && (
+                  <div id={`ai-body-${g.id}`} className="px-5 pb-5 grid gap-4 text-ink-soft leading-relaxed">
+                    <p>{g.summary}</p>
+                    <ol className="list-decimal pl-5 grid gap-1">
+                      {g.steps.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ol>
+                    <blockquote className="rounded-[10px] bg-paper-sunken p-4 text-ink">{g.prompt}</blockquote>
+                    <div className="flex flex-wrap gap-2">
+                      <CopyButton text={g.prompt} label="Chép prompt mẫu" />
+                      <button
+                        type="button"
+                        onClick={() => copyLink(g.id)}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-rule bg-card px-4 font-semibold text-accent-ink hover:bg-paper-sunken cursor-pointer"
+                      >
+                        <Link2 className="w-4 h-4" aria-hidden="true" />
+                        {linkCopied === g.id ? 'Đã chép link' : 'Chép link bài này'}
+                      </button>
+                    </div>
+                    <p className="font-semibold text-ink">Tự hỏi: {g.thinkFirst}</p>
+                    <div>
+                      <p className="flex items-center gap-2 font-semibold text-ink">
+                        <ShieldCheck className="w-5 h-5 text-accent-ink" aria-hidden="true" /> Kiểm chứng trước khi tin
+                      </p>
+                      <ul className="mt-1 list-disc pl-5">
+                        {g.verify.map((v) => (
+                          <li key={v}>{v}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    {exs.map((e) => (
+                      <ExercisePanel
+                        key={`${level}-${e.id}`}
+                        exercise={e}
+                        saved={progress.lessons[g.id]?.exercises[e.id]}
+                        onSave={(rec) => saveExercise(g.id, e.id, rec)}
+                      />
+                    ))}
+                    {exs.length === 0 && (
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
+                        <input
+                          type="checkbox"
+                          checked={progress.lessons[g.id]?.read === true}
+                          onChange={(ev) => markRead(g.id, ev.target.checked)}
+                          className="h-5 w-5"
+                        />
+                        Mình đã đọc và thử bài này
+                      </label>
+                    )}
+                    {sources.length > 0 && (
+                      <p className="text-sm text-ink-muted">
+                        Tham khảo thêm: {sources.map((s) => s.publisher).filter((p, i, a) => a.indexOf(p) === i).join(', ')}. Xem mục Nguồn tham khảo bên dưới.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
-              <p className="font-semibold text-ink">Tự hỏi: {g.thinkFirst}</p>
-              <div>
-                <p className="flex items-center gap-2 font-semibold text-ink">
-                  <ShieldCheck className="w-5 h-5 text-accent-ink" aria-hidden="true" /> Kiểm chứng trước khi tin
-                </p>
-                <ul className="mt-1 list-disc pl-5">
-                  {g.verify.map((v) => (
-                    <li key={v}>{v}</li>
-                  ))}
-                </ul>
-              </div>
-              <p>
-                Học sâu hơn:{' '}
-                {g.related.map((id, i) => (
-                  <React.Fragment key={id}>
-                    {i > 0 && ', '}
-                    <Link href={PATHS.aiLesson(id)} className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">bài {id}</Link>
-                  </React.Fragment>
-                ))}
-              </p>
-            </div>
-          </details>
-        ))}
+            );
+          })}
+        </div>
+        <SourcesList sources={AI_SOURCES} />
+        <p className="mt-4 text-sm text-ink-muted">Tiến độ được lưu ngay trên trình duyệt này, không gửi đi đâu.</p>
       </div>
-      <div className="mt-6"><Link href={PATHS.aiLibrary} className={buttonClass('outline', 'lg')}>Xem đủ 48 bài Học cùng AI</Link></div>
+      <div className="mt-6">
+        <Link href={PATHS.aiLibrary} className={buttonClass('outline', 'lg')}>Học thêm: thư viện 48 bài ngắn</Link>
+      </div>
     </Section>
   );
 };

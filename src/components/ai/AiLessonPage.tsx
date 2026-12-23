@@ -5,7 +5,7 @@ import { lessons } from '../../content/ai/lessons';
 import { chapterOf, chapters, lessonBySlug, levelName, library, type LessonInfo } from '../../content/ai/library';
 import { scenes } from '../../content/ai/scenes';
 import { sources } from '../../content/ai/sources';
-import { useAiProgress } from '../../lib/aiProgress';
+import { useAiLibraryProgress } from '../../lib/aiLibraryProgress';
 import { copyText } from '../../lib/lms/clipboard';
 import { PATHS, aiLessonSlug } from '../../lib/router';
 import { usePage } from '../learn/head';
@@ -47,7 +47,7 @@ const Lesson: React.FC<{ info: LessonInfo }> = ({ info }) => {
   const { id } = info;
   const a = lessons[id]!;
   const scene = scenes[id];
-  const { done, saved, complete } = useAiProgress();
+  const { done, saved, complete } = useAiLibraryProgress();
   const [choice, setChoice] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [reveal, setReveal] = useState(false);

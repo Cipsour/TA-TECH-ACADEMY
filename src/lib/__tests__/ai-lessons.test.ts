@@ -4,7 +4,6 @@ import { lessons } from '../../content/ai/lessons';
 import { chapterOf, chapters, lessonBySlug, library, searchLessons } from '../../content/ai/library';
 import { SCENE_FRAME_MAX, SCENE_FRAME_MIN, sceneIds, scenes } from '../../content/ai/scenes';
 import { sources } from '../../content/ai/sources';
-import { AI_GUIDES } from '../../data/aiGuides';
 import { PATHS, aiLessonSlug, parseRoute } from '../router';
 
 describe('48 bài Học cùng AI', () => {
@@ -34,12 +33,11 @@ describe('48 bài Học cùng AI', () => {
     expect(searchLessons('', 'SV', '6').map((l) => l.id)).toEqual([43, 45, 47]);
     expect(searchLessons('khong-co-bai-nay', '', '')).toEqual([]);
   });
-  it('đường dẫn và liên kết từ hướng dẫn nhanh đều có thật', () => {
+  it('mỗi bài có đường dẫn riêng', () => {
     for (const l of library) {
       expect(parseRoute(PATHS.aiLesson(l.id))).toEqual({ page: 'ai-lesson', slug: aiLessonSlug(l.id) });
       expect(lessonBySlug(aiLessonSlug(l.id))).toBe(l);
     }
     for (const s of ['bai-49', 'bai-1', 'bai-00']) expect(lessonBySlug(s)).toBeUndefined();
-    for (const id of AI_GUIDES.flatMap((g) => g.related)) expect(library.some((l) => l.id === id)).toBe(true);
   });
 });

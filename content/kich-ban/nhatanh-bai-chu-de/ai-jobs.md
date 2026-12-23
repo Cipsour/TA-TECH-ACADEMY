@@ -35,5 +35,5 @@ Bước kiểm chứng: (1) sửa chỗ AI hiểu sai trong bảng; (2) giao th�
 
 ## 6. Ghi chú bản quyền
 - Viết lại bằng lời riêng; các nghiên cứu được nêu tên để người học tự tra cứu.
-- Cần kiểm chứng: 785 nghề, 200.000 cuộc hội thoại, 67%, 98%, 19% (Stanford), khoảng 800.000 người (ILO), 75% và 27% đến 9% (Anthropic), 700 nhân viên.
-- Bài ghi kiểm tra cuối 2/11/2026, đã hơn 6 tuần; cần đối chiếu lại với bản gốc.
+- Cần kiểm chứng: 785 nghề, 200.000 cuộc hội thoại, 67%, 98%, 19% (Stanford; bản gốc 2025 ghi 13%, bản cập nhật 8/2026 khoảng 11%, nên ghi theo bản mới), khoảng 800.000 người (ILO), 75% và 27% đến 9% (Anthropic), 700 nhân viên.
+- Bài ghi kiểm tra cuối 2/11/2026, đã hơn 7 tuần tính đến 23/12/2026; cần đối chiếu lại với bản gốc.
