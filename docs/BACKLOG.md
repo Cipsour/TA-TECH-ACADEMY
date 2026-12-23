@@ -7,6 +7,7 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 |---|---|---|---|
 | A1 | Đổi mật khẩu root VPS, chuyển sang SSH key, tắt đăng nhập bằng mật khẩu | Thầy | `ssh` bằng mật khẩu bị từ chối |
 | A2 | Cập nhật Nginx (`client_max_body_size`, gzip) theo `nginx.conf.example` | Thầy | Nộp được file 8 MB |
+| A2b | Nâng cấp VPS theo mục "Nâng cấp lên bản có LMS" trong `DEPLOYMENT_GUIDE.md`, đặt lại mật khẩu admin | Thầy | Đăng nhập được `/quan-tri`, dữ liệu cũ còn đủ |
 | A3 | Sao lưu tự động `data/` mỗi ngày ra ngoài VPS, thử khôi phục 1 lần | Thầy + Code | Có bản sao hôm qua và khôi phục được |
 | A4 | Đọc duyệt 13 lộ trình, đặc biệt các lộ trình "nhận dạy theo yêu cầu" | Thầy | Bỏ lộ trình không muốn nhận |
 | A5 | Đối chiếu dữ kiện AP CSP, IGCSE 0478 với PDF đề cương gốc | Thầy | Đúng năm thi |
