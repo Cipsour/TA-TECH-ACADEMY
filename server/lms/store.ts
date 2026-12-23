@@ -3,11 +3,15 @@ import path from 'path';
 import type { Assignment, ClassSession, LmsClass, Submission } from '../../src/lib/lms/contract';
 import { createQueue, readRecords, writeRecords } from './jsonFile';
 
+/** Mã phụ huynh: chỉ lưu hash, mỗi học viên tối đa 1 mã. */
+export interface ParentAccess { /** = id học viên */ id: string; codeHash: string; createdAt: string }
+
 export interface LmsData {
   classes: LmsClass[];
   sessions: ClassSession[];
   assignments: Assignment[];
   submissions: Submission[];
+  parentAccess: ParentAccess[];
 }
 
 export interface LmsStore {
@@ -19,7 +23,7 @@ export interface LmsStore {
   removeUploads(fileIds: readonly string[]): Promise<void>;
 }
 
-const COLLECTIONS = ['classes', 'sessions', 'assignments', 'submissions'] as const;
+const COLLECTIONS = ['classes', 'sessions', 'assignments', 'submissions', 'parentAccess'] as const;
 
 export function createLmsStore(dataDir: string): LmsStore {
   const root = path.resolve(dataDir);
@@ -28,13 +32,14 @@ export function createLmsStore(dataDir: string): LmsStore {
   const enqueue = createQueue();
 
   const read = async (): Promise<LmsData> => {
-    const [classes, sessions, assignments, submissions] = await Promise.all([
+    const [classes, sessions, assignments, submissions, parentAccess] = await Promise.all([
       readRecords<LmsClass>(fileOf('classes')),
       readRecords<ClassSession>(fileOf('sessions')),
       readRecords<Assignment>(fileOf('assignments')),
       readRecords<Submission>(fileOf('submissions')),
+      readRecords<ParentAccess>(fileOf('parentAccess')),
     ]);
-    return { classes: classes ?? [], sessions: sessions ?? [], assignments: assignments ?? [], submissions: submissions ?? [] };
+    return { classes: classes ?? [], sessions: sessions ?? [], assignments: assignments ?? [], submissions: submissions ?? [], parentAccess: parentAccess ?? [] };
   };
 
   const uploadPath = (fileId: string) => path.join(uploadsDir, path.basename(fileId));

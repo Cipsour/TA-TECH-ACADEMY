@@ -6,8 +6,8 @@ import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import { z } from 'zod';
 import {
-  LMS_LIMITS, assignmentSchema, changePasswordSchema, classSchema, createStudentSchema, gradeSchema, sessionSchema, submissionSchema,
-  type Assignment, type ClassDetail, type ClassSession, type LmsClass, type LmsStudent, type StudentOverview, type Submission,
+  LMS_LIMITS, assignmentSchema, changePasswordSchema, classSchema, createStudentSchema, gradeSchema, parentLookupSchema, sessionSchema, submissionSchema,
+  type Assignment, type ClassDetail, type ClassSession, type LmsClass, type LmsStudent, type ParentReport, type StudentOverview, type Submission,
   type SubmissionFile, type SubmissionWithContext,
 } from '../../src/lib/lms/contract';
 import { createUser, findUserById, getAllUsers, updatePassword, type User, type UserRole } from '../db';
@@ -90,6 +90,32 @@ function studentClassDetail(data: LmsData, cls: LmsClass, studentId: string): Cl
   };
 }
 
+/** Mã ngẫu nhiên ~59 bit nên SHA-256 là đủ, không cần scrypt. */
+const hashParentCode = (code: string) => crypto.createHash('sha256').update(code).digest('hex');
+
+function parentReport(data: LmsData, user: SafeUser): ParentReport {
+  const classes = data.classes
+    .filter((c) => c.studentIds.includes(user.id))
+    .sort((a, b) => a.status.localeCompare(b.status) || b.createdAt.localeCompare(a.createdAt))
+    .map((c) => {
+      const detail = studentClassDetail(data, c, user.id);
+      return {
+        name: c.name,
+        schedule: c.schedule,
+        status: c.status,
+        sessions: detail.sessions.map((s) => ({ number: s.number, date: s.date, title: s.title, attendance: s.attendance[user.id] ?? null })),
+        assignments: detail.assignments.map((a) => {
+          const s = detail.submissions.find((x) => x.assignmentId === a.id);
+          return {
+            title: a.title, dueAt: a.dueAt, maxScore: a.maxScore,
+            status: s?.status ?? ('missing' as const), isLate: s?.isLate ?? false, score: s?.score ?? null, feedback: s?.feedback ?? '',
+          };
+        }),
+      };
+    });
+  return { studentName: user.name, classes };
+}
+
 /** Lấy bài tập học viên được phép nộp; dùng cả trước khi nhận file và lại lần nữa khi ghi. */
 function submittable(data: LmsData, assignmentId: string, studentId: string) {
   const assignment = must(data.assignments.find((a) => a.id === assignmentId), 'bài tập');
@@ -149,11 +175,12 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
   }));
 
   router.get('/students', staff, wrap(async (_req, res) => {
-    const [users, { classes }] = await Promise.all([getAllUsers(), store.read()]);
+    const [users, { classes, parentAccess }] = await Promise.all([getAllUsers(), store.read()]);
+    const codeAt = new Map(parentAccess.map((p) => [p.id, p.createdAt]));
     const students = users
       .filter((u) => u.role === 'STUDENT')
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((u) => toStudent(u, classes));
+      .map((u) => ({ ...toStudent(u, classes), ...(codeAt.has(u.id) ? { parentCodeAt: codeAt.get(u.id) } : {}) }));
     res.json({ success: true, students });
   }));
 
@@ -175,6 +202,37 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
     const temporaryPassword = generateTemporaryPassword();
     await updatePassword(user.id, temporaryPassword);
     res.json({ success: true, temporaryPassword });
+  }));
+
+  /* Phụ huynh */
+
+  router.post('/students/:id/parent-code', staff, wrap(async (req, res) => {
+    const user = await findUserById(req.params.id);
+    if (user?.role !== 'STUDENT') throw notFound('học viên');
+    const code = generateTemporaryPassword();
+    const codeHash = hashParentCode(parse(parentLookupSchema, { code }).code);
+    await store.mutate((data) => {
+      data.parentAccess = [...data.parentAccess.filter((p) => p.id !== user.id), { id: user.id, codeHash, createdAt: now() }];
+    });
+    res.status(201).json({ success: true, code });
+  }));
+
+  router.delete('/students/:id/parent-code', staff, wrap(async (req, res) => {
+    await store.mutate((data) => {
+      data.parentAccess = data.parentAccess.filter((p) => p.id !== req.params.id);
+    });
+    res.json({ success: true });
+  }));
+
+  // Không đăng nhập: giới hạn số lần nhập sai theo IP nằm ở server/app.ts
+  router.post('/parent/lookup', wrap(async (req, res) => {
+    const { code } = parse(parentLookupSchema, req.body);
+    const data = await store.read();
+    const codeHash = hashParentCode(code);
+    const access = data.parentAccess.find((p) => p.codeHash === codeHash);
+    const user = access ? await findUserById(access.id) : null;
+    if (user?.role !== 'STUDENT') throw new HttpError(404, 'Mã chưa đúng hoặc đã được thay. Kiểm tra lại tin nhắn của thầy.');
+    res.json({ success: true, report: parentReport(data, user) });
   }));
 
   /* Lớp học */

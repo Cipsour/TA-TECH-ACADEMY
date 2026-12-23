@@ -19,6 +19,10 @@ const DocsPage = lazyPage(() => import('./components/learn/DocsPage').then((m) =
 const DocPage = lazyPage(() => import('./components/learn/DocPage').then((m) => m.DocPage));
 const LearnOnlinePage = lazyPage(() => import('./components/learn/LearnOnlinePage').then((m) => m.LearnOnlinePage));
 
+const AiLibraryPage = lazyPage(() => import('./components/ai/AiLibraryPage').then((m) => m.AiLibraryPage));
+const AiLessonPage = lazyPage(() => import('./components/ai/AiLessonPage').then((m) => m.AiLessonPage));
+const ParentPage = lazyPage(() => import('./components/lms/ParentPage').then((m) => m.ParentPage));
+
 /** Nạp sẵn mã và nội dung của trang đầu tiên TRƯỚC khi React thay HTML tĩnh của máy chủ (xem main.tsx). */
 export async function preloadRoute(route: Route): Promise<void> {
   switch (route.page) {
@@ -26,6 +30,9 @@ export async function preloadRoute(route: Route): Promise<void> {
     case 'track': return TrackPage.preload();
     case 'docs': return DocsPage.preload();
     case 'learn-online': return LearnOnlinePage.preload();
+    case 'ai-library': return AiLibraryPage.preload();
+    case 'ai-lesson': return AiLessonPage.preload();
+    case 'parent': return ParentPage.preload();
     case 'doc':
       await Promise.all([DocPage.preload(), import('./components/learn/DocPage').then((m) => m.preload(route.slug))]);
   }
@@ -39,6 +46,9 @@ const PublicPage: React.FC<{ route: Route }> = ({ route }) => {
     case 'docs': return <DocsPage />;
     case 'doc': return <DocPage slug={route.slug} />;
     case 'learn-online': return <LearnOnlinePage />;
+    case 'ai-library': return <AiLibraryPage />;
+    case 'ai-lesson': return <AiLessonPage slug={route.slug} />;
+    case 'parent': return <ParentPage />;
     default: return <NotFoundPage />;
   }
 };

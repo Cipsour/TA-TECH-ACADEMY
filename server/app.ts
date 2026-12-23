@@ -172,6 +172,7 @@ export function createApp(options: { onSubmission?: (notice: SubmissionNotice) =
 
   /* LMS */
 
+  app.use('/api/lms/parent', ipLimiter(15, 10, 'Nhập sai mã quá nhiều lần, vui lòng thử lại sau 15 phút.', true));
   app.use('/api/lms', createLmsRouter({
     store: createLmsStore(dataDir()),
     requireAuth,

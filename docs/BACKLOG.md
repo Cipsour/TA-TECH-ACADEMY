@@ -34,3 +34,9 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 | C6 | Làm mới bảng Tuyển sinh cũ (chữ nhỏ, nền tối) | Code |
 | C7 | Nâng các gói đang có cảnh báo bảo mật (`npm audit`), gồm zod 4 | Code |
 | C8 | Thống nhất xưng hô "em"/"bạn" trong tài liệu | Code |
+
+## Đã chuyển từ PR 4 và PR 1 (23/12/2026)
+
+- PR 4: 48 bài Học cùng AI (`/hoc-cung-ai`), bài "Nghề nào khó bị AI thay thế?" (`/tai-lieu/ai-nghe-nao-kho-bi-thay-the`), tra cứu cho phụ huynh (`/phu-huynh`, viết lại theo LMS mới, chỉ cần mã thầy cấp).
+- PR 1: bài làm game 2D từ tranh vẽ tay (`/tai-lieu/godot-game-2d-tu-tranh-ve-tay`).
+- Chưa chuyển từ PR 4: bài học tương tác và trình chạy Python trong trình duyệt, giấy chứng nhận PDF, thống kê học thử, trợ lý AI chạy tại máy, lưu trữ SQLite. 43 kịch bản video đã có sẵn trên `main`.

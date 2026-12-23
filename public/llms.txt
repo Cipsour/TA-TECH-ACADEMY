@@ -6,5 +6,5 @@
 - Lộ trình từng buổi: https://www.tuananhtinhoc.info.vn/lo-trinh
 - Tài liệu miễn phí (Python, C++, web, Excel, AI, IGCSE…): https://www.tuananhtinhoc.info.vn/tai-lieu
 - Học online với thầy như thế nào: https://www.tuananhtinhoc.info.vn/hoc-online
-- Mục "Học cùng AI": hướng dẫn miễn phí dùng AI hiệu quả và biết kiểm chứng câu trả lời, tại #hoc-cung-ai
+- Học cùng AI, 48 bài miễn phí về hỏi AI và kiểm chứng câu trả lời: https://www.tuananhtinhoc.info.vn/hoc-cung-ai
 - Liên hệ: qua Zalo trên trang chủ

@@ -1,5 +1,6 @@
 /** Tiêu đề, mô tả và URL chuẩn của từng trang – dùng chung cho trình duyệt (head.ts) và máy chủ (server/seo.ts). */
 import type { DocMeta, Track } from '../../content/learn/types';
+import type { LessonInfo } from '../../content/ai/library';
 import { PATHS } from '../../lib/router';
 
 export const SITE_URL = 'https://www.tuananhtinhoc.info.vn';
@@ -36,6 +37,13 @@ export const LEARN_ONLINE_META: PageMeta = {
     'Các bước học online: trao đổi đầu vào, chọn lộ trình, nhận tài khoản, vào lớp qua Google Meet, nộp bài trên khu học viên, thầy chấm và nhận xét từng bài.',
   path: PATHS.learnOnline,
 };
+export const AI_LIBRARY_META: PageMeta = {
+  title: `Học cùng AI: 48 bài miễn phí cho học sinh, sinh viên | ${SITE_NAME}`,
+  description:
+    '48 bài ngắn dạy cách hỏi AI, kiểm chứng câu trả lời, giữ dữ liệu riêng tư và làm dự án. Mỗi bài có tình huống, câu hỏi, bài tập và lời giải, học miễn phí.',
+  path: PATHS.aiLibrary,
+};
+export const PARENT_META: PageMeta = { title: `Phụ huynh xem kết quả học | ${SITE_NAME}`, description: 'Nhập mã thầy gửi để xem điểm danh, bài tập và nhận xét của con.', path: null };
 export const NOT_FOUND_META: PageMeta = {
   title: `Không tìm thấy trang | ${SITE_NAME}`,
   description: 'Đường dẫn này không có trên trang. Xem các lộ trình học hoặc tài liệu miễn phí của TA Tech Academy.',
@@ -50,6 +58,12 @@ export const trackMeta = (t: Track): PageMeta => ({
   path: PATHS.track(t.slug),
 });
 export const docMeta = (d: DocMeta): PageMeta => ({ title: `${d.title} | ${SITE_NAME}`, description: d.description, path: PATHS.doc(d.slug) });
+
+export const aiLessonMeta = (l: LessonInfo): PageMeta => ({
+  title: `${l.title} | Học cùng AI`,
+  description: `${l.hook} Bài ${l.id} trong bộ Học cùng AI: tình huống, bài tập và lời giải của thầy, miễn phí.`,
+  path: PATHS.aiLesson(l.id),
+});
 
 /** '2026-12-23' → '23/12/2026' */
 export function formatDate(iso: string): string {

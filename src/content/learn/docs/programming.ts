@@ -157,4 +157,15 @@ export const PROGRAMMING_DOCS: DocMeta[] = [
     updated: UPDATED,
     trackSlugs: ['arduino-stem'],
   },
+  {
+    slug: 'godot-game-2d-tu-tranh-ve-tay',
+    title: 'Làm game 2D từ tranh vẽ tay: dự án Worse and Worse',
+    description: 'Biến tranh chì của bạn thành game Godot 4 trong 16 buổi: nhân vật đi lại, hội thoại, thanh chỉ số, vòng ngày đêm và kết thúc. Có code GDScript và giải thích.',
+    group: 'scratch-game-stem',
+    kind: 'huong-dan',
+    level: 'Bắt đầu',
+    readMinutes: 14,
+    updated: UPDATED,
+    trackSlugs: ['lam-game-godot'],
+  },
 ];

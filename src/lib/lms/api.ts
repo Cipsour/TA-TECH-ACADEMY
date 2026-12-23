@@ -1,7 +1,7 @@
 /** Client có kiểu cho /api/lms. Mọi lỗi đều thành LmsApiError với câu tiếng Việt hiển thị được ngay. */
 import type {
   Assignment, AssignmentInput, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
-  GradeInput, LmsClass, LmsStudent, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext,
+  GradeInput, LmsClass, LmsStudent, ParentReport, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext,
 } from './contract';
 
 export type LmsErrorKind = 'network' | 'expired' | 'http';
@@ -105,6 +105,11 @@ export function createLmsApi({ token, onExpired }: LmsApiOptions) {
       request<{ student: LmsStudent; temporaryPassword: string }>('POST', '/students', input),
     resetPassword: (studentId: string) =>
       request<{ temporaryPassword: string }>('POST', `/students/${id(studentId)}/reset-password`).then((r) => r.temporaryPassword),
+
+    createParentCode: (studentId: string) =>
+      request<{ code: string }>('POST', `/students/${id(studentId)}/parent-code`).then((r) => r.code),
+    revokeParentCode: (studentId: string) => request<unknown>('DELETE', `/students/${id(studentId)}/parent-code`),
+    parentReport: (code: string) => request<{ report: ParentReport }>('POST', '/parent/lookup', { code }).then((r) => r.report),
 
     classes: () => request<{ classes: LmsClass[] }>('GET', '/classes').then((r) => r.classes),
     classDetail: (classId: string) => request<{ detail: ClassDetail }>('GET', `/classes/${id(classId)}`).then((r) => r.detail),

@@ -8,10 +8,14 @@ import path from 'path';
 import express, { type Express, type Response } from 'express';
 import { createElement as h, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { lessonBySlug, library } from '../src/content/ai/library';
 import { DOCS, DOC_GROUP_LABEL, TRACKS, getDoc, getTrack, type DocMeta, type Track } from '../src/content/learn';
 import { SiteActionsProvider } from '../src/context/SiteActions';
 import { OFFERINGS, getOffering, todayVN } from '../src/data/offerings';
 import { TEACHER } from '../src/data/teacher';
+import { AiLessonPage } from '../src/components/ai/AiLessonPage';
+import { AiLibraryPage } from '../src/components/ai/AiLibraryPage';
+import { ParentPage } from '../src/components/lms/ParentPage';
 import { buildFaqs } from '../src/components/home/FaqSection';
 import { HomePage } from '../src/components/home/HomePage';
 import { PublicShell } from '../src/components/layout/PublicShell';
@@ -24,8 +28,8 @@ import { TrackPage } from '../src/components/learn/TrackPage';
 import { TracksPage } from '../src/components/learn/TracksPage';
 import { MarkdownBase, extractToc } from '../src/components/learn/markdownParts';
 import {
-  DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
-  docMeta, trackMeta, type PageMeta,
+  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
+  aiLessonMeta, docMeta, trackMeta, type PageMeta,
 } from '../src/components/learn/meta';
 import { PATHS, parseRoute, type Route } from '../src/lib/router';
 import { ZALO_PHONE, ZALO_URL } from '../src/lib/zalo';
@@ -168,6 +172,28 @@ async function buildPage(route: Route, contentDir: string): Promise<Page> {
         jsonLd: [breadcrumb([{ name: 'Học online', path: PATHS.learnOnline }]), faqPage(LEARN_ONLINE_FAQ)],
         body: shell('learn-online', h(LearnOnlinePage)),
       };
+    case 'ai-library':
+      return {
+        status: 200, meta: AI_LIBRARY_META,
+        jsonLd: [breadcrumb([{ name: 'Học cùng AI', path: PATHS.aiLibrary }]), itemList(library.map((l) => ({ name: l.title, path: PATHS.aiLesson(l.id) })))],
+        body: shell('ai-library', h(AiLibraryPage)),
+      };
+    case 'ai-lesson': {
+      const l = lessonBySlug(route.slug);
+      if (!l) return notFound();
+      return {
+        status: 200, meta: aiLessonMeta(l),
+        jsonLd: [
+          {
+            '@type': 'LearningResource', name: l.title, description: l.hook, url: SITE_URL + PATHS.aiLesson(l.id), inLanguage: 'vi',
+            learningResourceType: 'Bài học', isAccessibleForFree: true, author: TEACHER_LD, publisher: ORG_REF, image: `${SITE_URL}/og.png`,
+          },
+          breadcrumb([{ name: 'Học cùng AI', path: PATHS.aiLibrary }, { name: l.title, path: PATHS.aiLesson(l.id) }]),
+        ],
+        body: shell('ai-lesson', h(AiLessonPage, { slug: route.slug })),
+      };
+    }
+    case 'parent': return { status: 200, meta: PARENT_META, jsonLd: [], body: shell('parent', h(ParentPage)) };
     case 'student': return { status: 200, meta: STUDENT_META, jsonLd: [], body: '' };
     case 'staff': return { status: 200, meta: STAFF_META, jsonLd: [], body: '' };
     default: return notFound();
@@ -216,6 +242,8 @@ export function buildSitemap(): string {
     { path: PATHS.docs, lastmod: latest },
     ...DOCS.map((d) => ({ path: PATHS.doc(d.slug), lastmod: d.updated })),
     { path: PATHS.learnOnline },
+    { path: PATHS.aiLibrary },
+    ...library.map((l) => ({ path: PATHS.aiLesson(l.id) })),
   ];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -243,12 +271,12 @@ export function registerSeo(app: Express, distPath: string, contentDir = path.jo
       cacheDay = day;
     }
     // Slug lạ dùng chung 1 mục cache để không ai làm đầy bộ nhớ bằng URL ngẫu nhiên
-    const known = route.page === 'track' ? getTrack(route.slug) : route.page === 'doc' ? getDoc(route.slug) : true;
+    const known = route.page === 'track' ? getTrack(route.slug) : route.page === 'doc' ? getDoc(route.slug) : route.page === 'ai-lesson' ? lessonBySlug(route.slug) : true;
     const key = !known ? 'not-found' : 'slug' in route ? `${route.page}/${route.slug}` : route.page;
     const hit = cache.get(key);
     if (hit) return hit;
     const page = await buildPage(known ? route : { page: 'not-found' }, contentDir);
-    const result = { status: page.status, html: injectPage(template, renderHead(page.meta, page.jsonLd, route.page === 'doc' && known ? 'article' : 'website'), page.body) };
+    const result = { status: page.status, html: injectPage(template, renderHead(page.meta, page.jsonLd, (route.page === 'doc' || route.page === 'ai-lesson') && known ? 'article' : 'website'), page.body) };
     cache.set(key, result);
     return result;
   };
@@ -301,7 +329,7 @@ export function registerSeo(app: Express, distPath: string, contentDir = path.jo
     }
     res.setHeader('Cache-Control', 'no-cache');
     const route = parseRoute(req.path);
-    if (route.page === 'student' || route.page === 'staff') res.setHeader('X-Robots-Tag', 'noindex');
+    if (route.page === 'student' || route.page === 'staff' || route.page === 'parent') res.setHeader('X-Robots-Tag', 'noindex');
     try {
       const page = await getPage(route);
       res.status(page.status).type('html').send(page.html);

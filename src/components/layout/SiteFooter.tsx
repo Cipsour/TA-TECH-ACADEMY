@@ -13,8 +13,9 @@ const LINKS = [
   { href: PATHS.docs, label: 'Tài liệu miễn phí' },
   { href: PATHS.learnOnline, label: 'Học online thế nào' },
   { href: '/#ve-thay', label: 'Về thầy' },
-  { href: '/#hoc-cung-ai', label: 'Học cùng AI' },
+  { href: PATHS.aiLibrary, label: 'Học cùng AI' },
   { href: '/#hoi-dap', label: 'Hỏi đáp' },
+  { href: PATHS.parent, label: 'Dành cho phụ huynh' },
 ] as const;
 
 export const SiteFooter: React.FC = () => (

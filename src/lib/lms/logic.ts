@@ -275,6 +275,15 @@ export function givenName(name: string): string {
   return name.trim().split(/\s+/).pop() || name;
 }
 
+export function parentCodeMessage(studentName: string, code: string, url: string): string {
+  return [
+    `Thầy gửi anh/chị mã xem kết quả học của ${studentName} trên web TA Tech Academy:`,
+    `Mở trang: ${url}`,
+    `Nhập mã: ${code}`,
+    'Trang có điểm danh, bài tập, điểm và nhận xét. Anh/chị giữ mã riêng, ai có mã cũng xem được.',
+  ].join('\n');
+}
+
 export function accountMessage(student: Pick<LmsStudent, 'name' | 'email'>, temporaryPassword: string, loginUrl: string): string {
   return [
     `Chào ${givenName(student.name)}, thầy gửi bạn tài khoản học trên web TA Tech Academy:`,

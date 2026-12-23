@@ -238,6 +238,10 @@
   h1[tabindex="-1"]:focus { outline: none; }
 }
 
+@keyframes ta-frame-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
 /* =========================================================
    In ra giấy: chữ đen nền trắng, bỏ menu/nút, không cắt đôi một buổi
    ========================================================= */

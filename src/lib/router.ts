@@ -8,9 +8,15 @@ export type Route =
   | { page: 'docs' }
   | { page: 'doc'; slug: string }
   | { page: 'learn-online' }
+  | { page: 'ai-library' }
+  | { page: 'ai-lesson'; slug: string }
+  | { page: 'parent' }
   | { page: 'student' }
   | { page: 'staff' }
   | { page: 'not-found' };
+
+/** 7 → 'bai-07' */
+export const aiLessonSlug = (id: number) => `bai-${String(id).padStart(2, '0')}`;
 
 export const PATHS = {
   home: '/',
@@ -19,6 +25,9 @@ export const PATHS = {
   docs: '/tai-lieu',
   doc: (slug: string) => `/tai-lieu/${slug}`,
   learnOnline: '/hoc-online',
+  aiLibrary: '/hoc-cung-ai',
+  aiLesson: (id: number) => `/hoc-cung-ai/${aiLessonSlug(id)}`,
+  parent: '/phu-huynh',
   student: '/hoc-vien',
   staff: '/quan-tri',
 } as const;
@@ -31,12 +40,15 @@ export function parseRoute(pathname: string): Route {
     if (head === 'lo-trinh') return { page: 'tracks' };
     if (head === 'tai-lieu') return { page: 'docs' };
     if (head === 'hoc-online') return { page: 'learn-online' };
+    if (head === 'hoc-cung-ai') return { page: 'ai-library' };
+    if (head === 'phu-huynh') return { page: 'parent' };
     if (head === 'hoc-vien') return { page: 'student' };
     if (head === 'quan-tri') return { page: 'staff' };
   }
   if (parts.length === 2 && /^[a-z0-9-]{1,80}$/.test(slug)) {
     if (head === 'lo-trinh') return { page: 'track', slug };
     if (head === 'tai-lieu') return { page: 'doc', slug };
+    if (head === 'hoc-cung-ai') return { page: 'ai-lesson', slug };
   }
   return { page: 'not-found' };
 }

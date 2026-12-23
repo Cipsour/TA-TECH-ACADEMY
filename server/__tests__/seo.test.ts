@@ -6,6 +6,8 @@ import express from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildSitemap, escapeHtml, injectPage, jsonForScript, registerSeo, renderHead } from '../seo';
+import { library } from '../../src/content/ai/library';
+import { scenes } from '../../src/content/ai/scenes';
 import { DOCS, TRACKS } from '../../src/content/learn';
 
 const app = express();
@@ -63,8 +65,22 @@ describe('registerSeo', () => {
     }
   }, 60_000);
 
+  it('48 bài Học cùng AI có đủ nội dung trong HTML; trang phụ huynh không cho lập chỉ mục', async () => {
+    for (const l of library) {
+      const { text } = await request(app).get(`/hoc-cung-ai/bai-${String(l.id).padStart(2, '0')}`).expect(200);
+      expect(text.match(/<h1/g), `bài ${l.id}`).toHaveLength(1);
+      expect(text).toContain(`/hoc-cung-ai/bai-${String(l.id).padStart(2, '0')}" />`);
+      expect(text).toContain('Ngoài lớp học');
+      expect(text).toContain(escapeHtml(scenes[l.id]!.frames.at(-1)!.text).replace(/&#39;/g, '&#x27;'));
+    }
+    expect((await request(app).get('/hoc-cung-ai').expect(200)).text).toContain('/hoc-cung-ai/bai-48');
+    const parent = await request(app).get('/phu-huynh').expect(200);
+    expect(parent.headers['x-robots-tag']).toBe('noindex');
+    expect(parent.text).toContain('content="noindex"');
+  }, 60_000);
+
   it('URL lạ → 404 nhưng vẫn trả app; file thiếu và API lạ không trả HTML', async () => {
-    for (const p of ['/lo-trinh/khong-co', '/tai-lieu/khong-co', '/abc']) {
+    for (const p of ['/lo-trinh/khong-co', '/tai-lieu/khong-co', '/hoc-cung-ai/bai-49', '/abc']) {
       const res = await request(app).get(p).expect(404);
       expect(res.text).toContain('Không tìm thấy trang này');
       expect(res.text).toContain('content="noindex"');
@@ -93,8 +109,8 @@ describe('registerSeo', () => {
     for (const p of ['/hoc-vien', '/quan-tri', '/api']) expect(robots).toContain(`Disallow: ${p}`);
     const xml = (await request(app).get('/sitemap.xml').expect(200)).text;
     expect(xml).toBe(buildSitemap());
-    expect(xml.match(/<url>/g)).toHaveLength(4 + TRACKS.length + DOCS.length);
-    expect(xml).not.toMatch(/hoc-vien|quan-tri/);
+    expect(xml.match(/<url>/g)).toHaveLength(5 + TRACKS.length + DOCS.length + 48);
+    expect(xml).not.toMatch(/hoc-vien|quan-tri|phu-huynh/);
   });
 
   it('file có mã băm được cache lâu, HTML thì không', async () => {

@@ -16,6 +16,8 @@ export interface AiGuide {
   readonly thinkFirst: string;
   /** Các bước kiểm chứng câu trả lời của AI */
   readonly verify: readonly string[];
+  /** Số bài học sâu hơn trong thư viện /hoc-cung-ai */
+  readonly related: readonly number[];
 }
 
 export const AI_GUIDES: readonly AiGuide[] = [
@@ -35,6 +37,7 @@ export const AI_GUIDES: readonly AiGuide[] = [
       'Mình là [học sinh lớp 8, đang học Scratch]. Mình cần [hiểu vòng lặp "lặp lại 10 lần"]. Giải thích bằng ví dụ đời thường, tối đa 5 dòng, rồi cho mình 1 bài tập nhỏ. Cuối cùng cho biết chỗ nào bạn không chắc.',
     thinkFirst: 'Nếu mình hỏi mơ hồ, AI đang trả lời câu hỏi của mình hay câu hỏi AI tự đoán?',
     verify: ['So ví dụ AI đưa ra với sách giáo khoa hoặc bài thầy cô dạy.', 'Chạy thử bài tập AI cho; nếu không chạy được thì AI sai, không phải bạn.'],
+    related: [4, 27, 1],
   },
   {
     id: 'kiem-chung-thong-tin',
@@ -52,6 +55,7 @@ export const AI_GUIDES: readonly AiGuide[] = [
       'Với câu trả lời vừa rồi, liệt kê từng số liệu, tên riêng và năm. Với mỗi mục, cho biết nguồn cụ thể, và đánh dấu mục nào bạn không chắc hoặc có thể đã nhớ sai.',
     thinkFirst: 'Một câu nghe rất trôi chảy có nghĩa là đúng không?',
     verify: ['Link thật sự mở được và nói đúng điều AI viết.', 'Ít nhất 2 nguồn độc lập cùng xác nhận.', 'Con số có năm và đơn vị rõ ràng.'],
+    related: [5, 2, 18],
   },
   {
     id: 'hoc-bai-khong-chep',
@@ -69,6 +73,7 @@ export const AI_GUIDES: readonly AiGuide[] = [
       'Đây là bài mình làm: [dán bài]. Đừng đưa đáp án. Hãy chỉ ra dòng nào có thể sai và gợi ý cho mình một câu hỏi để tự sửa. Sau đó ra 3 bài tương tự, khó dần.',
     thinkFirst: 'Nếu mai không có AI, mình có làm lại được bài này không?',
     verify: ['Tự làm lại một bài mới không nhìn gợi ý.', 'Hỏi thầy cô nếu AI và sách giáo khoa nói khác nhau.'],
+    related: [1, 8, 7],
   },
   {
     id: 'debug-code-voi-ai',
@@ -86,6 +91,7 @@ export const AI_GUIDES: readonly AiGuide[] = [
       'Python 3. Mình mong chương trình [tính trung bình điểm], nhưng đang báo lỗi: [dán lỗi]. Code: [dán code]. Giải thích nguyên nhân bằng 2 câu, rồi mới đề xuất cách sửa và nói mình học được gì từ lỗi này.',
     thinkFirst: 'AI sửa chạy được rồi, nhưng mình đã hiểu vì sao trước đó nó sai chưa?',
     verify: ['Chạy thử với đầu vào rỗng, số âm, số rất lớn.', 'Không dán đoạn code nào bạn không đọc hiểu.', 'Không đưa mật khẩu, API key vào prompt.'],
+    related: [22, 23],
   },
   {
     id: 'bao-ve-thong-tin-ca-nhan',
@@ -102,6 +108,7 @@ export const AI_GUIDES: readonly AiGuide[] = [
     prompt: 'Giúp mình viết lại đoạn sau cho không còn thông tin cá nhân (thay tên, địa chỉ, số điện thoại bằng ký hiệu): [dán đoạn văn].',
     thinkFirst: 'Nếu người lạ đọc được đoạn mình vừa gõ, có sao không?',
     verify: ['Đọc lại tin nhắn trước khi bấm gửi.', 'Biết công cụ nào yêu cầu từ 13 hoặc 18 tuổi trước khi tạo tài khoản.'],
+    related: [3, 13, 30],
   },
   {
     id: 'lam-du-an-nho',
@@ -119,5 +126,6 @@ export const AI_GUIDES: readonly AiGuide[] = [
       'Mình muốn làm [web điểm danh lớp] cho [giáo viên chủ nhiệm]. Chọn giúp 3 tính năng tối thiểu, chia thành 5 bước nhỏ, mỗi bước kèm cách mình kiểm tra là đã chạy đúng.',
     thinkFirst: 'Phần nào của dự án là quyết định của mình, và không nên giao cho AI?',
     verify: ['Chạy thử sau mỗi bước, không dồn đến cuối.', 'Có người thật dùng thử.', 'Ghi lại phần nào do AI viết để trung thực khi nộp bài.'],
+    related: [42, 44, 46],
   },
 ];

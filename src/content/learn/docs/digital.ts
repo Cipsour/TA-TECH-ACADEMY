@@ -168,4 +168,15 @@ export const DIGITAL_DOCS: DocMeta[] = [
     updated: UPDATED,
     trackSlugs: ['ap-csp'],
   },
+  {
+    slug: 'ai-nghe-nao-kho-bi-thay-the',
+    title: 'Nghề nào khó bị AI thay thế?',
+    description: 'Tìm hiểu 10 hướng nghề nghiệp, 12 vai trò trong ngành AI và bài tập tự thử một công việc trước khi chọn ngành, dành cho học sinh THCS, THPT và sinh viên.',
+    group: 'ai',
+    kind: 'bai-hoc',
+    level: 'Bắt đầu',
+    readMinutes: 9,
+    updated: UPDATED,
+    trackSlugs: ['ung-dung-ai'],
+  },
 ];

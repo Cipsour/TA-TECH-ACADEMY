@@ -10,6 +10,9 @@
  * GET    /students                         STAFF → { students: LmsStudent[] }
  * POST   /students                         STAFF, CreateStudentInput → { student, temporaryPassword } (mật khẩu chỉ trả 1 lần)
  * POST   /students/:id/reset-password      STAFF → { temporaryPassword }  (chỉ tài khoản STUDENT)
+ * POST   /students/:id/parent-code         STAFF → { code } mã mới cho phụ huynh, chỉ trả 1 lần; mã cũ hết hiệu lực
+ * DELETE /students/:id/parent-code         STAFF → {} thu hồi mã
+ * POST   /parent/lookup                    KHÔNG cần đăng nhập, { code } → { report: ParentReport }; mã sai → 404
  * GET    /classes                          STAFF → { classes: LmsClass[] }
  * POST   /classes                          STAFF, ClassInput → { class }
  * PATCH  /classes/:id                      STAFF, Partial<ClassInput> → { class }
@@ -102,6 +105,11 @@ export const gradeSchema = z.object({
   attempt: z.number().int().min(1).optional(),
 });
 
+/** Phụ huynh hay gõ hoa, thiếu gạch, thừa khoảng trắng: chỉ giữ chữ và số. */
+export const parentLookupSchema = z.object({
+  code: z.string().max(60).transform((v) => v.toLowerCase().replace(/[^a-z0-9]/g, '')).pipe(z.string().length(12, 'Mã gồm 12 chữ và số, ví dụ k7mp-x3qa-9wte.')),
+});
+
 export type CreateStudentInput = z.input<typeof createStudentSchema>;
 export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
 export type ClassInput = z.input<typeof classSchema>;
@@ -110,7 +118,7 @@ export type AssignmentInput = z.input<typeof assignmentSchema>;
 export type GradeInput = z.input<typeof gradeSchema>;
 export type AttendanceStatus = z.infer<typeof attendanceStatusSchema>;
 
-export interface LmsStudent { id: string; name: string; email: string; phone?: string; classIds: string[]; createdAt: string }
+export interface LmsStudent { id: string; name: string; email: string; phone?: string; classIds: string[]; createdAt: string; /** Chỉ trả cho giáo viên: lúc cấp mã phụ huynh đang dùng */ parentCodeAt?: string }
 export interface LmsClass {
   id: string; name: string; trackSlug?: string; meetUrl?: string; schedule: string;
   status: 'active' | 'archived'; studentIds: string[]; createdAt: string;
@@ -136,3 +144,16 @@ export interface ClassDetail {
   class: LmsClass; students: LmsStudent[]; sessions: ClassSession[]; assignments: Assignment[]; submissions: Submission[];
 }
 export interface StudentOverview { student: LmsStudent; classes: ClassDetail[] }
+
+/** Những gì phụ huynh thấy: không có email, số điện thoại, nội dung bài nộp, link lớp hay dữ liệu bạn khác. */
+export interface ParentReport {
+  studentName: string;
+  classes: {
+    name: string; schedule: string; status: LmsClass['status'];
+    sessions: { number: number; date: string; title: string; attendance: AttendanceStatus | null }[];
+    assignments: {
+      title: string; dueAt: string | null; maxScore: number;
+      status: Submission['status'] | 'missing'; isLate: boolean; score: number | null; feedback: string;
+    }[];
+  }[];
+}

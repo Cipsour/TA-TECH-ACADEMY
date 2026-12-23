@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Check, Copy, ShieldCheck } from 'lucide-react';
 import { AI_GUIDES, type AiAudience, type AiGuide } from '../../data/aiGuides';
+import { PATHS } from '../../lib/router';
+import { buttonClass } from '../ui/Button';
+import { Link } from '../ui/Link';
 import { Section } from '../ui/Section';
 
 type Filter = 'Tất cả' | AiAudience;
@@ -90,10 +93,20 @@ export const AiGuidesSection: React.FC = () => {
                   ))}
                 </ul>
               </div>
+              <p>
+                Học sâu hơn:{' '}
+                {g.related.map((id, i) => (
+                  <React.Fragment key={id}>
+                    {i > 0 && ', '}
+                    <Link href={PATHS.aiLesson(id)} className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">bài {id}</Link>
+                  </React.Fragment>
+                ))}
+              </p>
             </div>
           </details>
         ))}
       </div>
+      <div className="mt-6"><Link href={PATHS.aiLibrary} className={buttonClass('outline', 'lg')}>Xem đủ 48 bài Học cùng AI</Link></div>
     </Section>
   );
 };
