@@ -69,12 +69,13 @@ describe('SiteHeader – nền sáng/tối', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
-  it('menu mobile: 5 mục, nút test, nút Zalo, nút đổi nền; Esc để đóng', async () => {
+  it('menu mobile: 5 mục + Khu học viên, nút test, nút Zalo, nút đổi nền; Esc để đóng', async () => {
     const user = userEvent.setup();
     renderWithSite(<SiteHeader />);
     await user.click(screen.getByRole('button', { name: 'Mở menu' }));
     const menu = screen.getByRole('navigation', { name: 'Menu' });
-    expect(within(menu).getAllByRole('link')).toHaveLength(5);
+    expect(within(menu).getAllByRole('link')).toHaveLength(6);
+    expect(within(menu).getByRole('link', { name: /Khu học viên/ })).toHaveAttribute('href', '/hoc-vien');
     expect(within(menu).getByRole('button', { name: 'Cho con làm test 4 phút' })).toBeInTheDocument();
     expect(within(menu).getByRole('button', { name: 'Hỏi qua Zalo' })).toBeInTheDocument();
     expect(within(menu).getByRole('button', { name: /Chuyển sang nền/ })).toBeInTheDocument();
@@ -85,7 +86,7 @@ describe('SiteHeader – nền sáng/tối', () => {
   it('nút test trên header mở bài test', async () => {
     const user = userEvent.setup();
     renderWithSite(<SiteHeader />);
-    await user.click(screen.getByRole('button', { name: /Làm test|Cho con làm test/ }));
+    await user.click(screen.getByRole('button', { name: /Làm test/ }));
     expect(screen.getByRole('dialog')).toHaveTextContent(/Câu 1/);
   });
 });

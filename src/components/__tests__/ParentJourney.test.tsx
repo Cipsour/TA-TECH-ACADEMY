@@ -1,10 +1,11 @@
 /**
  * Test tích hợp: render nguyên trang như phụ huynh thấy, đi hết hành trình đăng ký.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
+import { parseRoute } from '../../lib/router';
 import { gtagEvents, mockFetchOnce, captureZaloMessages } from '../../test/utils';
 
 /** Đếm số lần bấm/gõ ô của phụ huynh để kiểm tra "dễ dàng" */
@@ -18,6 +19,11 @@ function countingUser() {
     select: async (el: Element, v: string) => { actions++; await user.selectOptions(el, v); },
   };
 }
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+  window.localStorage.clear();
+});
 
 describe('Hành trình phụ huynh', () => {
   it('màn hình đầu trả lời đủ: dạy gì, học phí, lịch, học ở đâu, có 1 nút chính', () => {
@@ -55,12 +61,13 @@ describe('Hành trình phụ huynh', () => {
     }
   });
 
-  it('menu trên cùng trỏ đúng tới các section có thật', () => {
+  it('menu trên cùng trỏ đúng tới section hoặc trang có thật', () => {
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
     for (const a of within(nav).getAllByRole('link')) {
-      const id = a.getAttribute('href')!.slice(1);
-      expect(document.getElementById(id), id).not.toBeNull();
+      const href = a.getAttribute('href')!;
+      if (href.startsWith('#')) expect(document.getElementById(href.slice(1)), href).not.toBeNull();
+      else expect(parseRoute(href).page, href).not.toBe('not-found');
     }
   });
 
@@ -156,7 +163,7 @@ describe('Đăng nhập (footer)', () => {
   it('không hiện tài khoản/mật khẩu mẫu', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Quản trị' }));
+    await user.click(screen.getByRole('link', { name: 'Quản trị' }));
     const dialog = screen.getByRole('dialog', { name: 'Đăng nhập quản trị' });
     expect(dialog.textContent).not.toMatch(/admin@|Admin@123456|Hocvien@123456|điền nhanh|demo/i);
   });
@@ -169,12 +176,12 @@ describe('Đăng nhập (footer)', () => {
     );
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Quản trị' }));
+    await user.click(screen.getByRole('link', { name: 'Quản trị' }));
     await user.type(screen.getByLabelText('Email'), 'hv@x.vn');
     await user.type(screen.getByLabelText('Mật khẩu'), 'secret');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     expect(await screen.findByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Quản trị' })).not.toBeInTheDocument(); // đã rời trang công khai
+    expect(screen.queryByRole('link', { name: 'Quản trị' })).not.toBeInTheDocument(); // đã rời trang công khai
     expect(screen.getByText('Khu học viên')).toBeInTheDocument();
     expect(screen.queryByText('Quản trị tuyển sinh')).not.toBeInTheDocument();
   });
@@ -183,7 +190,7 @@ describe('Đăng nhập (footer)', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => mockFetchOnce(401, { success: false, error: 'Email hoặc mật khẩu không chính xác.' }));
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /Khu học viên/ }));
+    await user.click(screen.getAllByRole('link', { name: /Khu học viên/ })[0]);
     await user.type(screen.getByLabelText('Email'), 'a@b.vn');
     await user.type(screen.getByLabelText('Mật khẩu'), 'x');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));

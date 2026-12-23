@@ -49,8 +49,8 @@ export function navigate(to: string, opts: { replace?: boolean } = {}): void {
   else window.history.pushState(null, '', to);
   window.dispatchEvent(new Event(EVENT));
   const hash = to.split('#')[1];
-  if (hash) window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ block: 'start' }), 50);
-  else window.scrollTo({ top: 0 });
+  if (hash) window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ block: 'start', behavior: 'instant' }), 50);
+  else window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function subscribe(cb: () => void): () => void {

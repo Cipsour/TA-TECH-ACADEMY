@@ -261,6 +261,18 @@ export function registerSeo(app: Express, distPath: string, contentDir = path.jo
   });
   app.get('/index.html', (_req, res) => res.redirect(301, '/'));
 
+  // dist cũng chứa bản đóng gói của máy chủ: không cho tải về
+  app.use((req, res, next) => {
+    let file = req.path;
+    try {
+      file = decodeURIComponent(req.path);
+    } catch {
+      // "%" sai cú pháp: để express.static trả lỗi 400
+    }
+    if (/server\.cjs/i.test(file)) res.status(404).type('text/plain').send('Không tìm thấy file.');
+    else next();
+  });
+
   app.use(
     express.static(distPath, {
       index: false,

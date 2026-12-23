@@ -11,16 +11,18 @@
       /* Áp giao diện đã lưu trước khi vẽ trang (tránh nháy màu). Key khớp src/lib/theme.ts */
       try { if (localStorage.getItem("ta-theme") === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').setAttribute("content", "#081526"); } } catch (e) {}
     </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Máy chủ (server/seo.ts) thay đoạn giữa 2 dấu dưới đây theo từng trang. Giữ nguyên 2 dấu. -->
+    <!--seo-head-->
     <title>TA Tech Academy – Lớp Tin học online cùng thầy Tuấn Anh</title>
-    <meta name="description" content="Lớp Tin học online cùng thầy Tuấn Anh: IC3 Spark, MOS, lập trình Scratch & Python THCS, luyện thi HSG Tin, AI ứng dụng. Tối đa 5 bạn/lớp, học thử miễn phí, test đầu vào 3 phút." />
-    <meta name="keywords" content="TA Tech Academy, thầy Tuấn Anh tin học, học lập trình online cho học sinh, IC3 Spark, MOS, Python, Scratch, HSG Tin học" />
-    <meta name="author" content="Thầy Tuấn Anh - TA TECH ACADEMY" />
-    
-    <!-- Open Graph / Social Media Preview -->
+    <meta name="description" content="Lớp Tin học online cùng thầy Tuấn Anh: IC3 Spark, MOS, lập trình Scratch &amp; Python THCS, luyện thi HSG Tin, AI ứng dụng. Tối đa 5 bạn/lớp, học thử miễn phí." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TA Tech Academy" />
     <meta property="og:url" content="https://www.tuananhtinhoc.info.vn/" />
     <meta property="og:title" content="TA Tech Academy – Lớp Tin học online cùng thầy Tuấn Anh" />
-    <meta property="og:description" content="Lớp Tin học online tối đa 5 bạn: IC3, MOS, lập trình THCS, HSG Tin, AI ứng dụng. Cho con làm test 3 phút để nhận gợi ý khóa học." />
+    <meta property="og:description" content="Lớp Tin học online tối đa 5 bạn: IC3, MOS, lập trình THCS, HSG Tin, AI ứng dụng. Học thử miễn phí." />
+    <meta property="og:image" content="https://www.tuananhtinhoc.info.vn/og.png" />
+    <!--/seo-head-->
   </head>
   <body class="bg-paper text-ink antialiased">
     <div id="root"></div>
