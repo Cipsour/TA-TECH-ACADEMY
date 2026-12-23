@@ -8,6 +8,16 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 23/12/2026 — Dừng chuyển PR #5: hai phiên đang chuyển nội dung theo hai chiều ngược nhau
+
+- **Yêu cầu.** Người dùng chọn "Chuyển nội dung PR 5" sang Codex. Chưa sửa code.
+- **Phát hiện khi kiểm tra:**
+  - PR #4 vẫn chưa merge và lại `dirty`, vì `main` có thêm `d8d3b46` (Lộ trình Học cùng AI 12 bài, 12 bài tập, làm trên v2, thay 6 hướng dẫn) và `5088925` (sửa kịch bản).
+  - PR #5 (phiên `session_01ProRLADzXWDAE43sp6g2Jx`) có commit `8d70b6a` lúc 09:43 UTC 23/12 "Thêm 48 bài Học cùng AI, trang phụ huynh… chuyển từ PR 4, PR 1", tức là đang chuyển nội dung PR #4 sang v2, ngược chiều với việc ở đây.
+  - PR #5 đã có: 48 bài và animation, test 12 câu, tra cứu phụ huynh, SEO động, LMS, lộ trình, tài liệu, Game 2D, lộ trình AI 12 bài.
+  - Chỉ PR #4 có: `/api/classes`, lịch lớp thật, giữ chỗ và danh sách chờ, bài test gợi ý ca học thật, Lab Python trong trình duyệt, bài nghề nghiệp AI, trợ lý tư vấn đầy đủ.
+- **Đang chờ người dùng chọn một kiến trúc làm nền duy nhất.** Nếu tiếp tục chuyển hai chiều thì công sức bị lặp và xung đột không dứt.
+
 ## 23/12/2026 — Rà việc còn lại (chỉ kiểm tra, không sửa code)
 
 - **PR #4** vẫn mở, `clean`. Người dùng nói sẽ tự merge.
