@@ -135,13 +135,13 @@ export const FaqList: React.FC<{ items: readonly { q: string; a: string }[] }> =
 /** Hai cách liên hệ có sẵn của trang: form để lại SĐT và Zalo. */
 export const ContactButtons: React.FC<{ source: string; track?: Track }> = ({ source, track: t }) => {
   const { openLeadForm } = useSiteActions();
-  const course = t?.courseId ? getOffering(t.courseId)?.shortName : undefined;
+  const course = (t?.courseId ? getOffering(t.courseId)?.shortName : undefined) ?? t?.shortName;
   return (
     <div className="flex flex-col sm:flex-row gap-3 no-print">
       <button type="button" onClick={() => openLeadForm(source, course)} className={buttonClass('primary', 'lg')}>
-        Đăng ký học thử miễn phí
+        {t?.status === 'on-demand' ? 'Đăng ký trao đổi với thầy' : 'Đăng ký học thử miễn phí'}
       </button>
-      <button type="button" onClick={() => openZalo(source, { intent: 'ask', course: course ?? t?.shortName })} className={buttonClass('outline', 'lg')}>
+      <button type="button" onClick={() => openZalo(source, { intent: 'ask', course })} className={buttonClass('outline', 'lg')}>
         <MessageCircle className="w-5 h-5 text-zalo-500" aria-hidden="true" /> Hỏi thầy qua Zalo
       </button>
     </div>

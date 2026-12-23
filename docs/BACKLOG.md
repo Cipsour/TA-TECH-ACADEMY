@@ -1,0 +1,35 @@
+# Việc còn lại của TA Tech Academy (cập nhật 23/12/2026)
+
+Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Code** = giao cho AI/lập trình được ngay.
+
+## A. Trước khi đưa bản mới lên site thật
+| # | Việc | Người làm | Xong khi |
+|---|---|---|---|
+| A1 | Đổi mật khẩu root VPS, chuyển sang SSH key, tắt đăng nhập bằng mật khẩu | Thầy | `ssh` bằng mật khẩu bị từ chối |
+| A2 | Cập nhật Nginx (`client_max_body_size`, gzip) theo `nginx.conf.example` | Thầy | Nộp được file 8 MB |
+| A3 | Sao lưu tự động `data/` mỗi ngày ra ngoài VPS, thử khôi phục 1 lần | Thầy + Code | Có bản sao hôm qua và khôi phục được |
+| A4 | Đọc duyệt 13 lộ trình, đặc biệt các lộ trình "nhận dạy theo yêu cầu" | Thầy | Bỏ lộ trình không muốn nhận |
+| A5 | Đối chiếu dữ kiện AP CSP, IGCSE 0478 với PDF đề cương gốc | Thầy | Đúng năm thi |
+| A6 | Chốt học phí kèm 1-1 và nhóm nhỏ cho lộ trình theo yêu cầu | Thầy | Có giá để ghi lên trang |
+
+## B. Trong 2 tuần đầu có học viên dùng LMS
+| # | Việc | Người làm | Xong khi |
+|---|---|---|---|
+| B1 | Quên mật khẩu qua email | Code | Học viên tự đặt lại được |
+| B2 | Sửa, khóa tài khoản học viên | Code | Khóa xong không đăng nhập được |
+| B3 | Email/Zalo nhắc bài sắp hết hạn và khi có điểm | Code | Nhận nhắc trước hạn 24 giờ |
+| B4 | Ảnh thầy, sản phẩm học viên thật (phụ huynh đồng ý) | Thầy | Hiện trên trang chủ |
+| B5 | Trang chính sách quyền riêng tư (có dữ liệu trẻ em) | Thầy + Code | Link ở footer và form |
+| B6 | Khai báo Google Search Console, gửi sitemap, thử xem trước link trên Zalo | Thầy | Google lập chỉ mục trang lộ trình |
+
+## C. Nâng cấp tiếp
+| # | Việc | Người làm |
+|---|---|---|
+| C1 | Chạy Python ngay trên trang tài liệu (Pyodide) | Code |
+| C2 | Tự chấm bài Python bằng bộ test | Code |
+| C3 | Báo cáo tiến độ gửi phụ huynh cuối học phần | Code |
+| C4 | Video ngắn cho các bài Python được xem nhiều nhất | Thầy |
+| C5 | Chuyển lưu trữ LMS từ file JSON sang PostgreSQL khi vượt khoảng 100 học viên | Code |
+| C6 | Làm mới bảng Tuyển sinh cũ (chữ nhỏ, nền tối) | Code |
+| C7 | Nâng các gói đang có cảnh báo bảo mật (`npm audit`), gồm zod 4 | Code |
+| C8 | Thống nhất xưng hô "em"/"bạn" trong tài liệu | Code |
