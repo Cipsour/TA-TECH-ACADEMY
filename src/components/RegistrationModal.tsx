@@ -181,7 +181,7 @@ export function RegistrationModal({
                 onClick={onClose}
               >
                 <Sparkles size={16} />
-                <span>Làm bài đánh giá năng lực 3 phút để xếp đúng lớp →</span>
+                <span>Làm bài test đầu vào 4 phút để xếp đúng lớp →</span>
               </a>
             )}
           </div>

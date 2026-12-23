@@ -25,9 +25,9 @@ export const WorkflowSection: React.FC<WorkflowSectionProps> = ({ onOpenRegister
       tag: 'Đầu vào',
       icon: UserCheck,
       description:
-        'Học viên làm bài kiểm tra tư duy logic và kỹ năng máy tính ban đầu (3 phút) để xác định đúng trình độ và mục tiêu học tập.',
+        'Học viên làm bài kiểm tra tư duy logic và kỹ năng máy tính ban đầu (4 phút, có thử thách hình ảnh) để xác định đúng trình độ và mục tiêu học tập.',
       highlights: [
-        'Làm bài test đánh giá năng lực 5 câu trực tiếp trên website',
+        'Làm bài test đầu vào 12 câu trực tiếp trên website',
         'Tư vấn 1-1 cùng Thầy Nguyễn Tuấn Anh qua Zalo / Điện thoại',
         'Xác định rõ mục tiêu: Chứng chỉ IC3, MOS, Lập trình Scratch/Python, HSG hay AI',
       ],
@@ -162,7 +162,7 @@ export const WorkflowSection: React.FC<WorkflowSectionProps> = ({ onOpenRegister
             <strong>Bắt đầu hành trình học tập</strong>
             <h3>{currentStepData.shortTitle}</h3>
             <p>
-              Làm bài đánh giá năng lực đầu vào 3 phút ngay trên trang hoặc đăng ký để Thầy Nguyễn Tuấn Anh tư vấn lộ trình 1-1.
+              Làm bài test đầu vào 4 phút ngay trên trang hoặc đăng ký để Thầy Nguyễn Tuấn Anh tư vấn lộ trình 1-1.
             </p>
             <button
               type="button"

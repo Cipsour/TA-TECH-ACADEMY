@@ -476,7 +476,7 @@ test("Tuyển sinh, giữ chỗ, phân quyền, bài nộp và duy trì dữ li�
     assert.equal((await request("classes/"+testId, "DELETE", undefined, admin)).status, 404);
     assert.ok(!(await ok("classes")).some(c=>c.id===testId));
   });
-  await t.test("09 · Bài kiểm tra đầu vào 5 câu chấm điểm và gợi ý đúng ca học thật", async () => {
+  await t.test("09 · Bài test đầu vào 12 câu chấm điểm và gợi ý đúng ca học thật", async () => {
     const saturdayClass = {
       ...draft,
       title: "HSG Thuật toán Thứ Bảy",
@@ -499,7 +499,27 @@ test("Tuyển sinh, giữ chỗ, phân quyền, bài nộp và duy trì dữ li�
     assert.equal(placement.score, 9);
     assert.ok(placement.levelLabel.includes("Nâng cao"));
     assert.ok(placement.classes.some(c => c.id === hsgClassId));
-    assert.ok(placement.summaryNote.includes("Test đầu vào 5 câu"));
+    assert.ok(placement.summaryNote.includes("Test đầu vào 12 câu"));
+    const twelve = await ok("placement-test", "POST", {
+      program: "hsg",
+      track: "mos",
+      grade: "THCS (Lớp 6 - 9)",
+      answers: Array(40).fill(99),
+      score: 7,
+      maxScore: 8,
+      tier: "Lập trình viên",
+      startPoint: "Học phần 5 – Thuật toán",
+      strengths: ["Vòng lặp"],
+      gaps: ["Tìm lỗi"],
+    });
+    assert.equal(twelve.program, "hsg");
+    assert.equal(twelve.answersCount, 20);
+    assert.ok(twelve.levelLabel.includes("Nâng cao"));
+    assert.ok(twelve.summaryNote.includes("Đúng 7/8 thử thách · Lập trình viên"));
+    assert.ok(twelve.summaryNote.includes("Bắt đầu: Học phần 5"));
+    const bogus = await ok("placement-test", "POST", { program: "career", track: "ai", tier: "<script>", score: 3, maxScore: 8 });
+    assert.equal(bogus.program, "course-applied-ai-pro");
+    assert.ok(!bogus.summaryNote.includes("<script>"));
     await ok("classes/" + hsgClassId, "DELETE", undefined, admin);
   });
   await t.test("10 · Tra cứu điện thoại tạm dừng và không đọc hồ sơ", async () => {

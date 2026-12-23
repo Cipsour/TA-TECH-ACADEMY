@@ -86,7 +86,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({ onOpenRegisterModal }) => {
               </h2>
               <p>Hồ sơ giảng dạy rõ ràng giúp phụ huynh và học viên yên tâm trước khi lựa chọn lộ trình.</p>
             </div>
-            <a href="/test-dau-vao">Làm Test đầu vào 3 phút →</a>
+            <a href="/test-dau-vao">Làm Test đầu vào 4 phút →</a>
           </div>
           <div className="trust-policy-grid">
             {INSTRUCTOR_PROFILE.credentials.map((item) => (

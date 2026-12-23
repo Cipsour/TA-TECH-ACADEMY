@@ -126,7 +126,7 @@ function MainLayout() {
   const programPages = ['courses', 'luyen-thi', 'huong-nghiep', 'roadmap'];
   const navItems: Array<[string, string, boolean]> = [
     ['lop-dang-mo', 'Lớp đang mở', page === 'lop-dang-mo'],
-    ['test-dau-vao', 'Test đầu vào (3 phút)', page === 'test-dau-vao'],
+    ['test-dau-vao', 'Test đầu vào (4 phút)', page === 'test-dau-vao'],
     ['courses', 'Chương trình học', programPages.includes(page)],
     ['kham-pha', 'Góc khám phá', page === 'kham-pha'],
   ];

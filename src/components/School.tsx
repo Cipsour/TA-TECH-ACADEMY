@@ -1659,7 +1659,7 @@ function clientAdvisorFallback(prompt: string, priorProgram?: string, priorWeeke
   };
   const replyText = prog
     ? `${adviceMap[prog.id] || ""}\n\nBạn có thể bấm nút bên dưới để giữ chỗ, nhận lịch khai giảng của chương trình ${prog.title} hoặc nhắn Zalo trực tiếp với Thầy Tuấn Anh.`
-    : "Chào bạn! Bạn đang quan tâm đến Lập trình Scratch & Python, Luyện thi HSG/Olympic, Chứng chỉ Quốc tế MOS/IC3 hay Ứng dụng AI? Bạn cũng có thể bấm nút Làm bài Test đánh giá năng lực 3 phút ở trên để chọn đúng lớp nhé!";
+    : "Chào bạn! Bạn đang quan tâm đến Lập trình Scratch & Python, Luyện thi HSG/Olympic, Chứng chỉ Quốc tế MOS/IC3 hay Ứng dụng AI? Bạn cũng có thể bấm nút Làm bài test đầu vào 4 phút ở trên để chọn đúng lớp nhé!";
   return {
     reply: replyText,
     classes: [],
@@ -1711,8 +1711,8 @@ export function ClassChat({register,onClose,active=true}:{register:Register;onCl
     <div className="chat-controls">{messages.length>0&&<button className="chat-reset" disabled={busy} aria-label="Bắt đầu cuộc trò chuyện mới" title="Trò chuyện mới" onClick={()=>{setMessages([]);setError('');setQuestion('');input.current?.focus();}}><RotateCcw size={17}/></button>}
     {onClose&&<button type="button" className="chat-close" onClick={onClose} aria-label="Thu gọn trò chuyện"><X size={20}/></button>}</div></header>
     <div className="advisor-scroll" ref={thread} role="log" aria-live="polite" aria-relevant="additions">
-    {!messages.length&&<div className="advisor-intro"><h3>Bạn đang tìm lớp cho ai?</h3><p>Cho biết khối lớp và điều em muốn học. Bạn cũng có thể làm bài đánh giá năng lực 3 phút hoặc chọn một câu hỏi bên dưới.</p>
-    <a href="/test-dau-vao" className="chat-placement-cta">🎯 Làm bài Test đánh giá năng lực đầu vào (5 câu · 3 phút) →</a>
+    {!messages.length&&<div className="advisor-intro"><h3>Bạn đang tìm lớp cho ai?</h3><p>Cho biết khối lớp và điều em muốn học. Bạn cũng có thể làm bài test đầu vào 4 phút hoặc chọn một câu hỏi bên dưới.</p>
+    <a href="/test-dau-vao" className="chat-placement-cta">🎯 Làm bài test đầu vào (12 câu · 4 phút) →</a>
     <div className="starter-list">{['Con lớp 7 thích làm game, nên học gì?','Em muốn luyện thi học sinh giỏi','Có ca cuối tuần nào đang mở?'].map(q=><button key={q} onClick={()=>send(q)}>{q}<span aria-hidden="true">↗</span></button>)}</div></div>}
     {messages.map((m,i)=><div key={i} className={'chat-turn '+m.role}>
       <small>{m.role==='user'?'Bạn':m.reply?.mode==='model'?(m.reply.provider==='gemini'?'Trợ lý AI · Gemini 2.5 Flash':m.reply.provider==='groq'?'Trợ lý AI · GPT-OSS 120B':'Trợ lý AI · Qwen'):'Trợ lý Tư vấn Sư phạm · Tra cứu lịch thực tế'}</small>

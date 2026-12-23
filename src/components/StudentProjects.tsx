@@ -63,12 +63,12 @@ export const StudentProjects: React.FC<{ onOpenRegisterModal?: Register }> = ({ 
               </span>
               <h2>Em cũng muốn tự tay lập trình sản phẩm của riêng mình?</h2>
               <p>
-                Làm bài đánh giá năng lực 3 phút để hệ thống chọn đúng lớp học phù hợp với độ tuổi của em, hoặc đăng ký để Thầy Nguyễn Tuấn Anh tư vấn lộ trình 1-1.
+                Làm bài test đầu vào 4 phút để hệ thống chọn đúng lớp học phù hợp với độ tuổi của em, hoặc đăng ký để Thầy Nguyễn Tuấn Anh tư vấn lộ trình 1-1.
               </p>
             </div>
             <div className="academy-actions" style={{ marginTop: 0 }}>
               <a href="/test-dau-vao" className="primary">
-                Làm bài Test đầu vào (3 phút) <ArrowRight size={17} />
+                Làm bài Test đầu vào (4 phút) <ArrowRight size={17} />
               </a>
               {onOpenRegisterModal && (
                 <button

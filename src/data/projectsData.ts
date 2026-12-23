@@ -51,6 +51,6 @@ export const CUSTOM_FAQS = [
   },
   {
     q: "Làm sao để đăng ký học hoặc nhận tư vấn từ Thầy Nguyễn Tuấn Anh?",
-    a: "Phụ huynh và học viên có thể làm bài Test đầu vào (3 phút) ngay trên website, để lại thông tin giữ chỗ trên ca học đang mở, hoặc liên hệ trực tiếp qua Zalo 0901 315 275 để trao đổi cùng Thầy Nguyễn Tuấn Anh."
+    a: "Phụ huynh và học viên có thể làm bài Test đầu vào (4 phút, 12 câu) ngay trên website, để lại thông tin giữ chỗ trên ca học đang mở, hoặc liên hệ trực tiếp qua Zalo 0901 315 275 để trao đổi cùng Thầy Nguyễn Tuấn Anh."
   }
 ];

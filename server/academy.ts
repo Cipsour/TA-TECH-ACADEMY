@@ -809,7 +809,7 @@ export async function academyStore() {
         const track = ["programming", "hsg", "mos", "ai"].includes(b.track) ? b.track : "programming";
         const grade = String(b.grade || "THCS (Lớp 6 - 9)").slice(0, 70);
         const weekend = b.weekend === true;
-        const answers: number[] = Array.isArray(b.answers) ? b.answers.map((x: unknown) => Number(x) || 0) : [];
+        const answers: number[] = Array.isArray(b.answers) ? b.answers.slice(0, 20).map((x: unknown) => Math.min(9, Math.max(0, Math.trunc(Number(x) || 0)))) : [];
         const score = integer(Number(b.score ?? 0), 0, 10);
         const maxScore = integer(Number(b.maxScore ?? 10), 1, 10);
         const strengths: string[] = Array.isArray(b.strengths) ? b.strengths.map((s: unknown) => String(s).slice(0, 120)).slice(0, 5) : [];
@@ -821,7 +821,14 @@ export async function academyStore() {
           mos: grade.includes("Tiểu học") ? "course-ic3-spark" : "course-mos-mastery",
           ai: "course-applied-ai-pro",
         };
-        const programId = programMap[track] || "course-middle-school-roadmap";
+        // Bài test 12 câu gửi thẳng mã chương trình đã gợi ý; chỉ nhận mã có trong danh mục.
+        const requested = typeof b.program === "string" ? b.program.slice(0, 60) : "";
+        const programId =
+          requested && requested !== "career" && programs.some((p) => p.id === requested)
+            ? requested
+            : programMap[track] || "course-middle-school-roadmap";
+        const tier = ["Tập sự", "Tập viên", "Lập trình viên"].includes(b.tier) ? String(b.tier) : "";
+        const startPoint = typeof b.startPoint === "string" ? b.startPoint.slice(0, 80) : "";
         const prog = programs.find((p) => p.id === programId) || programs[0];
         const ratio = score / maxScore;
         const levelLabel =
@@ -849,8 +856,11 @@ export async function academyStore() {
               : `Khởi đầu rất tốt (${score}/${maxScore} điểm)! Em sẽ được Thầy Tuấn Anh hướng dẫn từng bước từ gốc tư duy trực quan trong chương trình ${prog.title} để tiến bộ vững chắc.`;
 
         const summaryNote = [
-          `Test đầu vào 5 câu (${prog.title})`,
-          `Điểm: ${score}/${maxScore} (${levelLabel})`,
+          `Test đầu vào 12 câu (${prog.title})`,
+          tier
+            ? `Đúng ${score}/${maxScore} thử thách · ${tier} (${levelLabel})`
+            : `Điểm: ${score}/${maxScore} (${levelLabel})`,
+          startPoint ? `Bắt đầu: ${startPoint}` : "",
           strengths.length ? `Mạnh: ${strengths.join(", ")}` : "",
           gaps.length ? `Cần rèn: ${gaps.join(", ")}` : "",
           weekend ? "Ưu tiên ca Cuối tuần" : "Linh hoạt lịch học",
@@ -1132,7 +1142,7 @@ function advisor(b: any, classes: AcademyClass[], ai:ModelAdvice|null) {
   return {
     program: program?.id, weekend, goal:target,
     classes:askForDetails?[]:matches,
-    reply: [approvedAdvice || fallbackPedagogyAdvice,askForDetails ? (approvedAdvice?"":"Chào bạn! Bạn đang quan tâm đến Lập trình Scratch & Python, Luyện thi HSG/Olympic, Chứng chỉ Quốc tế MOS/IC3 hay Ứng dụng AI? Bạn cũng có thể bấm nút Làm bài Test đánh giá năng lực 3 phút ở trên để chọn đúng lớp nhé!") : availability].filter(Boolean).join("\n\n"),
+    reply: [approvedAdvice || fallbackPedagogyAdvice,askForDetails ? (approvedAdvice?"":"Chào bạn! Bạn đang quan tâm đến Lập trình Scratch & Python, Luyện thi HSG/Olympic, Chứng chỉ Quốc tế MOS/IC3 hay Ứng dụng AI? Bạn cũng có thể bấm nút Làm bài test đầu vào 4 phút ở trên để chọn đúng lớp nhé!") : availability].filter(Boolean).join("\n\n"),
     path:program?.path, wait:!askForDetails && matches.length===0
   };
 }

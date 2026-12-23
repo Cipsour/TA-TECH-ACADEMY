@@ -241,7 +241,7 @@ export function AdmissionsHome({register}:Props) {
   return <div className="academy academy-home"><div className="home-reading-progress" aria-hidden="true"/><div className="academy-wrap">
     <div className="academy-hero"><div><h1>Học lập trình, luyện thi và khám phá ngành công nghệ</h1>
     <p>Cùng thầy Tuấn Anh làm game với Scratch, học Python hoặc luyện thi HSG &amp; Olympic Tin học theo mục tiêu của em.</p>
-    <div className="academy-actions"><a className="primary" href="/lop-dang-mo">Xem lớp đang mở <ArrowRight size={18}/></a><a className="secondary-hero-btn" href="/kham-pha?try=python">Học thử Python ngay</a><a className="secondary-hero-btn" href="#placement-test">Làm bài Test đầu vào (3 phút)</a><button onClick={()=>register()}>Đăng ký tư vấn</button></div></div><ScratchTrial register={register}/></div>
+    <div className="academy-actions"><a className="primary" href="/lop-dang-mo">Xem lớp đang mở <ArrowRight size={18}/></a><a className="secondary-hero-btn" href="/kham-pha?try=python">Học thử Python ngay</a><a className="secondary-hero-btn" href="#placement-test">Làm bài Test đầu vào (4 phút)</a><button onClick={()=>register()}>Đăng ký tư vấn</button></div></div><ScratchTrial register={register}/></div>
     <div id="hoc-thu" className="academy-block home-scroll-reveal">
       <div className="proof-header">
         <div>

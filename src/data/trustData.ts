@@ -75,7 +75,7 @@ export const CLASS_POLICIES: ClassPolicyItem[] = [
   {
     id: "policy-trial",
     title: "Đánh giá năng lực & tư vấn rõ trước khi đóng phí",
-    summary: "Gia đình trải nghiệm bài học thử, làm Test đầu vào 3 phút và nghe tư vấn rõ lộ trình, sĩ số, học phí trọn khóa trước khi quyết định đăng ký.",
+    summary: "Gia đình trải nghiệm bài học thử, làm Test đầu vào 4 phút và nghe tư vấn rõ lộ trình, sĩ số, học phí trọn khóa trước khi quyết định đăng ký.",
   },
   {
     id: "policy-privacy",

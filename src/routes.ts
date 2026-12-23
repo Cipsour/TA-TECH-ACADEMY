@@ -58,7 +58,7 @@ export const PAGES: Record<string, PageMeta> = {
   'test-dau-vao': {
     title: 'Kiểm tra năng lực đầu vào miễn phí',
     description:
-      'Bài kiểm tra đầu vào 3 phút giúp xác định trình độ Tin học hiện tại và gợi ý chương trình, ca học phù hợp cho học sinh.',
+      'Bài test đầu vào 4 phút, 12 câu (có thử thách Scratch, Python, robot) giúp xác định trình độ Tin học và gợi ý chương trình, ca học phù hợp cho học sinh.',
     priority: 0.9,
   },
   'huong-nghiep': {
