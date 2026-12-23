@@ -8,6 +8,17 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 23/12/2026 — Chuyển 6 hướng dẫn "Học cùng AI" từ main sang Codex
+
+- **Yêu cầu.** Người dùng chọn "Chuyển 6 hướng dẫn". Nội dung gốc ở main commit `a6f95b2` (giao diện v2, đã không lấy khi merge).
+- **Đã làm:**
+  - [src/data/aiGuides.ts](src/data/aiGuides.ts): 6 hướng dẫn giữ nguyên lời. Thêm trường `related` nối tới bài trong thư viện 48 bài. Ví dụ "Kiểm chứng thông tin" nối tới bài 5, 2, 18; "Làm dự án nhỏ" nối tới bài 42, 44, 46. `filterGuides` và `GUIDE_FILTERS` đặt trong tệp dữ liệu để test được.
+  - [src/components/AiGuides.tsx](src/components/AiGuides.tsx): mục "Bắt đầu nhanh" trên `/kham-pha/hoc-cung-ai`, nằm giữa thanh tiến độ và danh sách 48 bài. Có lọc THCS / THPT / Sinh viên; mỗi hướng dẫn mở bằng `<details>` gồm các bước đánh số, prompt mẫu có nút chép (lỗi clipboard thì tự chọn văn bản), "Nghĩ trước khi tin", Kiểm chứng, "Học sâu hơn". Anchor `#bat-dau-nhanh` và `#huong-dan-<id>`.
+  - CSS thêm vào `ai-learning.css`, dùng biến sẵn có nên chế độ tối tự khớp. `public/llms.txt` trỏ tới `/kham-pha/hoc-cung-ai`.
+- **Kiểm tra:** lint 0 lỗi; build 2.128 module; test 44/44 pass (thêm `tests/ai-guides.test.mjs`: dữ liệu, bài liên quan có thật, bộ lọc). Chromium trên iPhone 13, 1366px và mobile tối: 6 hướng dẫn và 48 bài hiển thị; lọc THCS ra 4, Sinh viên ra 5; chép prompt OK; link "Học sâu hơn" mở đúng bài 05; không lỗi console, không tràn ngang.
+- **Git:** commit và push lên `claude/keen-sagan-8yqthf` (PR #4). Chưa merge vào main, chưa triển khai.
+- **Còn lại:** người dùng xem lại việc nối hướng dẫn với bài liên quan. Các việc mở ở mục bên dưới giữ nguyên.
+
 ## 23/12/2026 — Chuyển bài test đầu vào 12 câu sang kiến trúc Codex, gỡ xung đột PR #4
 
 - **Yêu cầu.** Người dùng trả lời "Chuyển sang Codex". Trên main, commit `3dc5039` (một phiên khác) đã làm lại bài test đầu vào thành 12 câu trên giao diện v2, làm PR #4 bị xung đột. Việc ở đây: đưa nội dung bài test mới vào kiến trúc Codex rồi merge main.
@@ -23,7 +34,7 @@ git log -4 --oneline --decorate
 - **Merge lần 2** `origin/main` (main có thêm `a6f95b2` "6 hướng dẫn Học cùng AI" và `ae7c3bc` "SEO" từ một phiên khác):
   - Không lấy `public/sitemap.xml`, `public/robots.txt`, phần canonical/JSON-LD tĩnh trong `index.html`. Codex đã có SEO động ở `server/seo.ts` (canonical đúng từng trang, sitemap 63 URL). `express.static` chạy trước route `/sitemap.xml` nên bản tĩnh 1 URL sẽ che mất sitemap động; canonical tĩnh sẽ trỏ mọi trang về trang chủ.
   - Giữ `public/llms.txt`, sửa link theo route Codex (`/test-dau-vao`, `/lop-dang-mo`, `/luyen-thi`, `/kham-pha`) và domain không `www`.
-  - Không lấy `AiGuidesSection` + `src/data/aiGuides.ts` (6 hướng dẫn trên giao diện v2). Codex đã có 48 bài Học cùng AI; nếu người dùng muốn giữ 6 hướng dẫn này thì cần chuyển sang Codex, dữ liệu vẫn còn ở commit `a6f95b2`.
+  - Không lấy `AiGuidesSection` (giao diện v2). 6 hướng dẫn được chuyển sang Codex sau đó, xem mục mới hơn ở trên.
 - **Kiểm tra:** `prisma generate` rồi lint 0 lỗi; build 2.126 module; test 41/41 pass (thêm `tests/placement.test.mjs`: dữ liệu, mô phỏng robot, mọi tổ hợp `recommend`, ngưỡng điểm; thêm kiểm tra endpoint trong `school-flow`). `git diff --check` sạch. Server thử: `/sitemap.xml` 63 URL, `/llms.txt` 200, canonical `/test-dau-vao` đúng. Chromium trên iPhone 13, 1366px và mobile tối: làm đủ 12 câu, nút Câu trước, kết quả "Tập viên, đúng 6/8", radar, Làm lại; không lỗi console, không tràn ngang.
 - **Git:** commit và push lên `claude/keen-sagan-8yqthf`. Chưa merge vào main, chưa triển khai.
 - **Còn lại:** người dùng xem lại nội dung 8 thử thách và ngưỡng danh hiệu (7/8 là "Lập trình viên", 4/8 là "Tập viên"). Bộ lọc cuối tuần chỉ hiện khi có lớp đang mở, vì DB thử trống. Các việc cũ vẫn mở: đổi mật khẩu VPS, xác nhận thời lượng lộ trình, đặt `AUTH_SALT` và `ACADEMY_SSH_TARGET`, merge PR #4, triển khai.

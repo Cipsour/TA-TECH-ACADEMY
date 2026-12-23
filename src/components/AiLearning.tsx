@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Search } from 'lucide-react';
 import { AI_PATH, chapterOf, chapters, lessonPath, levelName, library, searchLessons } from '../data/aiLibrary';
 import AiReader from './AiReader';
+import AiGuides from './AiGuides';
 import './ai-learning.css';
 
 const progressKey = 'ta_ai_completed_v1';
@@ -90,7 +91,8 @@ function Library({done}: {done: number[]}) {
       <progress aria-label="Tiến độ học" value={done.length} max={library.length}/>
       <span>Không cần tài khoản AI</span>
     </div>
-    <section aria-label="Danh sách bài học">
+    <AiGuides/>
+    <section aria-label="Danh sách bài học" className="ai-lessons">
       <div className="ai-filters">
         <label><Search size={18}/><input type="search" aria-label="Tìm bài học" placeholder="Tìm số bài, từ khóa…" value={q} onChange={e=>setQ(e.target.value)}/></label>
         <select aria-label="Lọc theo mức bắt đầu" value={level} onChange={e=>setLevel(e.target.value)}>
