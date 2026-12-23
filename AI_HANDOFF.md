@@ -8,6 +8,22 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 23/12/2026 — Chuyển bài test đầu vào 12 câu sang kiến trúc Codex, gỡ xung đột PR #4
+
+- **Yêu cầu.** Người dùng trả lời "Chuyển sang Codex". Trên main, commit `3dc5039` (một phiên khác) đã làm lại bài test đầu vào thành 12 câu trên giao diện v2, làm PR #4 bị xung đột. Việc ở đây: đưa nội dung bài test mới vào kiến trúc Codex rồi merge main.
+- **Đã làm** (commit `164c9a5`):
+  - [src/data/placementChallenges.ts](src/data/placementChallenges.ts): 4 câu hồ sơ (khối lớp, mục tiêu, kinh nghiệm, máy tính) và 8 thử thách hình ảnh (Scratch, Python, robot, các bước thuật toán, dãy số). Thêm `PLACEMENT_COPY` cho tiêu đề và thẻ chia sẻ.
+  - [src/utils/placement.ts](src/utils/placement.ts): `recommend` (dùng mã chương trình Codex; HSG là `hsg`, không phải `course-hsg-tin`), `computeSkills`, `toLogicLevel`, `tierFor`, `splitSkills`. Nhãn khối lớp giữ chuỗi cũ, ví dụ `THCS (Lớp 6 - 9)`.
+  - [src/components/placement/PlacementVisuals.tsx](src/components/placement/PlacementVisuals.tsx) và [PlacementProfile.tsx](src/components/placement/PlacementProfile.tsx): hình minh họa thử thách, radar 6 kỹ năng, hồ sơ lập trình viên. CSS thuần trong `placement.css`, có chế độ tối và mobile.
+  - [src/components/PlacementTest.tsx](src/components/PlacementTest.tsx): luồng 12 câu, có nút Câu trước và Làm lại. Kết quả giữ phần Codex: ca học đang mở, giữ chỗ kèm `summaryNote`, thẻ chia sẻ PNG/QR. Câu hỏi lịch học cũ được thay bằng bộ lọc "Chỉ cuối tuần" ngay trên kết quả.
+  - `server/academy.ts` `/api/placement-test`: nhận thêm `program` (chỉ mã có trong `programs`, trừ `career`), `tier` (chỉ 3 giá trị hợp lệ), `startPoint` (≤80 ký tự). Mảng `answers` giới hạn 20 phần tử, mỗi phần tử kẹp trong 0–9. `summaryNote` đổi thành "Test đầu vào 12 câu…". Vẫn tương thích với cách gọi cũ bằng `track`.
+  - Đổi chữ "3 phút / 5 câu" thành "4 phút / 12 câu" ở App, routes, School, Admissions, WorkflowSection, RegistrationModal, StudentProjects, AboutUs, trustData, projectsData, và lời chào trong chat ở server.
+  - Sửa tương phản chế độ tối của khối "Vì sao gợi ý" và "Hồ sơ kỹ năng" (CSS cũ cố định màu xanh đậm).
+- **Merge** `origin/main` (commit `0a86bb7`): giữ kiến trúc Codex. Gỡ các tệp v2 của `3dc5039` (`src/components/placement/{ChallengeVisual,…}.tsx`, `src/lib/*`, `src/content/copy.ts`, `home/*`, `layout/*`, test vitest). Cây sau merge giống hệt commit port.
+- **Kiểm tra:** `prisma generate` rồi lint 0 lỗi; build 2.126 module; test 41/41 pass (thêm `tests/placement.test.mjs`: dữ liệu, mô phỏng robot, mọi tổ hợp `recommend`, ngưỡng điểm; thêm kiểm tra endpoint trong `school-flow`). `git diff --check` sạch. Chromium trên iPhone 13, 1366px và mobile tối: làm đủ 12 câu, nút Câu trước, kết quả "Tập viên, đúng 6/8", radar, Làm lại; không lỗi console, không tràn ngang.
+- **Git:** commit và push lên `claude/keen-sagan-8yqthf`. Chưa merge vào main, chưa triển khai.
+- **Còn lại:** người dùng xem lại nội dung 8 thử thách và ngưỡng danh hiệu (7/8 là "Lập trình viên", 4/8 là "Tập viên"). Bộ lọc cuối tuần chỉ hiện khi có lớp đang mở, vì DB thử trống. Các việc cũ vẫn mở: đổi mật khẩu VPS, xác nhận thời lượng lộ trình, đặt `AUTH_SALT` và `ACADEMY_SSH_TARGET`, merge PR #4, triển khai.
+
 ## 17/12/2026 — Animation và ứng dụng thực tế cho 48 bài Học cùng AI (hoàn thành 48/48)
 
 - **Yêu cầu.** Mỗi bài có một animation minh họa và phần ứng dụng thực tế. Làm theo đợt, mỗi đợt một chủ đề 8 bài. Mỗi đợt: cập nhật mục này, commit, đẩy lên Git, báo số bài đã xong trên 48.
