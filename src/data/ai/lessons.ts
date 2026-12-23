@@ -1,0 +1,860 @@
+import type { AiLesson } from './types';
+
+/** Danh mục bài "Học cùng AI". Thứ tự trong mảng là thứ tự học. Viết lại bằng lời riêng; nguồn chỉ để tham khảo. */
+export const AI_LESSONS: readonly AiLesson[] = [
+  {
+    "id": "ai-la-gi",
+    "title": "AI là gì, và không là gì",
+    "levels": [
+      "THCS"
+    ],
+    "minutes": 5,
+    "summary": "AI trò chuyện không \"biết\" hay \"hiểu\" như người. Nó đoán chữ tiếp theo từ lượng văn bản rất lớn, nên viết trôi chảy mà vẫn có thể sai.",
+    "steps": [
+      "Kể 3 việc AI làm tốt (tóm tắt, gợi ý ý tưởng, giải thích) và 3 việc dễ sai (số liệu, tên riêng, tin mới).",
+      "Hỏi cùng một câu hai lần, so sánh hai câu trả lời.",
+      "Hỏi AI về một điều rất gần bạn (tên trường mình) và xem nó biết đến đâu.",
+      "Viết 1 câu: khi nào mình tin AI, khi nào mình phải kiểm tra."
+    ],
+    "prompt": "Mình là học sinh lớp 7. Giải thích AI như ChatGPT khác công cụ tìm kiếm ở chỗ nào, dùng ví dụ về [thư viện trường]. Tối đa 6 dòng, rồi nói rõ AI có thể sai ở chỗ nào.",
+    "thinkFirst": "Khi AI nói \"mình hiểu bạn\", nó có thật sự hiểu không?",
+    "verify": [
+      "Hai lần hỏi cùng một câu, nếu khác nhau thì AI không có \"đáp án cố định\".",
+      "Điều AI nói về trường bạn có đúng với thực tế không?"
+    ],
+    "exercises": [],
+    "sourceIds": [
+      "unesco-student-competency",
+      "moet-3439",
+      "commonsense-ai-lessons"
+    ]
+  },
+  {
+    "id": "hoi-dung-cach",
+    "title": "Hỏi AI sao cho ra câu trả lời dùng được",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 5,
+    "summary": "Câu hỏi càng rõ bối cảnh, AI càng ít đoán mò. Mẫu 4 phần: bạn là ai, cần gì, giới hạn, dạng kết quả.",
+    "steps": [
+      "Nói bạn là ai và đang học gì (ví dụ: học sinh lớp 8, đang học Scratch).",
+      "Nói việc cần làm bằng một câu, kèm giới hạn (ngắn, dễ hiểu, không quá 5 dòng).",
+      "Yêu cầu dạng kết quả: bảng, danh sách, hay từng bước.",
+      "Đọc xong, hỏi tiếp \"Chỗ nào bạn không chắc?\" để AI tự chỉ ra phần dễ sai."
+    ],
+    "prompt": "Mình là [học sinh lớp 8, đang học Scratch]. Mình cần [hiểu vòng lặp \"lặp lại 10 lần\"]. Giải thích bằng ví dụ đời thường, tối đa 5 dòng, rồi cho mình 1 bài tập nhỏ. Cuối cùng cho biết chỗ nào bạn không chắc.",
+    "thinkFirst": "Nếu mình hỏi mơ hồ, AI đang trả lời câu hỏi của mình hay câu hỏi AI tự đoán?",
+    "verify": [
+      "So ví dụ AI đưa ra với sách giáo khoa hoặc bài thầy cô dạy.",
+      "Chạy thử bài tập AI cho; nếu không chạy được thì AI sai, không phải bạn."
+    ],
+    "exercises": [
+      {
+        "id": "t01-ke-hoach-on-thi",
+        "title": "Lập kế hoạch ôn thi: hỏi mơ hồ và hỏi rõ",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 10,
+        "kind": "thuc-hanh",
+        "task": "Lớp 7A sắp thi cuối kỳ Tin học, còn 14 ngày, mỗi ngày học được 30 phút. Hỏi AI \"ôn Tin học thế nào\" bằng 2 cách: câu mơ hồ và câu theo mẫu 4 phần. So sánh 2 kết quả.",
+        "prompt": "Mình là học sinh lớp 7, thi cuối kỳ Tin học sau 14 ngày, mỗi ngày học 30 phút. Lập bảng kế hoạch 14 ngày, mỗi ngày 1 việc cụ thể, tối đa 2 dòng/ngày. Cuối cùng nói chỗ nào bạn không chắc.",
+        "verify": "Đếm đủ 14 ngày; mỗi ngày không vượt 30 phút; nội dung nằm trong sách giáo khoa lớp 7.",
+        "hints": [
+          "Đếm số dòng của bảng AI trả về.",
+          "Cộng thời gian của từng ngày."
+        ],
+        "answer": "Lỗi AI hay gặp: lập kế hoạch 7 hoặc 10 ngày thay vì 14, hoặc nhét chủ đề chưa học. Một prompt tốt có đủ 4 phần: bạn là ai, cần gì, giới hạn, dạng kết quả.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Dùng nguyên câu mơ hồ"
+                },
+                {
+                  "score": 2,
+                  "description": "Prompt thiếu phần giới hạn"
+                },
+                {
+                  "score": 3,
+                  "description": "Prompt đủ 4 phần, kiểm 1–2 điểm"
+                },
+                {
+                  "score": 4,
+                  "description": "Prompt đủ 4 phần và kiểm đủ 3 điểm (14 ngày, 30 phút, đúng sách)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "quantrimang-prompt-hoc",
+      "openai-help-study-vi"
+    ]
+  },
+  {
+    "id": "bao-ve-thong-tin-ca-nhan",
+    "title": "Điều không nên gõ vào AI",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 4,
+    "summary": "Nội dung bạn gõ có thể được lưu lại. Tên đầy đủ, địa chỉ, số điện thoại, ảnh bạn bè, mật khẩu: không nhập.",
+    "steps": [
+      "Thay tên thật bằng ký hiệu (bạn A, trường X) trước khi hỏi.",
+      "Không dán mật khẩu, API key, mã OTP, ảnh giấy tờ.",
+      "Kiểm tra mục cài đặt riêng tư của công cụ đang dùng.",
+      "Hỏi bố mẹ hoặc thầy cô nếu công cụ yêu cầu độ tuổi hoặc tài khoản."
+    ],
+    "prompt": "Giúp mình viết lại đoạn sau cho không còn thông tin cá nhân (thay tên, địa chỉ, số điện thoại bằng ký hiệu): [dán đoạn văn].",
+    "thinkFirst": "Nếu người lạ đọc được đoạn mình vừa gõ, có sao không?",
+    "verify": [
+      "Đọc lại tin nhắn trước khi bấm gửi.",
+      "Biết công cụ nào yêu cầu từ 13 hoặc 18 tuổi trước khi tạo tài khoản."
+    ],
+    "exercises": [
+      {
+        "id": "t04-che-thong-tin",
+        "title": "Che thông tin cá nhân trước khi hỏi AI",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 10,
+        "kind": "thuc-hanh",
+        "task": "Em muốn AI viết thiệp cảm ơn cô chủ nhiệm. Bản nháp định dán: \"Em Nguyễn Văn An, lớp 8B, trường THCS [tên thật], nhà ở số 12 đường [tên thật]\". Viết lại bản an toàn và đánh dấu thông tin cần bỏ.",
+        "prompt": "Viết thiệp cảm ơn cô chủ nhiệm cho một học sinh lớp 8, giọng chân thành, 4 câu. Dùng [TÊN] làm chỗ trống, tôi sẽ tự điền.",
+        "verify": "Soát bản dán: còn họ tên đầy đủ, số điện thoại, địa chỉ, tên trường không? Điền thông tin thật sau khi nhận kết quả, ngoài AI.",
+        "hints": [
+          "Có 4 loại thông tin cần bỏ.",
+          "Tên trường + lớp + tên đã đủ để xác định một người."
+        ],
+        "answer": "Bỏ cả 4 loại: họ tên, số điện thoại, địa chỉ, tên trường. Dùng chỗ trống như [TÊN] rồi tự điền sau khi nhận kết quả.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Dán nguyên bản nháp"
+                },
+                {
+                  "score": 2,
+                  "description": "Chỉ bỏ số điện thoại"
+                },
+                {
+                  "score": 3,
+                  "description": "Bỏ 3 loại thông tin"
+                },
+                {
+                  "score": 4,
+                  "description": "Bỏ cả 4 loại và điền thông tin thật sau, ngoài AI"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "commonsense-using-ai-wisely",
+      "moet-3439"
+    ]
+  },
+  {
+    "id": "kiem-chung-thong-tin",
+    "title": "Kiểm chứng thông tin AI đưa ra trong 3 phút",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 6,
+    "summary": "AI viết rất tự tin kể cả khi sai. Quy tắc: số liệu, tên người, ngày tháng, trích dẫn đều phải có nguồn kiểm được.",
+    "steps": [
+      "Gạch dưới mọi con số, tên riêng, năm và trích dẫn trong câu trả lời.",
+      "Hỏi AI: \"Nguồn của từng ý là gì? Cho đường link.\"",
+      "Tự mở link. Link không mở được hoặc không có nội dung đó thì bỏ ý đó.",
+      "Tìm thêm 1 nguồn độc lập (báo, trang chính thức) cho ý quan trọng nhất."
+    ],
+    "prompt": "Với câu trả lời vừa rồi [dán câu trả lời], liệt kê từng số liệu, tên riêng và năm. Với mỗi mục, cho biết nguồn cụ thể, và đánh dấu mục nào bạn không chắc hoặc có thể đã nhớ sai.",
+    "thinkFirst": "Một câu nghe rất trôi chảy có nghĩa là đúng không?",
+    "verify": [
+      "Link thật sự mở được và nói đúng điều AI viết.",
+      "Ít nhất 2 nguồn độc lập cùng xác nhận.",
+      "Con số có năm và đơn vị rõ ràng."
+    ],
+    "exercises": [
+      {
+        "id": "t02-phan-tram-lop-7a",
+        "title": "Bắt lỗi: phép tính phần trăm của lớp",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 12,
+        "kind": "bat-loi",
+        "task": "Lớp 7A có 40 học sinh. Khảo sát: 35% thích Scratch, 45% thích Python, còn lại thích Canva. AI trả lời: \"12 em thích Scratch, 18 em thích Python, 8 em thích Canva\". Tìm chỗ sai.",
+        "prompt": "Lớp có 40 học sinh, 35% thích Scratch, 45% thích Python, còn lại thích Canva. Tính số học sinh từng nhóm, ghi rõ phép tính từng bước.",
+        "verify": "Tự tính lại bằng máy tính; cộng 3 nhóm phải đủ 40.",
+        "hints": [
+          "Cộng ba số AI đưa ra.",
+          "Tính lại 35% × 40."
+        ],
+        "answer": "35% × 40 = 14 (AI ghi 12). 45% × 40 = 18 và 20% × 40 = 8 là đúng. Tổng AI đưa ra là 12 + 18 + 8 = 38, khác 40, nên lộ sai.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin AI"
+                },
+                {
+                  "score": 2,
+                  "description": "Nghi ngờ nhưng không tìm ra chỗ sai"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa đúng 12 thành 14 nhưng không nêu cách phát hiện"
+                },
+                {
+                  "score": 4,
+                  "description": "Sửa đúng 12 thành 14 và dùng tổng bằng 40 để phát hiện"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "t05-nghien-cuu-khong-co-that",
+        "title": "Bắt lỗi: trích dẫn \"nghiên cứu\" không có thật",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 15,
+        "kind": "bat-loi",
+        "task": "AI viết: \"Theo nghiên cứu năm 2021 của PGS. Lê Quang Minh (ĐH Sư phạm Kỹ thuật Hà Thành), 87% học sinh THCS học Tin tốt hơn khi dùng AI mỗi ngày\". Kiểm tra và kết luận có dùng được trong bài thuyết trình không. (Tên người và trường trong đề là hư cấu.)",
+        "prompt": "Với câu trên, cho mình tên bài báo, tạp chí, link. Nếu bạn không chắc nghiên cứu này có thật không thì nói thẳng.",
+        "verify": "Tìm tên tác giả, trường, tạp chí trên Google Scholar hoặc trang của trường; mở link nếu có; xem con số 87% xuất hiện ở đâu.",
+        "hints": [
+          "Tìm tên tác giả kèm tên trường.",
+          "Con số 87% có xuất hiện ở nguồn nào không?"
+        ],
+        "answer": "Người, trường và nghiên cứu đều do biên soạn bịa ra; con số 87% không có nguồn. Tìm không thấy nghĩa là không dùng.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Đưa câu trích vào bài"
+                },
+                {
+                  "score": 2,
+                  "description": "Chỉ nghi ngờ, không tra"
+                },
+                {
+                  "score": 3,
+                  "description": "Tra 1 nguồn và nghi ngờ đúng"
+                },
+                {
+                  "score": 4,
+                  "description": "Tra ít nhất 2 nguồn và kết luận bỏ trích dẫn"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "p02-lai-suat-tiet-kiem",
+        "title": "Bắt lỗi: lãi suất tiết kiệm",
+        "levels": [
+          "THPT"
+        ],
+        "minutes": 12,
+        "kind": "bat-loi",
+        "task": "Gửi 50 triệu đồng, lãi suất 6%/năm, lãi đơn, kỳ hạn 18 tháng. AI nói: \"Tiền lãi là 5,4 triệu đồng, tổng nhận 55,4 triệu\". Kiểm tra.",
+        "prompt": "Gửi 50 triệu, lãi đơn 6%/năm, 18 tháng. Tính tiền lãi và tổng nhận, ghi công thức và đổi tháng ra năm.",
+        "verify": "Công thức: lãi = gốc × lãi suất × số năm. Thử lại bằng Excel: =50*0.06*18/12.",
+        "hints": [
+          "18 tháng bằng bao nhiêu năm?",
+          "Thử công thức trong Excel."
+        ],
+        "answer": "18 tháng = 1,5 năm nên lãi = 50 × 0,06 × 1,5 = 4,5 triệu; tổng nhận 54,5 triệu. AI đã dùng 1,8 năm nên ra 5,4 triệu.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin AI"
+                },
+                {
+                  "score": 2,
+                  "description": "Nhận ra sai nhưng không sửa"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa đúng 4,5 triệu và 54,5 triệu"
+                },
+                {
+                  "score": 4,
+                  "description": "Sửa đúng và kiểm lại bằng Excel"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "p05-van-ban-khong-ton-tai",
+        "title": "Bắt lỗi: văn bản pháp luật không tồn tại",
+        "levels": [
+          "THPT"
+        ],
+        "minutes": 15,
+        "kind": "bat-loi",
+        "task": "AI viết: \"Theo Nghị định 999/2025/NĐ-CP, học sinh THPT bắt buộc ghi rõ mọi nội dung do AI tạo trong bài thi\". Kiểm tra. (Số hiệu và nội dung trong đề là hư cấu.)",
+        "prompt": "Cho tên đầy đủ, ngày ban hành, cơ quan ban hành và link văn bản này. Nếu không chắc nó tồn tại thì nói rõ.",
+        "verify": "Tra trên cơ sở dữ liệu văn bản pháp luật chính thức và trang Bộ GD&ĐT, theo số hiệu và theo nội dung.",
+        "hints": [
+          "Tra theo số hiệu văn bản.",
+          "Tra theo nội dung, không theo số hiệu."
+        ],
+        "answer": "Văn bản này không tồn tại (số hiệu và nội dung do biên soạn). Hỏi thêm AI thường khiến nó bịa tiếp ngày ban hành.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Trích dẫn lại như thật"
+                },
+                {
+                  "score": 2,
+                  "description": "Chỉ nghi, không tra"
+                },
+                {
+                  "score": 3,
+                  "description": "Tra 1 nguồn chính thức"
+                },
+                {
+                  "score": 4,
+                  "description": "Tra ít nhất 2 nguồn chính thức và kết luận không có văn bản này"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "commonsense-using-ai-wisely",
+      "oecd-ai-literacy",
+      "quantrimang-prompt-hoc"
+    ]
+  },
+  {
+    "id": "hoc-bai-khong-chep",
+    "title": "Dùng AI để hiểu bài, không phải để chép bài",
+    "levels": [
+      "THCS",
+      "THPT"
+    ],
+    "minutes": 7,
+    "summary": "Cách dùng đúng: nhờ AI hỏi ngược lại bạn. Bạn tự trả lời trước, AI chỉ chấm và gợi ý, không đưa đáp án ngay.",
+    "steps": [
+      "Tự làm bài trước, kể cả làm sai.",
+      "Dán bài làm và nhờ AI chỉ ra chỗ sai, không viết lại cho bạn.",
+      "Nhờ AI ra 3 câu hỏi tương tự để bạn tự luyện.",
+      "Cuối buổi, tự giải thích lại bài bằng lời của mình, không nhìn màn hình."
+    ],
+    "prompt": "Đây là bài mình làm: [dán bài]. Đừng đưa đáp án. Hãy chỉ ra dòng nào có thể sai và gợi ý cho mình một câu hỏi để tự sửa. Sau đó ra 3 bài tương tự, khó dần.",
+    "thinkFirst": "Nếu mai không có AI, mình có làm lại được bài này không?",
+    "verify": [
+      "Tự làm lại một bài mới không nhìn gợi ý.",
+      "Hỏi thầy cô nếu AI và sách giáo khoa nói khác nhau."
+    ],
+    "exercises": [
+      {
+        "id": "t07-giai-thich-thong-bao-loi",
+        "title": "Nhờ AI giải thích lỗi, tự sửa",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 12,
+        "kind": "thuc-hanh",
+        "task": "Code: ten = input(\"Tên: \") rồi print(\"Xin chào \" + 5) báo lỗi TypeError: can only concatenate str (not \"int\") to str. Dán lỗi cho AI, hiểu nguyên nhân, tự sửa trước khi xem đáp án.",
+        "prompt": "Mình học lớp 8, code Python này báo lỗi [dán lỗi]. Giải thích bằng lời dễ hiểu lỗi nghĩa là gì, chỉ dòng sai, KHÔNG sửa hộ; gợi ý để mình tự sửa.",
+        "verify": "Chạy lại bản tự sửa; đọc xem còn dòng báo lỗi không.",
+        "hints": [
+          "Lỗi nói về cộng chuỗi với số.",
+          "Biến số thành chuỗi bằng str()."
+        ],
+        "answer": "Không thể cộng chuỗi với số nguyên. Sửa bằng \"Xin chào \" + str(5), hoặc ghép chuỗi với biến ten.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Không chạy lại sau khi sửa"
+                },
+                {
+                  "score": 2,
+                  "description": "Chép code AI đưa"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa đúng nhờ gợi ý"
+                },
+                {
+                  "score": 4,
+                  "description": "Tự sửa và giải thích được vì sao chuỗi cộng số bị lỗi"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "openai-study-mode",
+      "anthropic-claude-education",
+      "commonsense-using-ai-wisely"
+    ]
+  },
+  {
+    "id": "debug-code-voi-ai",
+    "title": "Nhờ AI tìm lỗi code mà vẫn học được",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "Đưa AI đúng 3 thứ: code, thông báo lỗi, điều bạn mong muốn. Rồi hiểu từng dòng sửa trước khi dán vào.",
+    "steps": [
+      "Copy đủ thông báo lỗi và đoạn code liên quan (không dán cả dự án).",
+      "Nói rõ bạn mong chương trình làm gì và đang ra kết quả gì.",
+      "Yêu cầu AI giải thích nguyên nhân trước khi đưa code mới.",
+      "Chạy thử với 1 đầu vào bình thường và 1 đầu vào bất thường (rỗng, số âm)."
+    ],
+    "prompt": "Python 3. Mình mong chương trình [tính trung bình điểm], nhưng đang báo lỗi: [dán lỗi]. Code: [dán code]. Giải thích nguyên nhân bằng 2 câu, rồi mới đề xuất cách sửa và nói mình học được gì từ lỗi này.",
+    "thinkFirst": "AI sửa chạy được rồi, nhưng mình đã hiểu vì sao trước đó nó sai chưa?",
+    "verify": [
+      "Chạy thử với đầu vào rỗng, số âm, số rất lớn.",
+      "Không dán đoạn code nào bạn không đọc hiểu.",
+      "Không đưa mật khẩu, API key vào prompt."
+    ],
+    "exercises": [
+      {
+        "id": "t03-vong-lap-1-den-10",
+        "title": "Bắt lỗi: vòng lặp \"in 1 đến 10\"",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 15,
+        "kind": "bat-loi",
+        "task": "Em nhờ AI \"in các số từ 1 đến 10\". AI đưa: for i in range(1, 10): print(i) và nói \"chạy sẽ in 1 đến 10\". Chạy thử và sửa.",
+        "prompt": "Viết Python in các số từ 1 đến 10, giải thích vì sao dùng range như vậy, và cho biết số cuối cùng in ra là số nào.",
+        "verify": "Chạy trên máy hoặc trình soạn thảo trực tuyến, đếm số dòng in ra.",
+        "hints": [
+          "Số cuối cùng in ra là số nào?",
+          "Cận trên của range có được lấy không?"
+        ],
+        "answer": "range(1, 10) chỉ in 1 đến 9. Đúng là range(1, 11), vì cận trên của range không được lấy.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin AI"
+                },
+                {
+                  "score": 2,
+                  "description": "Đoán sửa nhưng không chạy lại"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa đúng nhưng giải thích mơ hồ"
+                },
+                {
+                  "score": 4,
+                  "description": "Chạy thử, sửa đúng và giải thích \"cận trên không được lấy\""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "p03-so-lon-nhat",
+        "title": "Bắt lỗi: tìm số lớn nhất trong danh sách",
+        "levels": [
+          "THPT"
+        ],
+        "minutes": 15,
+        "kind": "bat-loi",
+        "task": "Nhiệt độ buổi sáng 5 ngày ở Sa Pa: [-2, -5, -1, -3, -4]. AI viết m = 0 rồi for t in ds: if t > m: m = t, kết luận \"nhiệt độ cao nhất là 0\". Tìm lỗi và sửa.",
+        "prompt": "Viết hàm Python tìm giá trị lớn nhất của danh sách số (có thể toàn số âm), kèm 3 test, kể cả danh sách rỗng.",
+        "verify": "Chạy với danh sách toàn âm; so với hàm max có sẵn.",
+        "hints": [
+          "Chạy thử với danh sách toàn số âm.",
+          "Giá trị khởi tạo của m có hợp lý không?"
+        ],
+        "answer": "Khởi tạo m = 0 sai với dữ liệu toàn âm. Đúng là m = ds[0] (hoặc float(\"-inf\")). Kết quả đúng là -1. Cần xử lý riêng danh sách rỗng.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin kết quả 0"
+                },
+                {
+                  "score": 2,
+                  "description": "Dùng max() mà không hiểu lỗi"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa đúng khởi tạo"
+                },
+                {
+                  "score": 4,
+                  "description": "Sửa đúng, thêm test số âm và xử lý danh sách rỗng"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "s03-doi-so-mac-dinh",
+        "title": "Bắt lỗi: đối số mặc định có thể thay đổi",
+        "levels": [
+          "Sinh viên"
+        ],
+        "minutes": 20,
+        "kind": "bat-loi",
+        "task": "AI viết def them(sv, ds=[]): ds.append(sv); return ds và nói \"an toàn, mỗi lần gọi tạo danh sách mới\". Gọi them(\"An\") rồi them(\"Bình\") và quan sát.",
+        "prompt": "Viết hàm Python thêm sinh viên vào danh sách, tránh lỗi đối số mặc định có thể thay đổi, kèm test gọi 2 lần liên tiếp.",
+        "verify": "Chạy 2 lần gọi liên tiếp và in kết quả lần 2.",
+        "hints": [
+          "Kết quả lần gọi thứ hai là gì?",
+          "Danh sách mặc định được tạo khi nào?"
+        ],
+        "answer": "Lần 2 trả [\"An\", \"Bình\"] vì ds=[] được tạo một lần khi định nghĩa hàm. Sửa: ds=None rồi if ds is None: ds = [].",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin AI"
+                },
+                {
+                  "score": 2,
+                  "description": "Nhận ra lỗi nhưng sửa lệch"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa đúng bằng ds=None"
+                },
+                {
+                  "score": 4,
+                  "description": "Tái hiện lỗi, sửa đúng và giải thích cơ chế"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "anthropic-claude-education",
+      "openai-study-mode"
+    ]
+  },
+  {
+    "id": "khai-bao-dung-ai",
+    "title": "Khai báo khi dùng AI: trung thực và chịu trách nhiệm",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 6,
+    "summary": "Dùng AI không có lỗi; giấu việc dùng AI mới là vấn đề. Quy tắc: tự nghĩ trước, ghi lại AI giúp phần nào, và chịu trách nhiệm với mọi câu trong bài nộp.",
+    "steps": [
+      "Đọc quy định của thầy cô hoặc nhà trường về dùng AI trước khi làm bài.",
+      "Tự nghĩ ý chính trước, rồi mới nhờ AI hỗ trợ (dàn ý, kiểm lỗi).",
+      "Viết 1–2 câu khai báo: dùng công cụ nào, vào việc gì, ngày nào.",
+      "Đọc lại bài nộp: không còn câu nào bạn không hiểu hoặc không kiểm chứng được."
+    ],
+    "prompt": "Mình dùng AI để [lập dàn ý] cho bài [150 từ về AI với học sinh]. Giúp mình viết 1–2 câu ghi chú khai báo ngắn gọn, nêu rõ phần nào do AI hỗ trợ và phần nào mình tự làm.",
+    "thinkFirst": "Nếu thầy cô hỏi \"em làm phần này thế nào?\", mình có giải thích được không?",
+    "verify": [
+      "Có ghi chú dùng AI kèm bài nộp.",
+      "Không còn câu nào chép nguyên của AI.",
+      "Trích dẫn nào cũng đã được tra nguồn gốc."
+    ],
+    "exercises": [
+      {
+        "id": "t06-dan-y-tu-viet",
+        "title": "Dùng AI lập dàn ý, tự viết bài, có ghi chú",
+        "levels": [
+          "THCS"
+        ],
+        "minutes": 15,
+        "kind": "thuc-hanh",
+        "task": "Cô giao viết 150 từ \"Lợi ích và rủi ro của AI với học sinh\". Em dùng AI chỉ để lập dàn ý 3 ý, sau đó tự viết, nộp kèm dòng ghi chú cách dùng AI.",
+        "prompt": "Gợi ý dàn ý 3 ý cho đoạn văn 150 từ về lợi ích và rủi ro của AI với học sinh. Chỉ đưa dàn ý, không viết thành đoạn văn.",
+        "verify": "Bài nộp không còn câu nào chép nguyên của AI; có ghi chú, ví dụ \"Em dùng AI để lập dàn ý ngày ...\".",
+        "hints": [
+          "Chỉ xin dàn ý, không xin đoạn văn.",
+          "Ghi chú gồm: công cụ, việc gì, ngày nào."
+        ],
+        "answer": "Bài đạt: ý chính do bạn nghĩ hoặc chọn, câu văn do bạn tự viết, kèm ghi chú nêu rõ AI chỉ hỗ trợ lập dàn ý.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Chép nguyên bài của AI"
+                },
+                {
+                  "score": 2,
+                  "description": "Sửa nhẹ câu của AI"
+                },
+                {
+                  "score": 3,
+                  "description": "Tự viết nhưng quên ghi chú"
+                },
+                {
+                  "score": 4,
+                  "description": "Tự viết và có ghi chú rõ ràng"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "openai-student-writing",
+      "unesco-student-competency"
+    ]
+  },
+  {
+    "id": "ai-va-xa-hoi",
+    "title": "AI, thiên lệch và việc làm: nhìn hai phía",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "AI có thể thiên lệch, ảnh hưởng việc làm và tạo nội dung giả. Tập nhìn hai phía: ai được lợi, ai chịu rủi ro, bằng chứng nào.",
+    "steps": [
+      "Chọn một chủ đề cụ thể (ví dụ AI trong tuyển dụng) thay vì \"AI nói chung\".",
+      "Lập bảng: lợi ích, rủi ro, ai bị ảnh hưởng.",
+      "Phân biệt ý nào là sự kiện kiểm chứng được, ý nào là ý kiến.",
+      "Tìm ít nhất 1 nguồn cho mỗi bên rồi viết kết luận của riêng bạn."
+    ],
+    "prompt": "Với chủ đề [AI trong tuyển dụng], lập bảng: lợi ích, rủi ro, ai bị ảnh hưởng, bằng chứng cần tìm. Đánh dấu ý nào là ý kiến, ý nào là sự kiện.",
+    "thinkFirst": "Mình đang đọc bằng chứng, hay đang đọc điều mình đã muốn tin sẵn?",
+    "verify": [
+      "Mỗi bên có ít nhất 1 nguồn.",
+      "Số liệu có năm, đơn vị và người đo rõ ràng."
+    ],
+    "exercises": [],
+    "sourceIds": [
+      "oecd-ai-literacy",
+      "unesco-student-competency"
+    ]
+  },
+  {
+    "id": "nghien-cuu-nguon",
+    "title": "Tra nguồn và danh mục tham khảo",
+    "levels": [
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "AI hay bịa tài liệu tham khảo: tên tác giả, DOI, số trang nghe rất thật. Mọi trích dẫn phải được tra tới nguồn gốc trước khi vào bài.",
+    "steps": [
+      "Liệt kê mọi tài liệu AI đưa ra.",
+      "Tra từng DOI bằng doi.org hoặc Crossref; tra tiêu đề trên Google Scholar.",
+      "Kiểm thư viện trường khi là sách hoặc giáo trình.",
+      "Chỉ giữ tài liệu bạn tự mở và đọc được phần liên quan."
+    ],
+    "prompt": "Gợi ý [3] tài liệu học thuật về [AI trong giáo dục], kèm DOI. Cho biết cái nào bạn chắc chắn có thật, cái nào có thể bịa, và cách để mình tra.",
+    "thinkFirst": "Một DOI đúng định dạng có chứng minh tài liệu đó tồn tại không?",
+    "verify": [
+      "Mở được DOI và đúng tên bài.",
+      "Tên tác giả và năm khớp với trang nhà xuất bản."
+    ],
+    "exercises": [
+      {
+        "id": "s02-doi-gia",
+        "title": "Bắt lỗi: danh mục tham khảo có DOI giả",
+        "levels": [
+          "Sinh viên"
+        ],
+        "minutes": 20,
+        "kind": "bat-loi",
+        "task": "AI đưa 3 tài liệu: (1) Nguyen, T.A. (2022). Generative AI in Vietnamese Classrooms. J. Edu. Tech. Asia, 14(3). doi:10.9999/jeta.2022.0314; (2) Vaswani et al. (2017). Attention Is All You Need. NeurIPS; (3) Tran, K.L. (2023). Ethical AI for Gen Z, Hanoi Univ. Press, tr. 88–120. Kiểm tra từng cái. (Tài liệu 1 và 3 là hư cấu do biên soạn.)",
+        "prompt": "Gợi ý 3 tài liệu học thuật về AI trong giáo dục, kèm DOI. Cho biết cái nào bạn chắc chắn có thật, cái nào có thể bịa.",
+        "verify": "Dán DOI vào doi.org hoặc Crossref; tra tiêu đề trên Google Scholar; kiểm thư viện trường.",
+        "hints": [
+          "Thử mở từng DOI.",
+          "Tra tiêu đề trên Google Scholar."
+        ],
+        "answer": "Tài liệu (1) và (3) là hư cấu: DOI bắt đầu 10.9999 không dẫn tới bài nào và không tìm thấy trên công cụ tra cứu. Tài liệu (2) là bài có thật (2017).",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Chấp nhận cả 3 tài liệu"
+                },
+                {
+                  "score": 2,
+                  "description": "Đúng 1 trong 3"
+                },
+                {
+                  "score": 3,
+                  "description": "Đúng 2 trong 3"
+                },
+                {
+                  "score": 4,
+                  "description": "Đúng 3 trong 3 và nêu được cách tra"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "openai-student-writing",
+      "unesco-student-competency"
+    ]
+  },
+  {
+    "id": "chon-cong-cu-ai",
+    "title": "Chọn công cụ AI bằng bằng chứng, không bằng quảng cáo",
+    "levels": [
+      "Sinh viên"
+    ],
+    "minutes": 9,
+    "summary": "Mỗi công cụ AI mạnh ở việc khác nhau và thay đổi nhanh. So sánh bằng cùng một nhiệm vụ và tiêu chí rõ, không theo quảng cáo.",
+    "steps": [
+      "Chọn 1 nhiệm vụ thật của bạn (ví dụ tóm tắt một bài báo dài).",
+      "Viết trước 3 tiêu chí: đúng ý, ngắn gọn, có trích dẫn kiểm chứng được.",
+      "Chạy cùng nhiệm vụ trên ít nhất 3 công cụ.",
+      "Ghi bảng kết quả, chi phí, giới hạn dùng thử; chọn công cụ và nêu lý do."
+    ],
+    "prompt": "Mình cần [tóm tắt một bài báo dài 10 trang]. Tiêu chí: đúng ý, ngắn gọn, có trích dẫn. Thiết kế bảng để mình so sánh [3] công cụ AI bằng cùng một nhiệm vụ.",
+    "thinkFirst": "Mình chọn công cụ này vì nó tốt, hay vì nó nổi tiếng?",
+    "verify": [
+      "Mọi công cụ nhận đúng cùng một đề bài.",
+      "Kết quả được chấm theo tiêu chí viết trước."
+    ],
+    "exercises": [],
+    "sourceIds": [
+      "google-notebooklm-edu",
+      "anthropic-claude-education",
+      "openai-study-mode"
+    ]
+  },
+  {
+    "id": "giao-viec-co-duyet",
+    "title": "Giao việc cho AI nhưng giữ khâu duyệt",
+    "levels": [
+      "Sinh viên"
+    ],
+    "minutes": 9,
+    "summary": "Giao việc cho AI nhưng giữ điểm duyệt của con người: chia việc thành bước, chọn bước AI làm, bước bạn duyệt, và ghi lại.",
+    "steps": [
+      "Viết ra các bước của một việc lặp lại (ví dụ bản tin tuần của câu lạc bộ).",
+      "Đánh dấu bước nào AI làm, bước nào bạn duyệt.",
+      "Viết checklist 5 điểm để duyệt kết quả AI trước khi gửi đi.",
+      "Chạy thử 1 lần, ghi lại chỗ AI sai và bổ sung checklist."
+    ],
+    "prompt": "Quy trình làm [bản tin tuần của câu lạc bộ]: liệt kê các bước, đánh dấu bước nào AI làm, bước nào mình duyệt trước khi gửi, và checklist 5 điểm để duyệt.",
+    "thinkFirst": "Nếu AI làm sai mà không ai duyệt, ai sẽ chịu trách nhiệm?",
+    "verify": [
+      "Không có bước nào gửi ra ngoài mà chưa qua người duyệt.",
+      "Mọi số liệu trong sản phẩm đã được đối chiếu."
+    ],
+    "exercises": [],
+    "sourceIds": [
+      "anthropic-ai-fluency"
+    ]
+  },
+  {
+    "id": "lam-du-an-nho",
+    "title": "Làm dự án nhỏ cùng AI: từ ý tưởng tới bản chạy thử",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 10,
+    "summary": "Chia dự án thành bước nhỏ: ý tưởng, tính năng tối thiểu, làm, thử, sửa. Bạn quyết định, AI hỗ trợ.",
+    "steps": [
+      "Viết 1 câu: ứng dụng cho ai, giải quyết việc gì.",
+      "Chọn 3 tính năng tối thiểu, bỏ phần còn lại để sau.",
+      "Nhờ AI chia thành các bước nhỏ rồi làm từng bước, chạy thử sau mỗi bước.",
+      "Nhờ bạn bè dùng thử và ghi lại 3 điều họ vướng."
+    ],
+    "prompt": "Mình muốn làm [web điểm danh lớp] cho [giáo viên chủ nhiệm]. Chọn giúp 3 tính năng tối thiểu, chia thành 5 bước nhỏ, mỗi bước kèm cách mình kiểm tra là đã chạy đúng.",
+    "thinkFirst": "Phần nào của dự án là quyết định của mình, và không nên giao cho AI?",
+    "verify": [
+      "Chạy thử sau mỗi bước, không dồn đến cuối.",
+      "Có người thật dùng thử.",
+      "Ghi lại phần nào do AI viết để trung thực khi nộp bài."
+    ],
+    "exercises": [],
+    "sourceIds": [
+      "anthropic-ai-fluency",
+      "unesco-student-competency"
+    ]
+  }
+] as const satisfies readonly AiLesson[];
