@@ -101,6 +101,9 @@ server {
     listen 80;
     server_name tuananhtinhoc.info.vn www.tuananhtinhoc.info.vn;
 
+    # Học viên nộp tối đa 5 file x 10 MB (thiếu dòng này Nginx chặn file > 1 MB)
+    client_max_body_size 55m;
+
     location / {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
@@ -146,3 +149,12 @@ Certbot sẽ tự động cài đặt chứng chỉ SSL HTTPS và tự động g
 - Khởi động lại app: `pm2 restart tuananhtinhoc-academy`
 
 Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.info.vn**
+
+---
+
+## Vận hành khu học viên (LMS)
+
+- **Sao lưu mỗi ngày toàn bộ thư mục `data/`** (tài khoản, lớp, bài nộp, điểm và `data/uploads/`). Thư mục này không nằm trong git; mất là không khôi phục được.
+- **Không đổi `AUTH_SALT`** trên máy đang chạy: tài khoản tạo theo kiểu cũ sẽ không đăng nhập được.
+- Chỉ chạy 1 tiến trình PM2 (`instances: 1`), vì dữ liệu lưu bằng file.
+- Sau lần cập nhật có LMS, mọi người phải đăng nhập lại một lần.
