@@ -5,7 +5,8 @@
  * STAFF = ADMIN | TEACHER. STUDENT chỉ thấy lớp mình học và bài của chính mình.
  *
  * GET    /me/overview                      STUDENT → { overview: StudentOverview }
- * POST   /me/password                      mọi vai trò, ChangePasswordInput → {}
+ * POST   /me/password                      mọi vai trò, ChangePasswordInput → { token?: string }
+ *                                          (token mới cho phiên hiện tại; mọi token cũ mất hiệu lực, client phải thay token đang lưu)
  * GET    /students                         STAFF → { students: LmsStudent[] }
  * POST   /students                         STAFF, CreateStudentInput → { student, temporaryPassword } (mật khẩu chỉ trả 1 lần)
  * POST   /students/:id/reset-password      STAFF → { temporaryPassword }  (chỉ tài khoản STUDENT)

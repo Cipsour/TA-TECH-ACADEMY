@@ -10,6 +10,8 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from os import cpu_count
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "content" / "tai-lieu"
@@ -73,10 +75,10 @@ def main() -> int:
     wanted = set(sys.argv[1:])
     files = [p for p in sorted(ROOT.glob("*.md")) if not wanted or p.stem in wanted]
     total, errors = 0, []
-    for p in files:
-        n, e = check(p)
-        total += n
-        errors += e
+    with ThreadPoolExecutor(max_workers=max(1, (cpu_count() or 2) // 2)) as pool:
+        for n, e in pool.map(check, files):
+            total += n
+            errors += e
     print("\n".join(errors))
     print(f"{len(files)} tài liệu, {total} khối code, {len(errors)} lỗi")
     return bool(errors)

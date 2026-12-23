@@ -2,6 +2,9 @@ server {
     listen 80;
     server_name tuananhtinhoc.info.vn www.tuananhtinhoc.info.vn;
 
+    # Học viên nộp tối đa 5 file x 10 MB
+    client_max_body_size 55m;
+
     location / {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
