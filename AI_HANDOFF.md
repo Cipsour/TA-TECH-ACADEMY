@@ -8,6 +8,12 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 23/12/2026 — Rà việc còn lại (chỉ kiểm tra, không sửa code)
+
+- **PR #4** vẫn mở, `clean`. Người dùng nói sẽ tự merge.
+- **Có PR #5 mở song song** (`claude/fervent-fermat-4g0aj2`: lộ trình học, 21+ tài liệu miễn phí, LMS nộp/chấm bài; 174 tệp, +25k dòng). PR này dựng trên giao diện v2 của main (vitest, `src/lib`, `src/components/layout|dialogs`, `server/lms`). PR #4 đã bỏ giao diện v2, nên hai PR xung đột (`git merge-tree` báo xung đột; 11 tệp PR #4 xóa thì PR #5 lại sửa). **Không merge PR #5 nguyên trạng sau PR #4.** Đề xuất: merge PR #4 trước, rồi chuyển phần nội dung của PR #5 (lộ trình, tài liệu) sang kiến trúc Codex; còn LMS của PR #5 thì đối chiếu với cổng học viên sẵn có của Codex trước khi gộp. Chờ người dùng quyết.
+- **Nhánh khác chưa gộp:** `vps-live` (bản đang chạy trên VPS, có trang khóa Game 2D 16 buổi; cùng nội dung với PR #1 và `work/game2d-anim`), `elegant-darwin` (video giới thiệu), `amazing-heisenberg` (màu xanh ngọc), `vigilant-newton` (rate limit, CI, quét secret), `inspiring-wozniak` (tài liệu LMS), `practical-einstein` (sửa kịch bản sau fact-check, chỉ có nội dung). Cần kiểm tra VPS đang chạy nhánh nào trước khi deploy main, để không mất trang Game 2D.
+
 ## 23/12/2026 — Chuyển 6 hướng dẫn "Học cùng AI" từ main sang Codex
 
 - **Yêu cầu.** Người dùng chọn "Chuyển 6 hướng dẫn". Nội dung gốc ở main commit `a6f95b2` (giao diện v2, đã không lấy khi merge).
