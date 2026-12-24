@@ -8,6 +8,17 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Tài liệu HP1 Lập trình THCS (buổi 1–10)
+
+- **Thầy yêu cầu:** "Đưa HP1 vào PR 4". Không merge, không deploy.
+- **Đã làm:**
+  - Thêm 5 bài `content/tai-lieu/hp1-*.md`: phân tích và sơ đồ khối (buổi 1–2), biến và biểu thức (3–4), rẽ nhánh (5–6), vòng lặp và giả mã (7–9), trò đoán số (10).
+  - Khai báo trong `src/content/learn/docs/programming.ts` (nhóm `scratch-game-stem`), gắn `docSlugs` cho buổi 1–10 ở `src/content/learn/tracks/programming-thcs.ts`.
+  - `src/index.css`: tắt ghép ký tự trong code của trang tài liệu (`>=` trước đó hiện thành ≥). Áp dụng cho mọi tài liệu.
+- **Quyết định:** soạn theo 10 buổi HP1 của lộ trình v2. Bài tập khác bài về nhà để không lộ đáp án; bài đoán số chỉ gợi ý với dãy 1–7.
+- **Kiểm tra:** lint 0, lint:strict 0, Vitest 328/328, check-content OK, check_docs 0 lỗi (5 bài không có khối code chạy), build OK. Đã mở cả 5 trang ở 375 px và 1280 px: không tràn ngang.
+- **Còn lại:** thầy chạy thử trên Flowgorithm thật; thay sơ đồ ký tự bằng ảnh chụp; chốt số buổi HP1 (website đang chạy ghi 8, v2 ghi 10); soạn HP2.
+
 ## 24/12/2026 — Gộp main mới (PR #6) vào nhánh PR #4 để hết xung đột
 
 - **Lý do:** sau khi push đợt 6, PR #4 báo `dirty` vì main vừa merge PR #6 (`ce0d87b`, "Học cùng AI: thêm 6 bài, 7 bài tập và thư viện 5 Phút AI"). PR #6 mở rộng mục `#hoc-cung-ai` trên trang chủ từ 12 lên 18 bài, thêm `LibraryList` và `content/ai-lo-trinh-nhap/A7-thu-vien-5-phut-ai.md`.

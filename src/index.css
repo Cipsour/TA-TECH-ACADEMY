@@ -202,6 +202,8 @@
   .prose-ta hr { border: 0; border-top: 1px solid var(--color-rule); margin-block: 2.5rem; }
   .prose-ta img { max-width: 100%; height: auto; border-radius: 14px; }
 
+  /* Tắt ghép ký tự của JetBrains Mono: học sinh phải thấy đúng >= và != như lúc gõ, không phải ≥ và ≠ */
+  .prose-ta :is(code, pre) { font-variant-ligatures: none; }
   .prose-ta :not(pre) > code { font-family: var(--font-mono); font-size: 0.92em; background: var(--color-paper-sunken); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: 6px; padding: 0.08em 0.35em; overflow-wrap: anywhere; }
   [data-theme="dark"] .prose-ta :not(pre) > code { background: #13294a; }
 
