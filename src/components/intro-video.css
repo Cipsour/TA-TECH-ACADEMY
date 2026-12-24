@@ -16,3 +16,5 @@
 .theme-dark .intro-video-badge{background:#1e4b3a;color:#c9f5be}
 .theme-dark .intro-video-tracks span{color:var(--night-muted)}
 .theme-dark .intro-video .academy-actions button{border-color:var(--night-border);color:var(--night-text)}
+/* Mobile: video đang phát thì tạm ẩn nút chat nổi (không đụng khung chat đang mở); dừng/hết video là hiện lại */
+@media(max-width:720px){:root[data-intro-video-playing] .quick-chat .chat-launcher{display:none}}
