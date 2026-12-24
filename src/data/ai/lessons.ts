@@ -859,14 +859,14 @@ export const AI_LESSONS: readonly AiLesson[] = [
         ],
         "minutes": 12,
         "kind": "thuc-hanh",
-        "task": "AI so hai đoạn mở bài và nhận xét: (1) \"Đoạn A mở bằng một câu hỏi, đoạn B mở bằng một định nghĩa\". (2) \"Đoạn A hay hơn vì tác giả viết bằng cả trái tim\". (3) \"Đoạn A có 3 câu, đoạn B có 7 câu\". (4) \"Thầy cô chắc chắn sẽ cho đoạn A điểm cao hơn\". Nhận xét nào kiểm được bằng cách mở bài ra đọc, nhận xét nào là đoán? Sau đó làm thử với hai đoạn mở bài của chính bạn.",
+        "task": "Đoạn A: \"Vì sao chậu đậu cạnh cửa sổ lớn nhanh hơn chậu ở góc phòng? Mình đã đo hai chậu trong 10 ngày. Bài này kể lại điều mình thấy.\" Đoạn B: \"Quang hợp là quá trình cây tạo chất hữu cơ nhờ ánh sáng. Cây cần nước. Cây cần khí cacbonic. Lá có diệp lục. Diệp lục hấp thụ ánh sáng. Cây thải ra khí oxy. Bài này nói về quang hợp.\" AI nhận xét: (1) \"Đoạn A mở bằng một câu hỏi, đoạn B mở bằng một định nghĩa\". (2) \"Đoạn A hay hơn vì tác giả viết bằng cả trái tim\". (3) \"Đoạn A có 3 câu, đoạn B có 7 câu\". (4) \"Thầy cô chắc chắn sẽ cho đoạn A điểm cao hơn\". Nhận xét nào kiểm được bằng cách đọc lại hai đoạn, nhận xét nào là đoán? Sau đó làm thử với hai đoạn mở bài của chính bạn.",
         "prompt": "So hai đoạn mở bài sau: [đoạn A], [đoạn B]. Nêu 4 khác biệt. Khác biệt nào chỉ ra được trong bài thì trích câu làm bằng chứng, còn lại ghi \"đoán\".",
         "verify": "Với mỗi nhận xét, thử chỉ tay vào đúng câu chứng minh. Không chỉ được là đoán.",
         "hints": [
           "Nhận xét nào đếm được hoặc nhìn thấy được?",
           "\"Chắc chắn\" là một lời khẳng định, không phải bằng chứng."
         ],
-        "answer": "Kiểm được: (1) và (3), vì mở bài ra là thấy, đếm được. Đoán: (2) nói về cảm xúc của tác giả, (4) nói về điều chưa xảy ra. AI viết cả bốn câu bằng cùng một giọng chắc chắn, nên bạn phải tự tách.",
+        "answer": "Kiểm được: (1) và (3), vì đọc lại hai đoạn là thấy và đếm được. Đoán: (2) nói về cảm xúc của tác giả, (4) nói về điều chưa xảy ra. AI viết cả bốn câu bằng cùng một giọng chắc chắn, nên bạn phải tự tách.",
         "rubric": {
           "criteria": [
             {
@@ -1176,9 +1176,10 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "minutes": 8,
     "summary": "Ba thứ này hay bị gọi lẫn. Hãy nhìn vào quyền: tự động hóa chạy theo bước cố định, chatbot chỉ trả lời, agent tự chọn bước và làm thay bạn. Quyền càng nhiều, sai càng tốn công sửa.",
     "steps": [
-      "Viết ra việc bạn muốn giao, kèm kết quả cuối cùng.",
-      "Hỏi: có cần đọc hiểu nội dung không? Nếu không, tự động hóa đơn giản là đủ.",
-      "Hỏi: trả lời xong có phải thay đổi gì không (gửi, xóa, đặt lịch)? Nếu không, chatbot là đủ.",
+      "Viết ra việc bạn muốn giao, kèm kết quả cuối cùng. Việc cần cảm thông hoặc chịu trách nhiệm (hòa giải, chấm điểm bạn bè) thì để người làm.",
+      "Câu hỏi 1: có cần đọc hiểu nội dung không? Nếu không, tự động hóa đơn giản là đủ.",
+      "Câu hỏi 2: trả lời xong có phải thay đổi gì không (gửi, xóa, đặt lịch)? Nếu không, chatbot là đủ.",
+      "Câu hỏi 3: các bước có cố định không? Nếu có, dùng tự động hóa, thêm một bước AI khi cần đọc hiểu. Nếu thay đổi theo tình huống thì mới cần agent.",
       "Nếu cần agent, bắt đầu bằng quyền chỉ đọc, và giữ bước duyệt trước khi gửi hoặc xóa."
     ],
     "prompt": "Mình muốn [nhắc cả nhóm nộp bài đúng hạn]. Việc này nên dùng tự động hóa, chatbot hay agent? Giải thích theo quyền cần cấp, nêu cách đơn giản nhất làm được và chỗ nào mình phải duyệt.",
@@ -1246,10 +1247,10 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Sinh viên"
     ],
     "minutes": 10,
-    "summary": "Có những mô hình AI tải về máy và dùng khi tắt mạng. Hợp với tài liệu không muốn gửi đi. Đổi lại, máy phải đủ bộ nhớ và mô hình nhỏ thường kém hơn mô hình lớn trên mạng.",
+    "summary": "Có những mô hình AI tải về máy và dùng khi tắt mạng. Hợp với tài liệu không muốn gửi đi. Đổi lại, máy phải đủ bộ nhớ và mô hình nhỏ thường kém hơn mô hình lớn trên mạng. Đọc bài mất 10 phút; lần đầu cài đặt nên dành thêm 30–45 phút, tùy tốc độ mạng.",
     "steps": [
       "Xem máy có bao nhiêu RAM và bộ nhớ card đồ họa (VRAM).",
-      "Cài một phần mềm chạy mô hình trên máy, ví dụ LM Studio, tải từ trang chính thức.",
+      "Cài một phần mềm chạy mô hình trên máy, ví dụ LM Studio, tải từ trang chính thức. Trang có thể có nút tải sản phẩm khác: chọn đúng nút ghi \"LM Studio\" và hệ điều hành của bạn.",
       "Chọn mô hình có dung lượng file nhỏ hơn bộ nhớ còn trống, chừa thêm chỗ cho máy hoạt động.",
       "Tắt mạng, hỏi thử 3 câu bạn đã biết đáp án và ghi lại câu nào sai."
     ],
