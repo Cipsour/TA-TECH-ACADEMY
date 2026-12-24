@@ -114,7 +114,7 @@ TELEGRAM_BOT_TOKEN="your_telegram_bot_token"
 TELEGRAM_CHAT_ID="your_telegram_chat_id"
 GMAIL_USER="your_gmail@gmail.com"
 GMAIL_APP_PASSWORD="your_app_password"
-NOTIFICATION_RECEIVER_EMAIL="cipcola2@gmail.com"
+NOTIFICATION_RECEIVER_EMAIL="dia_chi_nhan@example.com" # bắt buộc, không có giá trị mặc định
 ```
 
 ### Bước 3: Chạy dự án & Kiểm thử

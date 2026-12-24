@@ -118,7 +118,7 @@ export function RegistrationModal({
                 ? "Đã lưu vào danh sách chờ ưu tiên"
                 : seat === "HELD"
                   ? "Đã giữ chỗ thành công trên hệ thống"
-                  : "Đã gửi hồ sơ tới Thầy Tuấn Anh"}
+                  : "Đã lưu hồ sơ đăng ký"}
             </span>
           </div>
           <p role="status">
@@ -157,7 +157,7 @@ export function RegistrationModal({
             <div>
               <strong>Quét QR Zalo Thầy Tuấn Anh</strong>
               <p>Hotline / Zalo trực tiếp: <b>0901 315 275</b></p>
-              <small>Tin nhắn thông báo đã được gửi tự động tới điện thoại của Thầy.</small>
+              <small>Cần trả lời nhanh, bạn nhắn Zalo trực tiếp cho Thầy.</small>
             </div>
           </div>
           <button className="enroll-done-btn" onClick={onClose}>
