@@ -49,7 +49,7 @@ export const COURSES_DATA: Course[] = [
   },
   {
     id: "course-middle-school-roadmap",
-    title: "Lộ trình Lập trình THCS 72 Buổi (90 Phút/Buổi)",
+    title: "Lộ trình Lập trình THCS 72 Buổi",
     slug: "middle-school-programming-ai",
     description: "Chương trình Khoa học Máy tính toàn diện 72 buổi với 7 học phần từ Tư duy lập trình, Scratch, Python, Cấu trúc dữ liệu, Thuật toán đến tích hợp AI Agent.",
     coverImage: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=800&auto=format&fit=crop&q=80",
@@ -57,7 +57,7 @@ export const COURSES_DATA: Course[] = [
     price: 1850000,
     originalPrice: 2200000,
     category: "Programming",
-    duration: "72 Buổi (90 phút/buổi)",
+    duration: "72 Buổi",
     isPublished: true,
     highlights: [
       "7 Học phần chuyên sâu đi từ cơ bản đến nâng cao",
@@ -71,8 +71,8 @@ export const COURSES_DATA: Course[] = [
         title: "HP1: Tư duy Lập trình & Logic Thuật toán (8 Buổi)",
         order: 1,
         lessons: [
-          { id: "l-hp1-1", title: "HP1.1: Phân tích Bài toán", duration: "90 phút", content: "Rèn luyện tư duy lập trình tuần tự", order: 1 },
-          { id: "l-hp1-2", title: "HP1.2: Tuần tự, Biến số & Kiểu Dữ liệu", duration: "90 phút", content: "Tìm hiểu lưu trữ biến trong bộ nhớ, nhập xuất và xử lý dữ liệu.", order: 2 }
+          { id: "l-hp1-1", title: "HP1.1: Phân tích Bài toán", duration: "1 buổi", content: "Rèn luyện tư duy lập trình tuần tự", order: 1 },
+          { id: "l-hp1-2", title: "HP1.2: Tuần tự, Biến số & Kiểu Dữ liệu", duration: "1 buổi", content: "Tìm hiểu lưu trữ biến trong bộ nhớ, nhập xuất và xử lý dữ liệu.", order: 2 }
         ]
       },
       {
@@ -80,8 +80,8 @@ export const COURSES_DATA: Course[] = [
         title: "HP2: Lập trình Scratch Căn bản & Hoạt họa (12 Buổi)",
         order: 2,
         lessons: [
-          { id: "l-hp2-1", title: "HP2.1: Nhân vật, Tọa độ & Khối lệnh Di chuyển", duration: "90 phút", content: "Tạo chuyển động cho nhân vật trên tọa độ 2D Đề-các.", order: 1 },
-          { id: "l-hp2-2", title: "HP2.2: Vòng lặp, Sự kiện & Điều khiển Tương tác", duration: "90 phút", content: "Xử lý sự kiện bàn phím, chuột và va chạm nhân vật.", order: 2 }
+          { id: "l-hp2-1", title: "HP2.1: Nhân vật, Tọa độ & Khối lệnh Di chuyển", duration: "1 buổi", content: "Tạo chuyển động cho nhân vật trên tọa độ 2D Đề-các.", order: 1 },
+          { id: "l-hp2-2", title: "HP2.2: Vòng lặp, Sự kiện & Điều khiển Tương tác", duration: "1 buổi", content: "Xử lý sự kiện bàn phím, chuột và va chạm nhân vật.", order: 2 }
         ]
       },
       {
@@ -89,7 +89,7 @@ export const COURSES_DATA: Course[] = [
         title: "HP3: Lập trình Game Scratch Nâng cao (10 Buổi)",
         order: 3,
         lessons: [
-          { id: "l-hp3-1", title: "HP3.1: Nhân bản (Cloning), Danh sách & Bảng điểm", duration: "90 phút", content: "Xây dựng game bắn máy bay, arcade game với đạn bay và lưu kỷ lục.", order: 1 }
+          { id: "l-hp3-1", title: "HP3.1: Nhân bản (Cloning), Danh sách & Bảng điểm", duration: "1 buổi", content: "Xây dựng game bắn máy bay, arcade game với đạn bay và lưu kỷ lục.", order: 1 }
         ]
       },
       {
@@ -97,8 +97,8 @@ export const COURSES_DATA: Course[] = [
         title: "HP4: Ngôn ngữ Lập trình Python Căn bản (16 Buổi)",
         order: 4,
         lessons: [
-          { id: "l-hp4-1", title: "HP4.1: Chuyển đổi từ Khối lệnh sang Cú pháp Python", duration: "90 phút", content: "Làm quen biến, hàm, câu lệnh nhập xuất văn bản trong Python 3.", order: 1 },
-          { id: "l-hp4-2", title: "HP4.2: Cấu trúc Rẽ nhánh & Vòng lặp Python", duration: "90 phút", content: "Vòng lặp For/While, câu lệnh điều kiện lồng nhau và bắt lỗi Try-Except.", order: 2 }
+          { id: "l-hp4-1", title: "HP4.1: Chuyển đổi từ Khối lệnh sang Cú pháp Python", duration: "1 buổi", content: "Làm quen biến, hàm, câu lệnh nhập xuất văn bản trong Python 3.", order: 1 },
+          { id: "l-hp4-2", title: "HP4.2: Cấu trúc Rẽ nhánh & Vòng lặp Python", duration: "1 buổi", content: "Vòng lặp For/While, câu lệnh điều kiện lồng nhau và bắt lỗi Try-Except.", order: 2 }
         ]
       },
       {
@@ -106,7 +106,7 @@ export const COURSES_DATA: Course[] = [
         title: "HP5: Thuật toán & Cấu trúc Dữ liệu (12 Buổi)",
         order: 5,
         lessons: [
-          { id: "l-hp5-1", title: "HP5.1: Thuật toán Sắp xếp, Tìm kiếm & Độ phức tạp Big-O", duration: "90 phút", content: "Sắp xếp nổi bọt, tìm kiếm nhị phân và tối ưu thời gian chạy chương trình.", order: 1 }
+          { id: "l-hp5-1", title: "HP5.1: Thuật toán Sắp xếp, Tìm kiếm & Độ phức tạp Big-O", duration: "1 buổi", content: "Sắp xếp nổi bọt, tìm kiếm nhị phân và tối ưu thời gian chạy chương trình.", order: 1 }
         ]
       },
       {
@@ -114,7 +114,7 @@ export const COURSES_DATA: Course[] = [
         title: "HP6: Dự án cuối khóa (8 Buổi)",
         order: 6,
         lessons: [
-          { id: "l-hp6-1", title: "HP6.1: Thiết kế Kiến trúc & Giao diện GUI", duration: "90 phút", content: "Tạo giao diện ứng dụng với Tkinter/Pygame và quản lý mã nguồn Git.", order: 1 }
+          { id: "l-hp6-1", title: "HP6.1: Thiết kế Kiến trúc & Giao diện GUI", duration: "1 buổi", content: "Tạo giao diện ứng dụng với Tkinter/Pygame và quản lý mã nguồn Git.", order: 1 }
         ]
       },
       {
@@ -122,7 +122,7 @@ export const COURSES_DATA: Course[] = [
         title: "HP7: AI cho Lập trình & Nhận diện Học máy (6 Buổi)",
         order: 7,
         lessons: [
-          { id: "l-hp7-1", title: "HP7.1: Kết nối API Generative AI vào Python", duration: "90 phút", content: "Tích hợp Gemini API xây dựng Chatbot thông minh và nhận diện hình ảnh.", order: 1 }
+          { id: "l-hp7-1", title: "HP7.1: Kết nối API Generative AI vào Python", duration: "1 buổi", content: "Tích hợp Gemini API xây dựng Chatbot thông minh và nhận diện hình ảnh.", order: 1 }
         ]
       }
     ]

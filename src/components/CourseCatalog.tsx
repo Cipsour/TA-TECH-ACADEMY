@@ -229,7 +229,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ onOpenRegisterModa
                       {m.lessons.map((l) => (
                         <div key={l.id} className="text-xs text-slate-300 flex items-center justify-between">
                           <span>• {l.title}</span>
-                          <span className="text-[10px] text-slate-400">{l.duration}</span>
+                          <span className="ml-3 shrink-0 whitespace-nowrap text-[10px] text-slate-400">{l.duration}</span>
                         </div>
                       ))}
                     </div>

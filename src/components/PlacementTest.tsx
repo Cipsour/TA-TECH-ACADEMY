@@ -233,7 +233,7 @@ export function PlacementTest({
     const programMap: Record<TrackId, { id: string; title: string }> = {
       programming: {
         id: "course-middle-school-roadmap",
-        title: "Lộ trình Lập trình THCS 72 Buổi (90 Phút/Buổi)",
+        title: "Lộ trình Lập trình THCS 72 Buổi",
       },
       hsg: {
         id: "hsg",
