@@ -3,7 +3,7 @@ import { INTERACTIVE_LESSONS, INTERACTIVE_LESSON_LIST, LESSON_CLUSTERS } from '.
 import { TRACKS } from '../../content/learn';
 import { playableClusters, playableLessons, practiceLessonById } from '../practice';
 import { parsePracticeProgress } from '../practiceProgress';
-import { initialBinaryState, isCorrectNumber, parseIntegerAnswer, pickBinary } from '../practiceLogic';
+import { countCorrect, evaluateExcel, initialBinaryState, isCorrectNumber, parseIntegerAnswer, parseMoney, pickBinary, quizComplete, stableShuffle } from '../practiceLogic';
 import { normalizeOutput, runPython, runPythonTests } from '../pythonRunner';
 import { parseRoute, PATHS } from '../router';
 import { splitInputs } from '../../components/practice/PythonPlayer';
@@ -90,12 +90,14 @@ describe('bài học thử', () => {
     }
   });
 
-  it('đã mở 2 bài Python + 3 bài HSG; bài chưa có trình phát thì không mở', () => {
-    expect(playableLessons().map((l) => l.id)).toEqual(['python', 'timduong', 'vnoj', 'hsg', 'ioi']);
-    expect(practiceLessonById('excel')).toBeUndefined();
+  it('mở đủ 12/12 bài; id lạ thì không có', () => {
+    expect(playableLessons().map((l) => l.id)).toEqual(INTERACTIVE_LESSON_LIST.map((l) => l.id));
+    expect(practiceLessonById('khong-co')).toBeUndefined();
     expect(practiceLessonById('toString')).toBeUndefined();
     expect(practiceLessonById('__proto__')).toBeUndefined();
     expect(playableClusters().every((c) => c.lessons.length > 0)).toBe(true);
+    // bài nào cũng phải nằm trong 1 cụm, nếu không trang /hoc-thu không hiện bài đó
+    expect([...new Set(playableClusters().flatMap((c) => c.lessons.map((l) => l.id)))].sort()).toEqual(INTERACTIVE_LESSON_LIST.map((l) => l.id).sort());
   });
 
   it('đường dẫn /hoc-thu', () => {
@@ -174,5 +176,56 @@ describe('logic bài HSG', () => {
     if (l?.kind !== 'subtask') throw new Error('ioi');
     expect(l.quizOptions.filter((o) => o.correct)).toHaveLength(1);
     expect(l.subtasks.reduce((t, st) => t + st.points, 0)).toBe(100);
+  });
+});
+
+describe('logic bài MOS, IC3, Scratch, dữ liệu', () => {
+  it('đọc số tiền nhiều cách viết', () => {
+    for (const t of ['55000', '55.000', '55,000', '55 000', ' 55.000 đ', '55000 VND', '55.000vnđ']) expect(parseMoney(t), t).toBe(55000);
+    for (const t of ['', 'năm lăm nghìn', '55k', '5,5e4']) expect(parseMoney(t), t).toBeNull();
+  });
+
+  it('chấm Excel: báo đúng phần còn thiếu', () => {
+    const l = INTERACTIVE_LESSONS.excel;
+    if (l?.kind !== 'mos-excel') throw new Error('excel');
+    const exp = { sum: l.expectedSum, topItem: l.expectedTopItem, checklistSize: l.checklist.length };
+    expect(l.sampleRows.reduce((t, r) => t + r.amount, 0)).toBe(l.expectedSum);
+    expect([...l.sampleRows].sort((a, b) => b.amount - a.amount)[0]?.item).toBe(l.expectedTopItem);
+    expect(evaluateExcel(exp, { sum: '', topItem: '', checkedCount: 0 })).toEqual(['sum', 'top', 'checklist']);
+    expect(evaluateExcel(exp, { sum: '55.000', topItem: l.expectedTopItem, checkedCount: 2 })).toEqual(['checklist']);
+    expect(evaluateExcel(exp, { sum: '55000', topItem: l.expectedTopItem, checkedCount: 3 })).toEqual([]);
+    expect(l.sampleExcelXml).toMatch(/=SUM\(R\[-3\]C:R\[-1\]C\)/);
+    expect(l.sampleExcelXml).toContain(`>${l.expectedSum}<`);
+  });
+
+  it('mỗi câu trắc nghiệm có đúng 1 đáp án; tệp tải về và link ngoài hợp lệ', () => {
+    for (const l of INTERACTIVE_LESSON_LIST) {
+      if (l.kind !== 'practice-quiz') continue;
+      expect(l.questions.length, l.id).toBeGreaterThan(0);
+      for (const q of l.questions) expect(q.options.filter((o) => o.correct), `${l.id}/${q.id}`).toHaveLength(1);
+      if (l.downloadFile) {
+        expect(l.downloadFile.filename).toMatch(/^[a-z0-9-]+\.(txt|csv)$/);
+        expect(l.downloadFile.mime).toMatch(/charset=utf-8$/);
+      }
+      for (const link of l.externalLinks ?? []) expect(link.href, l.id).toMatch(/^https:\/\//);
+      if (l.table) for (const r of l.table.rows) expect(r).toHaveLength(l.table.headers.length);
+    }
+  });
+
+  it('xáo phương án cố định, giữ đủ phương án, không phải lúc nào đáp án đúng cũng ở đầu', () => {
+    const opts = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+    expect(stableShuffle('k', opts)).toEqual(stableShuffle('k', opts));
+    expect(stableShuffle('k', opts).map((o) => o.id).sort()).toEqual(['a', 'b', 'c']);
+    const firstIsCorrect = INTERACTIVE_LESSON_LIST.flatMap((l) => (l.kind === 'practice-quiz' ? l.questions.map((q) => stableShuffle(`${l.id}:${q.id}`, q.options)[0]!.correct) : []));
+    expect(firstIsCorrect.some((x) => x)).toBe(true);
+    expect(firstIsCorrect.some((x) => !x)).toBe(true);
+  });
+
+  it('trắc nghiệm: xong khi đúng hết và tích đủ tiêu chí', () => {
+    const qs = [{ id: 'q1', options: [{ id: 'a', correct: true }, { id: 'b', correct: false }] }, { id: 'q2', options: [{ id: 'a', correct: false }, { id: 'b', correct: true }] }];
+    expect(countCorrect(qs, { q1: 'a', q2: 'a' })).toBe(1);
+    expect(quizComplete(qs, { q1: 'a', q2: 'b' }, 2, 1)).toBe(false);
+    expect(quizComplete(qs, { q1: 'a', q2: 'b' }, 2, 2)).toBe(true);
+    expect(quizComplete(qs, { q1: 'a', q2: 'b' }, 0, 0)).toBe(true);
   });
 });

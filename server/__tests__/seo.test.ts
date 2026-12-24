@@ -105,7 +105,7 @@ describe('registerSeo', () => {
     expect((await request(app).get('//evil.com/').expect(301)).headers.location).toBe('/evil.com');
   });
 
-  it('trang Học thử: bài có trình phát được dựng sẵn HTML, bài chưa mở trả 404', async () => {
+  it('trang Học thử: 12 bài được dựng sẵn HTML, id lạ trả 404', async () => {
     const list = (await request(app).get('/hoc-thu').expect(200)).text;
     expect(list).toContain('<link rel="canonical" href="https://www.tuananhtinhoc.info.vn/hoc-thu" />');
     for (const l of playableLessons()) {
@@ -114,7 +114,6 @@ describe('registerSeo', () => {
       expect(text.match(/<h1/g), l.id).toHaveLength(1);
       expect(text).toContain(escapeHtml(l.title).replace(/&#39;/g, '&#x27;'));
     }
-    await request(app).get('/hoc-thu/excel').expect(404);
     await request(app).get('/hoc-thu/khong-co').expect(404);
   });
 

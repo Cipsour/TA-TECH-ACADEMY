@@ -8,6 +8,46 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Đợt 5: MOS Excel + 6 bài trắc nghiệm thực hành, `/hoc-thu` đủ 12/12 bài
+
+- **Đã làm (commit và push lên `claude/keen-sagan-8yqthf`):**
+  - `src/components/practice/MosPlayers.tsx`, chuyển từ Codex `InteractiveLessonPlayer.tsx` dòng 742–1140:
+    - `MosExcelPlayer` (`excel`):
+      - Tải CSV đầu vào và sản phẩm mẫu `.xls` (SpreadsheetML, có `=SUM`).
+      - Bảng dữ liệu, biểu đồ cột minh họa vẽ từ `sampleRows` (sắp giảm dần, màu theo token).
+      - 3 tiêu chí tự kiểm; ô tổng và ô chọn khoản đứng đầu. Chưa đạt thì nói rõ phần nào còn thiếu.
+    - `PracticeQuizPlayer` (`word`, `powerpoint`, `spark`, `gs6`, `scratch`, `dulieu`): các bước làm, tải tệp, bảng số liệu, tiêu chí tự kiểm, câu hỏi kèm phản hồi, link ngoài (`target=_blank`, `rel="noopener noreferrer"`).
+  - `src/lib/download.ts`: tải tệp bằng Blob thay cho `data:` URI của Codex, chạy ổn hơn trên iOS và không vướng CSP.
+  - `src/lib/practiceLogic.ts` thêm:
+    - `parseMoney`: nhận "55.000", "55,000", "55000 đ", "55000 VND".
+    - `evaluateExcel`, `countCorrect`, `quizComplete`.
+    - `stableShuffle`: xáo phương án theo hàm băm FNV cố định. Dữ liệu gốc có 9/12 câu đặt đáp án đúng ở đầu; thứ tự cố định nên HTML server và trình duyệt khớp nhau.
+  - Dữ liệu:
+    - Thêm `sampleExcelNote`: nhắc Excel có thể hỏi về định dạng khi mở tệp `.xls` dạng XML.
+    - Bài `dulieu` trước không thuộc cụm nào nên không hiện trên trang danh sách (lỗi có từ Codex). Đã thêm vào cụm MOS, đổi tên cụm thành "MOS, IC3 & Dữ liệu".
+  - Ô tổng của Excel dùng placeholder "Ví dụ: 12000". Bản Codex ghi "55000", tức để lộ đáp án ngay trong ô.
+  - `PLAYABLE_KINDS` đủ 6 loại bài.
+  - Test:
+    - 6 test logic và dữ liệu, trong đó có test bảo đảm mọi bài đều nằm trong 1 cụm.
+    - 3 test giao diện (Excel, dữ liệu, Word).
+    - Test SSR với 12 bài.
+- **Kiểm tra:**
+  - lint 0, lint:strict 0, Vitest 27 tệp 309/309, check-content OK, build 2.145 module.
+  - Playwright với server production, chạy trên iPhone 13 (nền sáng và tối) và desktop 1366:
+    - Tải được 2 tệp Excel: CSV 5 dòng, `.xls` có `=SUM`.
+    - Làm xong 7 bài, lưu đủ 7 bài.
+    - Trang danh sách hiện 7/12 bài đã hoàn thành.
+    - Không tràn ngang, không lỗi console.
+  - Chạy lại 3 bài HSG vẫn đúng.
+- **Tồn đọng nhỏ:** nội dung tệp tải về (`.txt` của Word, `.csv`) vẫn là tiếng Việt không dấu như bản Codex. Có thể đổi sang có dấu (đã có BOM UTF-8), nhưng cần thầy duyệt nội dung.
+- **Còn lại:**
+
+  | Đợt | Việc | Trạng thái |
+  |---|---|---|
+  | 3–5 | 12/12 bài tương tác trên `/hoc-thu` | ✅ |
+  | 6 | Thẻ chia sẻ kết quả PNG + QR, giấy chứng nhận (`ChallengeShareCard.tsx`, `utils/certificateCard.ts`, `utils/qrMatrix.ts` ở `38c3669`) | Chưa làm |
+  | 7 | Game Scratch `phithuyen`, thống kê học thử (`utils/trialAnalytics.ts`), trợ lý tại máy (hỏi người dùng) | Chưa làm |
+
 ## 24/12/2026 — Đợt 4: 3 bài HSG trên `/hoc-thu` (đã mở 5/12 bài tương tác)
 
 - **Đã làm (commit và push lên `claude/keen-sagan-8yqthf`):**

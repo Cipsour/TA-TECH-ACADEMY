@@ -51,8 +51,50 @@ describe('Học thử – bài HSG', () => {
     expect(screen.getByRole('link', { name: /Xem lộ trình/ })).toHaveAttribute('href', '/lo-trinh/hsg-tin-hoc');
   });
 
-  it('bài chưa mở thì báo không tìm thấy', () => {
+  it('id lạ thì báo không tìm thấy', () => {
+    renderWithSite(<PracticeLessonPage slug="khong-co" />);
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent(/Học thử/);
+  });
+});
+
+describe('Học thử – MOS, trắc nghiệm', () => {
+  it('Excel: chấm thiếu thì nhắc đủ phần, làm đủ thì hoàn thành', async () => {
+    const user = userEvent.setup();
     renderWithSite(<PracticeLessonPage slug="excel" />);
-    expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent(/Excel/);
+    await user.click(screen.getByRole('button', { name: 'Chấm tiêu chí MOS' }));
+    expect(screen.getByText(/=SUM\(\.\.\.\) \(cộng 25\.000 \+ 12\.000 \+ 18\.000\)/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Kết quả ô =SUM/), '55.000');
+    await user.selectOptions(screen.getByLabelText(/khoản nào đứng đầu/), 'Chi sách tham khảo');
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box);
+    await user.click(screen.getByRole('button', { name: 'Chấm tiêu chí MOS' }));
+    expect(stored()).toEqual(['excel']);
+    expect(screen.getByRole('link', { name: /Bài tiếp:/ })).toHaveAttribute('href', '/hoc-thu/word');
+  });
+
+  it('dữ liệu: chọn sai có phản hồi, đúng cả 2 câu thì hoàn thành; bảng có tiêu đề cột', async () => {
+    const user = userEvent.setup();
+    renderWithSite(<PracticeLessonPage slug="dulieu" />);
+    expect(screen.getByRole('columnheader', { name: 'Lượt mượn sách' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Tuần 2 \(từ 12 lên 18/ }));
+    expect(screen.getByText(/tăng thêm 6 lượt/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Tuần 3 \(giảm/ }));
+    expect(stored()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: /Gấp 2 lần/ }));
+    expect(stored()).toEqual(['dulieu']);
+  });
+
+  it('Word: cần tích đủ tiêu chí tự kiểm mới hoàn thành; link ngoài mở tab mới an toàn', async () => {
+    const user = userEvent.setup();
+    renderWithSite(<PracticeLessonPage slug="word" />);
+    const ext = screen.getByRole('link', { name: /Microsoft/ });
+    expect(ext).toHaveAttribute('target', '_blank');
+    expect(ext).toHaveAttribute('rel', 'noopener noreferrer');
+    const { INTERACTIVE_LESSONS } = await import('../../content/practice/lessons');
+    const l = INTERACTIVE_LESSONS.word;
+    if (l?.kind !== 'practice-quiz') throw new Error('word');
+    for (const q of l.questions) await user.click(screen.getByRole('button', { name: q.options.find((o) => o.correct)!.label.replace(/`/g, '') }));
+    expect(stored()).toEqual([]);
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box);
+    expect(stored()).toEqual(['word']);
   });
 });

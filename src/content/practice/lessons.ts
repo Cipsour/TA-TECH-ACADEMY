@@ -91,6 +91,8 @@ export interface MosExcelInteractiveLesson extends InteractiveLessonBase {
   csvContent: string;
   sampleExcelFilename: string;
   sampleExcelXml: string;
+  /** Excel có thể cảnh báo định dạng khi mở tệp mẫu (.xls dạng XML) */
+  sampleExcelNote: string;
   sampleRows: Array<{ item: string; category: string; amount: number }>;
   expectedSum: number;
   expectedTopItem: string;
@@ -458,6 +460,7 @@ export const INTERACTIVE_LESSONS: Record<string, InteractiveLesson> = {
       "\uFEFFKhoan chi,Nhom,So tien (VND)\nChi sach tham khao,Hoc tap,25000\nChi but viet bang,Dung cu,12000\nChi vo ghi chep,Hoc tap,18000\n",
     sampleExcelFilename: "mos-excel-san-pham-mau-mo210.xls",
     sampleExcelXml: EXCEL_SAMPLE_XML,
+    sampleExcelNote: "Khi mở tệp mẫu, Excel có thể hỏi \"định dạng tệp và phần mở rộng không khớp\": em bấm Yes (Có) để mở. Tệp do thầy tạo, không chứa macro.",
     sampleRows: [
       { item: "Chi sách tham khảo", category: "Học tập", amount: 25000 },
       { item: "Chi bút viết bảng", category: "Dụng cụ", amount: 12000 },
@@ -980,11 +983,11 @@ export const LESSON_CLUSTERS: LessonCluster[] = [
   },
   {
     id: "mos",
-    title: "Cụm Chứng chỉ Quốc tế MOS & IC3 Thực hành",
+    title: "Cụm Chứng chỉ Quốc tế MOS, IC3 & Dữ liệu",
     subtitle: "Có tệp dữ liệu đầu vào thật, sản phẩm mẫu đối chiếu và tiêu chí tự kiểm theo chuẩn đề thi MOS/IC3.",
     trackSlug: "mos",
     programLabel: "Chinh phục Chứng chỉ Quốc tế MOS",
-    lessonIds: ["excel", "word", "powerpoint", "spark", "gs6"],
+    lessonIds: ["excel", "word", "powerpoint", "spark", "gs6", "dulieu"],
   },
 ];
 

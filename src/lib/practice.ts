@@ -7,7 +7,7 @@ import {
   type InteractiveLessonKind,
 } from '../content/practice/lessons';
 
-export const PLAYABLE_KINDS: ReadonlySet<InteractiveLessonKind> = new Set<InteractiveLessonKind>(['python', 'graph-path', 'binary-search', 'subtask']);
+export const PLAYABLE_KINDS: ReadonlySet<InteractiveLessonKind> = new Set<InteractiveLessonKind>(['python', 'graph-path', 'binary-search', 'subtask', 'mos-excel', 'practice-quiz']);
 
 export const isPlayable = (l: InteractiveLesson): boolean => PLAYABLE_KINDS.has(l.kind);
 

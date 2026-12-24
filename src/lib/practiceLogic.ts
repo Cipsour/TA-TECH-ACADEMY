@@ -51,3 +51,61 @@ export function pickBinary(state: BinaryState, idx: number, array: readonly numb
   const step: BinaryStep = { mid, value, outcome: goRight ? 'right' : 'left', low, high };
   return { kind: 'step', step, state: { low, high, steps: [...state.steps, step], found: false } };
 }
+
+/* ---------- Trắc nghiệm thực hành ---------- */
+
+/** Băm chuỗi FNV-1a 32-bit: thứ tự cố định nên HTML server và trình duyệt khớp nhau. */
+function hash(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}
+
+/** Xáo cố định các phương án (dữ liệu gốc hay để đáp án đúng ở đầu, em dễ đoán). */
+export function stableShuffle<T extends { id: string }>(key: string, options: readonly T[]): T[] {
+  return [...options].sort((a, b) => hash(`${key}:${a.id}`) - hash(`${key}:${b.id}`) || a.id.localeCompare(b.id));
+}
+
+interface QuizQuestion {
+  id: string;
+  options: readonly { id: string; correct: boolean }[];
+}
+
+export const countCorrect = (questions: readonly QuizQuestion[], answers: Readonly<Record<string, string>>): number =>
+  questions.filter((q) => q.options.some((o) => o.correct && o.id === answers[q.id])).length;
+
+/** Xong bài khi đúng hết câu hỏi và tích đủ tiêu chí tự kiểm (nếu bài có). */
+export function quizComplete(
+  questions: readonly QuizQuestion[],
+  answers: Readonly<Record<string, string>>,
+  checklistSize: number,
+  checkedCount: number,
+): boolean {
+  return countCorrect(questions, answers) === questions.length && checkedCount >= checklistSize;
+}
+
+/* ---------- MOS Excel ---------- */
+
+/** "55.000", "55,000", "55 000 đ", "55000 VND" → 55000. Khác đi → null. */
+export function parseMoney(text: string): number | null {
+  const t = text.trim().replace(/\s*(đ|vnd|vnđ)$/i, '').replace(/[.,\s]/g, '');
+  return parseIntegerAnswer(t);
+}
+
+export type ExcelMissing = 'sum' | 'top' | 'checklist';
+
+export function evaluateExcel(
+  expected: { sum: number; topItem: string; checklistSize: number },
+  input: { sum: string; topItem: string; checkedCount: number },
+): ExcelMissing[] {
+  const missing: ExcelMissing[] = [];
+  if (parseMoney(input.sum) !== expected.sum) missing.push('sum');
+  if (input.topItem !== expected.topItem) missing.push('top');
+  if (input.checkedCount < expected.checklistSize) missing.push('checklist');
+  return missing;
+}
+
+export const formatVnd = (n: number): string => n.toLocaleString('vi-VN');

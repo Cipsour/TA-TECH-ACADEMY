@@ -11,6 +11,7 @@ import { Breadcrumb, Container, PageTitle } from '../learn/PageParts';
 import { buttonClass } from '../ui/Button';
 import { Link } from '../ui/Link';
 import { BinarySearchPlayer, GraphPathPlayer, SubtaskPlayer } from './HsgPlayers';
+import { MosExcelPlayer, PracticeQuizPlayer } from './MosPlayers';
 import { PythonPlayer } from './PythonPlayer';
 
 const Player: React.FC<{ lesson: InteractiveLesson; completed: boolean; onComplete: () => void }> = ({ lesson, completed, onComplete }) => {
@@ -19,7 +20,8 @@ const Player: React.FC<{ lesson: InteractiveLesson; completed: boolean; onComple
     case 'graph-path': return <GraphPathPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
     case 'binary-search': return <BinarySearchPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
     case 'subtask': return <SubtaskPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
-    default: return null;
+    case 'mos-excel': return <MosExcelPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
+    case 'practice-quiz': return <PracticeQuizPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
   }
 };
 
