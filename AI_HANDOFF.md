@@ -8,6 +8,20 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Gộp main mới (PR #6) vào nhánh PR #4 để hết xung đột
+
+- **Lý do:** sau khi push đợt 6, PR #4 báo `dirty` vì main vừa merge PR #6 (`ce0d87b`, "Học cùng AI: thêm 6 bài, 7 bài tập và thư viện 5 Phút AI"). PR #6 mở rộng mục `#hoc-cung-ai` trên trang chủ từ 12 lên 18 bài, thêm `LibraryList` và `content/ai-lo-trinh-nhap/A7-thu-vien-5-phut-ai.md`.
+- **Đã làm:**
+  - Merge `origin/main` vào `claude/keen-sagan-8yqthf`. 12 tệp tự gộp được; chỉ `public/llms.txt` xung đột.
+  - Cách giải: giữ cả dòng `/hoc-cung-ai` (48 bài) của v2 lẫn dòng `#hoc-cung-ai` (18 bài) của PR #6, thêm dòng `/hoc-thu`.
+- **Kiểm tra bản gộp:**
+  - lint 0, lint:strict 0, Vitest 29 tệp 328/328 (thêm 3 test của PR #6), check-content OK, build 2.152 module.
+  - Playwright trên iPhone 13: trang chủ có mục 18 bài và "5 Phút AI", `/hoc-thu` có khối chia sẻ, `/?test=qr` mở bài test, không có lỗi console.
+- **Cần thầy để ý:** site đang có hai thứ cùng tên "Học cùng AI":
+  - mục trên trang chủ (`#hoc-cung-ai`, 18 bài, từ main);
+  - trang riêng `/hoc-cung-ai` (48 bài, từ v2).
+  Nên đặt tên khác nhau hoặc gộp lại. Chưa sửa, chờ thầy quyết.
+
 ## 24/12/2026 — Gộp đợt 6 vào nhánh PR #4
 
 - **Thầy yêu cầu:** "Gộp vào PR 4".
