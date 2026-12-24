@@ -54,6 +54,11 @@ nano .env
 Điền các thông số:
 - `GEMINI_API_KEY`: Khóa API Google Gemini của bạn.
 - `DATABASE_URL`: Chuỗi kết nối PostgreSQL (Ví dụ: `postgresql://postgres:MatKhau@localhost:5432/tuananhtinhoc_db?schema=public`).
+- `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFICATION_RECEIVER_EMAIL`: email báo có đăng ký tư vấn. Thiếu một trong ba thì không gửi email, hồ sơ vẫn được lưu vào CRM.
+
+Kiểm tra sau khi khởi động: `pm2 logs tuananhtinhoc-academy` có dòng `[EMAIL] Đã đủ cấu hình…` hoặc `[EMAIL] Thông báo đăng ký đang TẮT: …` kèm tên biến còn thiếu.
+
+**Đăng nhập quản trị và giáo viên:** gõ trực tiếp `https://tuananhtinhoc.info.vn/admin`. Nút "Cổng học viên" chỉ hiện đăng nhập học viên. Việc không hiện liên kết không phải là bảo mật; quyền truy cập do máy chủ kiểm tra theo tài khoản.
 
 *(Mẹo: Nếu bạn muốn cài PostgreSQL trực tiếp trên Ubuntu VPS, chỉ cần chạy lệnh sau trong 1 phút):*
 ```bash
