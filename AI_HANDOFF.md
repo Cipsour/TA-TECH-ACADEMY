@@ -8,7 +8,16 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
-## 24/12/2026 — Đợt 6: ảnh kết quả PNG có mã QR và giấy chứng nhận (CHỈ commit tại máy, CHƯA push)
+## 24/12/2026 — Đợt 6: ảnh kết quả PNG có mã QR và giấy chứng nhận (đã push nhánh riêng, chưa merge)
+
+- **Quyết định của thầy (24/12):** "Giữ mặc định và push". Giữ nguyên cả 6 điểm:
+  1. Tên "Giấy chứng nhận", có ghi chú bài tự chấm, không có chữ ký.
+  2. Tên học sinh không bắt buộc; để trống thì in "Học viên TA Tech Academy".
+  3. Có số Zalo trên ảnh.
+  4. QR của ảnh bài test mở `/?test=qr`.
+  5. Tệp tải về giữ không dấu.
+  6. Chỉ push nhánh `claude/dot-6-chia-se-ket-qua`. **Chưa merge** vào `claude/keen-sagan-8yqthf` (PR #4) hay main, chưa deploy.
+- Đoạn dưới viết lúc chưa push; trạng thái hiện tại là đã push nhánh riêng như trên.
 
 - **Yêu cầu của thầy:** làm và kiểm thử trên nhánh riêng; giữ nguyên tiếng Việt không dấu trong các tệp tải về; không merge, không push vào nhánh triển khai, không deploy trong lúc đang đối chiếu GitHub; **chưa push nhánh nào**.
 - **Nhánh:** `claude/dot-6-chia-se-ket-qua`, tạo tại máy từ `claude/keen-sagan-8yqthf` (`e664138`). Chỉ có commit tại máy, chưa có trên GitHub. Nếu phiên sau không thấy nhánh này thì container cũ đã bị thu hồi và phải làm lại theo mục này.
