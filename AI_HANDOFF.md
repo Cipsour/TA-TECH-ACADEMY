@@ -8,6 +8,17 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Gộp đợt 6 vào nhánh PR #4
+
+- **Thầy yêu cầu:** "Gộp vào PR 4".
+- **Đã làm:**
+  - Fast-forward `claude/keen-sagan-8yqthf` từ `e664138` lên `45b20cb` (nhánh `claude/dot-6-chia-se-ket-qua`): không có commit merge, không xung đột.
+  - Push `claude/keen-sagan-8yqthf`. PR #4 nay chứa đợt 3–6.
+- **Kiểm tra lại trên nhánh PR #4:** lint 0, lint:strict 0, Vitest 29 tệp 325/325, check-content OK, build 2.150 module.
+- **Chưa làm:** merge PR #4 vào main (thầy tự merge), deploy VPS.
+- **Nhánh `claude/dot-6-chia-se-ket-qua`:** đã nằm trọn trong PR #4, có thể xóa trên GitHub khi thầy muốn.
+- **Còn lại:** đợt 7 (game `phithuyen`, thống kê học thử, trợ lý tại máy).
+
 ## 24/12/2026 — Đợt 6: ảnh kết quả PNG có mã QR và giấy chứng nhận (đã push nhánh riêng, chưa merge)
 
 - **Quyết định của thầy (24/12):** "Giữ mặc định và push". Giữ nguyên cả 6 điểm:
