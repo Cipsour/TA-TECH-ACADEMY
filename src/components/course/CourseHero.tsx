@@ -19,7 +19,7 @@ const HeroArt: React.FC = () => (
         {i === 2 && <path d="M8 90h88M20 82v8M84 82v8" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinecap="round" />}
       </g>
     ))}
-    <path d="M112 60h12M236 60h12" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinecap="round" />
+    <path className="gc-flow" d="M112 60h12M236 60h12" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 );
 
