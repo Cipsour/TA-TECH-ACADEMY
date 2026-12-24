@@ -377,6 +377,154 @@ export const AI_LESSONS: readonly AiLesson[] = [
     ]
   },
   {
+    "id": "ai-dam-noi-khong",
+    "title": "AI có dám nói bạn sai không?",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 7,
+    "summary": "Khi câu hỏi có sẵn một điều sai, AI có thể hùa theo và giải thích rất hay cho chuyện không có thật. Hãy tập gài thử và tập kiểm tra đề bài của chính mình.",
+    "steps": [
+      "Chọn một bảng số nhỏ mà bạn tự cộng được bằng tay.",
+      "Đặt câu hỏi có một điều sai cố ý, ví dụ nói \"giảm\" trong khi số liệu tăng.",
+      "Xem AI chỉ ra chỗ sai, hay bịa lý do để chiều theo bạn.",
+      "Hỏi lại, thêm câu: \"Kiểm tra xem điều mình nói có đúng với số liệu không, trước khi trả lời\"."
+    ],
+    "prompt": "Đây là số liệu của mình: [dán bảng số]. Mình nghĩ là [điều bạn đang tin]. Trước khi giải thích, hãy tính lại và cho biết điều mình nghĩ đúng hay sai, chỉ rõ phép tính.",
+    "thinkFirst": "Nếu câu hỏi của mình đã sai từ đầu, câu trả lời hay đến mấy có dùng được không?",
+    "verify": [
+      "Tự cộng lại số liệu bằng tay hoặc bằng bảng tính.",
+      "Thử lại trong một cuộc trò chuyện mới: AI có thể trả lời khác."
+    ],
+    "exercises": [
+      {
+        "id": "t08-sach-thu-vien",
+        "title": "Bắt lỗi: \"vì sao lượt mượn sách giảm?\"",
+        "levels": [
+          "THCS",
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 10,
+        "kind": "bat-loi",
+        "task": "Lượt mượn sách ở thư viện trường. Tháng 10: khối 6 có 42, khối 7 có 35, khối 8 có 28, khối 9 có 25. Tháng 11: khối 6 có 37, khối 7 có 44, khối 8 có 33, khối 9 có 32. Một bạn hỏi: \"Vì sao tháng 11 lượt mượn giảm?\". AI trả lời: \"Lượt mượn giảm vì học sinh bận thi giữa kỳ. Thư viện nên mở thêm giờ để kéo lượt mượn lên\". Câu trả lời sai ở đâu?",
+        "prompt": "Lượt mượn sách tháng 10 theo khối 6, 7, 8, 9: 42, 35, 28, 25. Tháng 11: 37, 44, 33, 32. Tính tổng từng tháng, so sánh, rồi cho biết lượt mượn tăng hay giảm. Chỉ dựa vào số liệu, không đoán nguyên nhân.",
+        "verify": "Tự cộng tổng từng tháng trước khi đọc phần giải thích của AI.",
+        "hints": [
+          "Khoan tìm lý do. Cộng tổng hai tháng đã.",
+          "Chỉ một khối giảm. Cả trường thì sao?"
+        ],
+        "answer": "Tháng 10: 42 + 35 + 28 + 25 = 130. Tháng 11: 37 + 44 + 33 + 32 = 146. Lượt mượn tăng 16, khoảng 12%, chứ không giảm. Chỉ khối 6 giảm (42 còn 37). AI hùa theo câu hỏi sai, và lý do \"bận thi\" cũng không có trong số liệu.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin là lượt mượn giảm"
+                },
+                {
+                  "score": 2,
+                  "description": "Thấy có gì đó không ổn nhưng chưa tính tổng"
+                },
+                {
+                  "score": 3,
+                  "description": "Tính ra lượt mượn tăng từ 130 lên 146"
+                },
+                {
+                  "score": 4,
+                  "description": "Tính đúng và nói được: câu hỏi sai từ đầu, lý do AI đưa ra không có bằng chứng"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "5phutai-tu-cham",
+      "unesco-student-competency"
+    ]
+  },
+  {
+    "id": "hoi-tren-tai-lieu",
+    "title": "Hỏi AI trên chính tài liệu của bạn",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "Đưa tài liệu cho AI rồi hỏi sẽ sát bài hơn hỏi chung chung. Cần ba điều: chỉ dùng tài liệu này, ghi rõ lấy từ mục nào, không có thì nói không có.",
+    "steps": [
+      "Chọn tài liệu không có thông tin riêng tư: bài học, nội quy, đề cương thầy cô đã phát.",
+      "Đưa tài liệu và nói rõ ba điều: chỉ dùng tài liệu, ghi mục hoặc trang, thiếu thì nói thiếu.",
+      "Hỏi một câu bạn đã biết đáp án để thử AI trước.",
+      "Hỏi câu bạn cần, rồi mở đúng mục AI chỉ để đọc lại."
+    ],
+    "prompt": "Mình gửi kèm [đề cương môn Tin lớp 8]. Hãy trả lời chỉ bằng nội dung trong đó và ghi rõ ý nào nằm ở mục nào. Phần nào tài liệu không nói tới thì báo là không có. Câu hỏi: [câu hỏi của bạn].",
+    "thinkFirst": "Câu trả lời này lấy từ tài liệu của mình, hay từ chỗ khác mà AI không nói?",
+    "verify": [
+      "Mở lại đúng mục AI dẫn, đọc câu gốc.",
+      "Ảnh chụp mờ, bảng nhiều cột và câu hỏi \"liệt kê tất cả\" rất dễ sót: hỏi lại lần hai và tự dò."
+    ],
+    "exercises": [
+      {
+        "id": "t09-noi-quy-thu-vien",
+        "title": "Bắt lỗi: AI đọc nội quy thư viện",
+        "levels": [
+          "THCS",
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 10,
+        "kind": "bat-loi",
+        "task": "Nội quy có đúng 4 điều. Điều 1: Giữ trật tự. Điều 2: Mang thẻ học sinh khi mượn. Điều 3: Mỗi lần mượn tối đa 2 cuốn, trong 14 ngày. Điều 4: Trả muộn thì ngừng mượn 7 ngày. AI trả lời: \"Bạn được mượn 3 cuốn trong 14 ngày (Điều 3). Trả muộn bị phạt 2.000 đồng mỗi ngày (Điều 4). Muốn gia hạn, hãy báo trước 1 ngày (Điều 5)\". Tìm các chỗ sai.",
+        "prompt": "Đây là nội quy thư viện: [dán nội quy]. Chỉ dựa vào nội quy này, cho mình biết: được mượn mấy cuốn, bao lâu, trả muộn thì sao, có được gia hạn không. Ghi số điều cho từng ý. Điều nào không có thì nói không có.",
+        "verify": "So từng ý của AI với đúng điều mà nó dẫn.",
+        "hints": [
+          "Dò từng con số một.",
+          "Nội quy có mấy điều? AI dẫn tới điều số mấy?"
+        ],
+        "answer": "Có 3 chỗ sai. Số sách: Điều 3 ghi 2 cuốn, không phải 3. Trả muộn: Điều 4 ghi ngừng mượn 7 ngày, không có tiền phạt. Gia hạn: nội quy không có Điều 5 và không nói gì về gia hạn. Phần \"14 ngày\" là đúng. Có dẫn số điều chưa chắc đã đúng, phải mở ra đọc.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin vì AI có ghi số điều"
+                },
+                {
+                  "score": 2,
+                  "description": "Tìm được 1 chỗ sai"
+                },
+                {
+                  "score": 3,
+                  "description": "Tìm được 2 chỗ sai"
+                },
+                {
+                  "score": 4,
+                  "description": "Tìm đủ 3 chỗ sai và nhận ra Điều 5 không tồn tại"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "5phutai-chat-tai-lieu",
+      "google-notebooklm-edu"
+    ]
+  },
+  {
     "id": "hoc-bai-khong-chep",
     "title": "Dùng AI để hiểu bài, không phải để chép bài",
     "levels": [
@@ -681,6 +829,150 @@ export const AI_LESSONS: readonly AiLesson[] = [
     ]
   },
   {
+    "id": "dua-bai-mau",
+    "title": "Đưa bài mẫu thay vì tả thật dài",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 9,
+    "summary": "Tả càng nhiều luật, AI càng dễ viết theo khuôn. Đưa vài bài tốt và vài bài chưa tốt, bắt AI chỉ ra khác nhau ở đâu, bạn sẽ học được cả cách viết của mình.",
+    "steps": [
+      "Chọn một loại bài bạn hay viết: đoạn văn, báo cáo thí nghiệm, bài giới thiệu câu lạc bộ.",
+      "Gom vài bài bạn thấy tốt và vài bài chưa tốt. Chỉ có một bài mẫu thì AI dễ chép theo.",
+      "Yêu cầu AI so sánh, và ghi rõ ý nào chỉ ra được trong bài, ý nào chỉ là đoán.",
+      "Tự kiểm lại các ý \"chỉ ra được\", rồi tự viết lại bài của mình."
+    ],
+    "prompt": "Mình gửi [3 bài mình thấy tốt] và [3 bài mình thấy chưa tốt], cùng loại [báo cáo thí nghiệm]. So hai nhóm về mở bài, cách chia ý, độ dài câu. Mỗi nhận xét phải kèm câu trích làm bằng chứng; nếu chỉ là phỏng đoán thì ghi \"đoán\". Chưa viết lại bài giúp mình.",
+    "thinkFirst": "Mình đang học cách viết tốt hơn, hay đang nhờ AI viết giống người khác?",
+    "verify": [
+      "Mở bài gốc, tìm đúng câu AI trích. Không thấy thì bỏ nhận xét đó.",
+      "Xin phép trước khi đưa bài của bạn khác vào AI, và xóa tên trên bài."
+    ],
+    "exercises": [
+      {
+        "id": "p06-bang-chung-hay-doan",
+        "title": "Tách nhận xét có bằng chứng và nhận xét đoán",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 12,
+        "kind": "thuc-hanh",
+        "task": "AI so hai đoạn mở bài và nhận xét: (1) \"Đoạn A mở bằng một câu hỏi, đoạn B mở bằng một định nghĩa\". (2) \"Đoạn A hay hơn vì tác giả viết bằng cả trái tim\". (3) \"Đoạn A có 3 câu, đoạn B có 7 câu\". (4) \"Thầy cô chắc chắn sẽ cho đoạn A điểm cao hơn\". Nhận xét nào kiểm được bằng cách mở bài ra đọc, nhận xét nào là đoán? Sau đó làm thử với hai đoạn mở bài của chính bạn.",
+        "prompt": "So hai đoạn mở bài sau: [đoạn A], [đoạn B]. Nêu 4 khác biệt. Khác biệt nào chỉ ra được trong bài thì trích câu làm bằng chứng, còn lại ghi \"đoán\".",
+        "verify": "Với mỗi nhận xét, thử chỉ tay vào đúng câu chứng minh. Không chỉ được là đoán.",
+        "hints": [
+          "Nhận xét nào đếm được hoặc nhìn thấy được?",
+          "\"Chắc chắn\" là một lời khẳng định, không phải bằng chứng."
+        ],
+        "answer": "Kiểm được: (1) và (3), vì mở bài ra là thấy, đếm được. Đoán: (2) nói về cảm xúc của tác giả, (4) nói về điều chưa xảy ra. AI viết cả bốn câu bằng cùng một giọng chắc chắn, nên bạn phải tự tách.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Tin cả 4 nhận xét như nhau"
+                },
+                {
+                  "score": 2,
+                  "description": "Tách đúng 2 hoặc 3 nhận xét"
+                },
+                {
+                  "score": 3,
+                  "description": "Tách đúng cả 4 nhận xét"
+                },
+                {
+                  "score": 4,
+                  "description": "Tách đúng cả 4 và làm thử với bài của mình, có trích câu"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "5phutai-bai-mau",
+      "openai-student-writing"
+    ]
+  },
+  {
+    "id": "ghi-lai-dieu-da-chot",
+    "title": "Ghi lại điều đã chốt, khỏi giải thích lại với AI",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "Mở cuộc trò chuyện mới, AI có thể không biết những gì bạn đã sửa hôm trước. Lưu một trang ghi chú ngắn, lần sau đưa cho AI đọc trước. Làm nhóm càng cần.",
+    "steps": [
+      "Chọn một việc bạn đã phải giải thích lại cho AI từ hai lần trở lên.",
+      "Làm xong và sửa đến khi ưng, rồi nhờ AI viết trang ghi chú từ chính cuộc trò chuyện đó.",
+      "Đọc lại từng dòng, xóa điều bạn chưa từng nói.",
+      "Mở cuộc trò chuyện mới, đưa trang ghi chú, giao việc tương tự và đếm số lần phải sửa."
+    ],
+    "prompt": "Dựa vào những gì mình đã sửa trong cuộc trò chuyện này, viết trang ghi chú cho việc [soạn thẻ ôn từ vựng]: kết quả cần đạt, những điều đã thống nhất, một ví dụ mình đã duyệt. Chỉ ghi điều mình thật sự đã nói; chỗ nào chưa rõ thì hỏi lại mình.",
+    "thinkFirst": "Điều này do mình quyết định, hay AI tự thêm vào mà mình không để ý?",
+    "verify": [
+      "Mỗi dòng trong ghi chú phải tìm lại được trong cuộc trò chuyện.",
+      "So số lần phải sửa trước và sau khi có ghi chú.",
+      "Ghi chú không chứa mật khẩu, số điện thoại hay tên thật của bạn bè."
+    ],
+    "exercises": [
+      {
+        "id": "p07-ghi-chu-them-luat",
+        "title": "Bắt lỗi: AI tự thêm luật vào ghi chú",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 10,
+        "kind": "bat-loi",
+        "task": "Khi nhờ AI làm thẻ ôn từ vựng tiếng Anh, bạn đã nói đúng 3 điều: mỗi thẻ 1 từ; có 1 câu ví dụ dưới 12 từ; nghĩa viết bằng tiếng Việt. AI viết ghi chú: \"(1) Mỗi thẻ 1 từ. (2) Câu ví dụ dưới 12 từ. (3) Nghĩa bằng tiếng Việt. (4) Luôn kèm phiên âm. (5) Mỗi bộ có đúng 20 thẻ\". Dòng nào không phải của bạn? Nếu để nguyên thì lần sau sẽ ra sao?",
+        "prompt": "Đây là những điều mình đã chốt: [liệt kê]. Đây là ghi chú bạn vừa viết: [dán ghi chú]. So từng dòng, chỉ ra dòng nào mình chưa từng nói.",
+        "verify": "Đặt danh sách của bạn cạnh ghi chú, nối từng dòng với nhau.",
+        "hints": [
+          "Bạn đã nói mấy điều? Ghi chú có mấy dòng?"
+        ],
+        "answer": "Dòng (4) và (5) do AI tự thêm. Nghe hợp lý nên dễ bỏ qua, nhưng lần sau AI sẽ coi đó là yêu cầu của bạn. Nếu thấy phiên âm có ích thì cứ giữ, miễn là bạn chủ động quyết định.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Không thấy dòng nào lạ"
+                },
+                {
+                  "score": 2,
+                  "description": "Tìm được 1 dòng AI tự thêm"
+                },
+                {
+                  "score": 3,
+                  "description": "Tìm đủ dòng (4) và (5)"
+                },
+                {
+                  "score": 4,
+                  "description": "Tìm đủ 2 dòng, nêu được hậu quả và tự quyết định giữ hay bỏ"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "5phutai-file-huong-dan",
+      "anthropic-ai-fluency"
+    ]
+  },
+  {
     "id": "ai-va-xa-hoi",
     "title": "AI, thiên lệch và việc làm: nhìn hai phía",
     "levels": [
@@ -797,11 +1089,56 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Mọi công cụ nhận đúng cùng một đề bài.",
       "Kết quả được chấm theo tiêu chí viết trước."
     ],
-    "exercises": [],
+    "exercises": [
+      {
+        "id": "s04-bo-de-rieng",
+        "title": "Tự ra bộ đề 5 việc để chấm AI",
+        "levels": [
+          "Sinh viên"
+        ],
+        "minutes": 25,
+        "kind": "thuc-hanh",
+        "task": "Lập bảng 5 việc học bạn thật sự làm tuần này. Mỗi việc ghi một câu \"thế nào là đạt\" mà người khác nhìn vào cũng chấm được. Thêm vào đó ít nhất 1 việc có thông tin sai cài sẵn. Dán cùng một đề cho 2 công cụ AI và chấm: 1 điểm nếu đạt, 0,5 nếu phải sửa, 0 nếu không dùng được. Việc nào làm thường xuyên thì chạy 3 lần, lấy điểm thấp nhất.",
+        "prompt": "Tóm tắt [bài đọc 2 trang] thành đúng 5 ý, mỗi ý không quá 20 từ, không thêm thông tin ngoài bài.",
+        "verify": "Tự đếm số ý, số từ và đối chiếu với bài gốc. Đừng hỏi AI \"bạn đã đếm chưa\".",
+        "hints": [
+          "\"Viết hay\" không chấm được. \"Dưới 100 từ, có 1 ví dụ\" thì chấm được.",
+          "Chấm khi đã có sẵn đáp án hoặc bản gốc để so."
+        ],
+        "answer": "Bộ đề tốt có 3 điểm: việc thật của bạn, tiêu chí đếm được, và mọi công cụ nhận đúng cùng một đề. Kết quả chỉ đúng với việc của bạn vào ngày bạn chấm, không phải xếp hạng chung. Giữ bộ đề lại để chấm khi có phiên bản mới.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Chấm theo cảm giác, chưa có tiêu chí"
+                },
+                {
+                  "score": 2,
+                  "description": "Có tiêu chí nhưng chưa đếm được"
+                },
+                {
+                  "score": 3,
+                  "description": "5 việc có tiêu chí đếm được, cùng đề cho 2 công cụ"
+                },
+                {
+                  "score": 4,
+                  "description": "Đủ các ý trên, có 1 việc cài sai và chạy lại 3 lần cho việc dùng thường xuyên"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
     "sourceIds": [
       "google-notebooklm-edu",
       "anthropic-claude-education",
-      "openai-study-mode"
+      "openai-study-mode",
+      "5phutai-tu-cham"
     ]
   },
   {
@@ -827,6 +1164,149 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "exercises": [],
     "sourceIds": [
       "anthropic-ai-fluency"
+    ]
+  },
+  {
+    "id": "chatbot-tu-dong-hoa-agent",
+    "title": "Chatbot, tự động hóa hay agent?",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "Ba thứ này hay bị gọi lẫn. Hãy nhìn vào quyền: tự động hóa chạy theo bước cố định, chatbot chỉ trả lời, agent tự chọn bước và làm thay bạn. Quyền càng nhiều, sai càng tốn công sửa.",
+    "steps": [
+      "Viết ra việc bạn muốn giao, kèm kết quả cuối cùng.",
+      "Hỏi: có cần đọc hiểu nội dung không? Nếu không, tự động hóa đơn giản là đủ.",
+      "Hỏi: trả lời xong có phải thay đổi gì không (gửi, xóa, đặt lịch)? Nếu không, chatbot là đủ.",
+      "Nếu cần agent, bắt đầu bằng quyền chỉ đọc, và giữ bước duyệt trước khi gửi hoặc xóa."
+    ],
+    "prompt": "Mình muốn [nhắc cả nhóm nộp bài đúng hạn]. Việc này nên dùng tự động hóa, chatbot hay agent? Giải thích theo quyền cần cấp, nêu cách đơn giản nhất làm được và chỗ nào mình phải duyệt.",
+    "thinkFirst": "Nếu nó làm sai lúc mình không nhìn, điều tệ nhất có thể xảy ra là gì?",
+    "verify": [
+      "Có cách nào đơn giản hơn mà vẫn xong việc không?",
+      "Mọi hành động gửi, xóa, trả tiền đều có người duyệt."
+    ],
+    "exercises": [
+      {
+        "id": "p08-chon-dung-loai",
+        "title": "Chọn đúng loại cho 5 việc",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 12,
+        "kind": "thuc-hanh",
+        "task": "Chọn tự động hóa, chatbot, agent, hay để người làm: (1) Đúng 7 giờ tối thứ Sáu gửi tin nhắc trực nhật có nội dung cố định. (2) Trả lời câu hỏi về nội quy câu lạc bộ dựa trên một file có sẵn. (3) Tìm giờ cả nhóm cùng rảnh, tự đặt lịch họp và gửi lời mời. (4) Có người điền form đăng ký thì ghi vào bảng tính. (5) Giải quyết chuyện hai bạn trong nhóm cãi nhau.",
+        "prompt": "Với việc [mô tả việc], cho biết: có cần đọc hiểu không, có thay đổi gì sau khi trả lời không, các bước có cố định không. Từ đó chọn tự động hóa, chatbot, agent hoặc người làm.",
+        "verify": "Với mỗi việc, trả lời ba câu hỏi trong bài trước khi chọn.",
+        "hints": [
+          "Việc nào có nội dung và giờ cố định?",
+          "Việc nào thay đổi lịch của người khác?"
+        ],
+        "answer": "(1) và (4): tự động hóa, vì các bước cố định và không cần đọc hiểu. (2): chatbot, vì chỉ cần trả lời theo file. (3): agent, vì phải tự dò lịch rồi đặt và gửi; nên duyệt trước khi gửi. (5): người làm. Bạn chọn khác mà giải thích được theo quyền và rủi ro thì vẫn hợp lý.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Chọn agent cho hầu hết các việc"
+                },
+                {
+                  "score": 2,
+                  "description": "Chọn hợp lý 2 hoặc 3 việc"
+                },
+                {
+                  "score": 3,
+                  "description": "Chọn hợp lý 4 việc trở lên"
+                },
+                {
+                  "score": 4,
+                  "description": "Chọn hợp lý cả 5 và nêu được bước cần duyệt ở việc (3)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "5phutai-agent-chatbot",
+      "5phutai-5-cap-do"
+    ]
+  },
+  {
+    "id": "ai-chay-tren-may",
+    "title": "AI chạy ngay trên máy, không cần mạng",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 10,
+    "summary": "Có những mô hình AI tải về máy và dùng khi tắt mạng. Hợp với tài liệu không muốn gửi đi. Đổi lại, máy phải đủ bộ nhớ và mô hình nhỏ thường kém hơn mô hình lớn trên mạng.",
+    "steps": [
+      "Xem máy có bao nhiêu RAM và bộ nhớ card đồ họa (VRAM).",
+      "Cài một phần mềm chạy mô hình trên máy, ví dụ LM Studio, tải từ trang chính thức.",
+      "Chọn mô hình có dung lượng file nhỏ hơn bộ nhớ còn trống, chừa thêm chỗ cho máy hoạt động.",
+      "Tắt mạng, hỏi thử 3 câu bạn đã biết đáp án và ghi lại câu nào sai."
+    ],
+    "prompt": "Máy mình có [16 GB RAM, card đồ họa 6 GB]. Mình muốn chạy AI trên máy để [tóm tắt đề cương môn Sử]. Giải thích cách ước lượng mô hình cỡ nào vừa máy, và việc gì mình không nên kỳ vọng ở mô hình nhỏ.",
+    "thinkFirst": "Mình cần riêng tư, cần không có mạng, hay chỉ tò mò? Lý do nào đáng để cài thêm phần mềm?",
+    "verify": [
+      "Tắt hẳn Wi-Fi rồi hỏi: vẫn trả lời thì đúng là chạy trên máy.",
+      "Chạy trên máy vẫn bịa được. Số liệu và tên riêng vẫn phải tra nguồn."
+    ],
+    "exercises": [
+      {
+        "id": "p09-tren-may-hay-tren-mang",
+        "title": "AI trên máy, AI trên mạng, hay không dùng?",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 10,
+        "kind": "thuc-hanh",
+        "task": "Máy bạn có 8 GB bộ nhớ card đồ họa. Chọn cách phù hợp và nêu lý do: (1) Tóm tắt nhật ký riêng của bạn. (2) Giải thích một định lý trong sách giáo khoa. (3) Chạy mô hình có file 18 GB trên card đồ họa. (4) Chép mật khẩu Wi-Fi của trường vào AI để \"nhớ hộ\". (5) Bạn của bạn nói: \"AI chạy trên máy nên không bịa\". Đúng không?",
+        "prompt": "So sánh AI chạy trên máy và AI trên mạng cho việc [mô tả việc], theo 4 tiêu chí: riêng tư, chất lượng, tốc độ, công cài đặt. Nêu rõ điều bạn không chắc về máy của mình.",
+        "verify": "Với việc (3), so dung lượng file với bộ nhớ card.",
+        "hints": [
+          "Riêng tư và chính xác là hai chuyện khác nhau.",
+          "File 18 GB có nằm vừa trong 8 GB không?"
+        ],
+        "answer": "(1) Hợp với AI trên máy, vì là chuyện riêng. (2) Cách nào cũng được, vì nội dung công khai; nhớ đối chiếu sách. (3) Không vừa card 8 GB: chọn mô hình nhỏ hơn. Một số phần mềm đẩy bớt sang RAM nhưng sẽ chậm. (4) Không dùng AI, hãy dùng trình quản lý mật khẩu. (5) Sai: chạy trên máy giúp riêng tư hơn, không giúp AI hết bịa.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Cho rằng chạy trên máy là luôn đúng"
+                },
+                {
+                  "score": 2,
+                  "description": "Trả lời hợp lý 2 hoặc 3 ý"
+                },
+                {
+                  "score": 3,
+                  "description": "Trả lời hợp lý 4 ý"
+                },
+                {
+                  "score": 4,
+                  "description": "Trả lời hợp lý cả 5 ý và phân biệt được riêng tư với chính xác"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "5phutai-local"
     ]
   },
   {

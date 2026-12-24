@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, Link2, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { AI_LIBRARY } from '../../data/ai/library';
 import { AI_LESSONS } from '../../data/ai/lessons';
 import { AI_SOURCES } from '../../data/ai/sources';
 import type { AiLesson, AiLevelFilter } from '../../data/ai/types';
@@ -8,6 +9,7 @@ import { useAiProgress } from '../../hooks/useAiProgress';
 import { Section } from '../ui/Section';
 import { CopyButton } from './ai/CopyPrompt';
 import { ExercisePanel } from './ai/ExercisePanel';
+import { LibraryList } from './ai/LibraryList';
 import { LevelTabs } from './ai/LevelTabs';
 import { SourcesList } from './ai/SourcesList';
 
@@ -193,6 +195,7 @@ export const AiGuidesSection: React.FC = () => {
             );
           })}
         </div>
+        <LibraryList items={AI_LIBRARY} />
         <SourcesList sources={AI_SOURCES} />
         <p className="mt-4 text-sm text-ink-muted">Tiến độ được lưu ngay trên trình duyệt này, không gửi đi đâu.</p>
       </div>

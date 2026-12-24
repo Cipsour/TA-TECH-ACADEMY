@@ -3,6 +3,7 @@ import type {
   AiLesson,
   AiLevel,
   AiLevelFilter,
+  AiLibraryItem,
   AiSource,
   ExerciseRecord,
   LessonProgress,
@@ -151,6 +152,25 @@ export function validateCatalog(lessons: readonly AiLesson[], sources: readonly 
       }
       if (maxScore(e.rubric) <= 0) errs.push(`${ex}: điểm tối đa phải > 0`);
     }
+  }
+  return errs;
+}
+
+const LIBRARY_ID = /^[a-z0-9-]+$/;
+const ARTICLE_URL = /^https:\/\/ai5phut\.com\/blog\/[a-z0-9-]+$/;
+const VIDEO_URL = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
+
+/** Kiểm tra thư viện xem thêm: id và link không trùng, link đúng dạng, giới thiệu ngắn. */
+export function validateLibrary(items: readonly AiLibraryItem[]): string[] {
+  const errs: string[] = [];
+  for (const d of dup(items.map((i) => i.id))) errs.push(`Thư viện trùng id: ${d}`);
+  for (const d of dup(items.flatMap((i) => [i.articleUrl, i.videoUrl]).filter((u): u is string => !!u))) errs.push(`Thư viện trùng link: ${d}`);
+  for (const i of items) {
+    if (!LIBRARY_ID.test(i.id)) errs.push(`Thư viện ${i.id}: id sai định dạng`);
+    if (!i.articleUrl && !i.videoUrl) errs.push(`Thư viện ${i.id}: cần ít nhất 1 link`);
+    if (i.articleUrl && !ARTICLE_URL.test(i.articleUrl)) errs.push(`Thư viện ${i.id}: link bài viết sai dạng`);
+    if (i.videoUrl && !VIDEO_URL.test(i.videoUrl)) errs.push(`Thư viện ${i.id}: link video sai dạng`);
+    if (i.title.trim() === '' || i.summary.trim() === '' || i.summary.length > 120) errs.push(`Thư viện ${i.id}: tiêu đề rỗng, hoặc giới thiệu rỗng/quá 120 ký tự`);
   }
   return errs;
 }
