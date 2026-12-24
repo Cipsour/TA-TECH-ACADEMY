@@ -43,6 +43,12 @@ export const AI_LIBRARY_META: PageMeta = {
     '48 bài ngắn dạy cách hỏi AI, kiểm chứng câu trả lời, giữ dữ liệu riêng tư và làm dự án. Mỗi bài có tình huống, câu hỏi, bài tập và lời giải, học miễn phí.',
   path: PATHS.aiLibrary,
 };
+export const PRACTICE_META: PageMeta = {
+  title: `Học thử miễn phí: Python, thuật toán HSG, MOS | ${SITE_NAME}`,
+  description:
+    'Bài học thử tương tác chạy ngay trên trình duyệt: viết code Python có chấm tự động, luyện tư duy thuật toán HSG, thực hành MOS và IC3. Không cần tài khoản.',
+  path: PATHS.practice,
+};
 export const PARENT_META: PageMeta = { title: `Phụ huynh xem kết quả học | ${SITE_NAME}`, description: 'Nhập mã thầy gửi để xem điểm danh, bài tập và nhận xét của con.', path: null };
 export const NOT_FOUND_META: PageMeta = {
   title: `Không tìm thấy trang | ${SITE_NAME}`,
@@ -63,6 +69,12 @@ export const aiLessonMeta = (l: LessonInfo): PageMeta => ({
   title: `${l.title} | Học cùng AI`,
   description: `${l.hook} Bài ${l.id} trong bộ Học cùng AI: tình huống, bài tập và lời giải của thầy, miễn phí.`,
   path: PATHS.aiLesson(l.id),
+});
+
+export const practiceLessonMeta = (l: { id: string; title: string; goal: string }): PageMeta => ({
+  title: `${l.title} | Học thử ${SITE_NAME}`,
+  description: `${l.goal} Bài học thử miễn phí, làm ngay trên trình duyệt.`,
+  path: PATHS.practiceLesson(l.id),
 });
 
 /** '2026-12-23' → '23/12/2026' */

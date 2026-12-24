@@ -9,6 +9,7 @@ import { buildSitemap, escapeHtml, injectPage, jsonForScript, registerSeo, rende
 import { library } from '../../src/content/ai/library';
 import { scenes } from '../../src/content/ai/scenes';
 import { DOCS, TRACKS } from '../../src/content/learn';
+import { playableLessons } from '../../src/lib/practice';
 
 const app = express();
 let dist = '';
@@ -104,12 +105,25 @@ describe('registerSeo', () => {
     expect((await request(app).get('//evil.com/').expect(301)).headers.location).toBe('/evil.com');
   });
 
+  it('trang Học thử: bài có trình phát được dựng sẵn HTML, bài chưa mở trả 404', async () => {
+    const list = (await request(app).get('/hoc-thu').expect(200)).text;
+    expect(list).toContain('<link rel="canonical" href="https://www.tuananhtinhoc.info.vn/hoc-thu" />');
+    for (const l of playableLessons()) {
+      expect(list).toContain(`/hoc-thu/${l.id}"`);
+      const { text } = await request(app).get(`/hoc-thu/${l.id}`).expect(200);
+      expect(text.match(/<h1/g), l.id).toHaveLength(1);
+      expect(text).toContain(escapeHtml(l.title).replace(/&#39;/g, '&#x27;'));
+    }
+    await request(app).get('/hoc-thu/timduong').expect(404);
+    await request(app).get('/hoc-thu/khong-co').expect(404);
+  });
+
   it('robots và sitemap', async () => {
     const robots = (await request(app).get('/robots.txt').expect(200)).text;
     for (const p of ['/hoc-vien', '/quan-tri', '/api']) expect(robots).toContain(`Disallow: ${p}`);
     const xml = (await request(app).get('/sitemap.xml').expect(200)).text;
     expect(xml).toBe(buildSitemap());
-    expect(xml.match(/<url>/g)).toHaveLength(5 + TRACKS.length + DOCS.length + 48);
+    expect(xml.match(/<url>/g)).toHaveLength(6 + TRACKS.length + DOCS.length + 48 + playableLessons().length);
     expect(xml).not.toMatch(/hoc-vien|quan-tri|phu-huynh/);
   });
 

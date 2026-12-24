@@ -17,6 +17,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { section: 'lich-khai-giang', label: 'Lịch khai giảng' },
   { href: PATHS.tracks, pages: ['tracks', 'track'], label: 'Lộ trình' },
   { href: PATHS.docs, pages: ['docs', 'doc'], label: 'Tài liệu miễn phí' },
+  { href: PATHS.practice, pages: ['practice', 'practice-lesson'], label: 'Học thử' },
   { href: PATHS.learnOnline, pages: ['learn-online'], label: 'Học online' },
 ];
 const SECTION_IDS: readonly string[] = NAV_ITEMS.flatMap((n) => ('section' in n ? [n.section] : []));

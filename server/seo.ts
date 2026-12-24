@@ -16,6 +16,9 @@ import { TEACHER } from '../src/data/teacher';
 import { AiLessonPage } from '../src/components/ai/AiLessonPage';
 import { AiLibraryPage } from '../src/components/ai/AiLibraryPage';
 import { ParentPage } from '../src/components/lms/ParentPage';
+import { PracticePage } from '../src/components/practice/PracticePage';
+import { PracticeLessonPage } from '../src/components/practice/PracticeLessonPage';
+import { playableLessons, practiceLessonById } from '../src/lib/practice';
 import { buildFaqs } from '../src/components/home/FaqSection';
 import { HomePage } from '../src/components/home/HomePage';
 import { PublicShell } from '../src/components/layout/PublicShell';
@@ -28,7 +31,7 @@ import { TrackPage } from '../src/components/learn/TrackPage';
 import { TracksPage } from '../src/components/learn/TracksPage';
 import { MarkdownBase, extractToc } from '../src/components/learn/markdownParts';
 import {
-  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
+  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
   aiLessonMeta, docMeta, trackMeta, type PageMeta,
 } from '../src/components/learn/meta';
 import { PATHS, parseRoute, type Route } from '../src/lib/router';
@@ -193,6 +196,27 @@ async function buildPage(route: Route, contentDir: string): Promise<Page> {
         body: shell('ai-lesson', h(AiLessonPage, { slug: route.slug })),
       };
     }
+    case 'practice':
+      return {
+        status: 200, meta: PRACTICE_META,
+        jsonLd: [breadcrumb([{ name: 'Học thử', path: PATHS.practice }]), itemList(playableLessons().map((l) => ({ name: l.title, path: PATHS.practiceLesson(l.id) })))],
+        body: shell('practice', h(PracticePage)),
+      };
+    case 'practice-lesson': {
+      const l = practiceLessonById(route.slug);
+      if (!l) return notFound();
+      return {
+        status: 200, meta: practiceLessonMeta(l),
+        jsonLd: [
+          {
+            '@type': 'LearningResource', name: l.title, description: l.goal, url: SITE_URL + PATHS.practiceLesson(l.id), inLanguage: 'vi',
+            learningResourceType: 'Bài thực hành', interactivityType: 'active', isAccessibleForFree: true, author: TEACHER_LD, publisher: ORG_REF, image: `${SITE_URL}/og.png`,
+          },
+          breadcrumb([{ name: 'Học thử', path: PATHS.practice }, { name: l.title, path: PATHS.practiceLesson(l.id) }]),
+        ],
+        body: shell('practice-lesson', h(PracticeLessonPage, { slug: route.slug })),
+      };
+    }
     case 'parent': return { status: 200, meta: PARENT_META, jsonLd: [], body: shell('parent', h(ParentPage)) };
     case 'student': return { status: 200, meta: STUDENT_META, jsonLd: [], body: '' };
     case 'staff': return { status: 200, meta: STAFF_META, jsonLd: [], body: '' };
@@ -244,6 +268,8 @@ export function buildSitemap(): string {
     { path: PATHS.learnOnline },
     { path: PATHS.aiLibrary },
     ...library.map((l) => ({ path: PATHS.aiLesson(l.id) })),
+    { path: PATHS.practice },
+    ...playableLessons().map((l) => ({ path: PATHS.practiceLesson(l.id) })),
   ];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

@@ -8,6 +8,55 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Đợt 3: trình chạy Python và trang Học thử `/hoc-thu` (2/12 bài tương tác)
+
+- **Đợt 2 không cần làm:** v2 đã có đủ `AiLab` trong `src/components/ai/AiModels.tsx`, gồm model cho bài 1, 15, 17, 18, 23, 30, 48.
+- **Số bài:** bản Codex có **12 bài tương tác**, không phải 18. Chia theo loại: python ×2 (`python`, `vnoj`), graph-path ×1 (`timduong`), binary-search ×1 (`hsg`), subtask ×1 (`ioi`), mos-excel ×1 (`excel`), practice-quiz ×6 (`word`, `powerpoint`, `spark`, `gs6`, `scratch`, `dulieu`). Ngoài ra Góc khám phá Codex còn có game Scratch `phithuyen`.
+- **Đã làm (commit và push lên `claude/keen-sagan-8yqthf`):**
+  - `src/lib/pythonRunner.ts`: trình thông dịch Python viết tay, không dùng eval, chạy được dưới CSP. Chép nguyên từ Codex `38c3669:src/utils/pythonRunner.ts`, pass strict.
+  - `src/content/practice/lessons.ts`: dữ liệu đủ 12 bài.
+    - `recommendedProgramId` đổi thành `trackSlug`, trỏ tới lộ trình v2: `lap-trinh-thcs`, `hsg-tin-hoc`, `mos`, `ic3-spark`.
+    - Link `/kham-pha?try=` đổi thành `/hoc-thu/<id>`.
+    - Bỏ `phithuyen` khỏi cụm.
+  - `src/lib/practice.ts`:
+    - `PLAYABLE_KINDS` liệt kê loại bài đã có trình phát; bài chưa có trình phát trả 404 và không vào sitemap.
+    - Đợt sau chỉ cần thêm trình phát và thêm loại bài vào set này.
+  - `src/lib/practiceProgress.ts`: lưu tiến độ vào localStorage key `ta_practice_done_v1`.
+  - `src/components/practice/`:
+    - `PracticePage` (danh sách theo cụm).
+    - `PracticeLessonPage` (dispatcher theo `kind`).
+    - `PythonPlayer`: dùng lại `CodeEditor` của LMS, chấm theo test, chạy thử 1 lần, gợi ý từng bước, lời giải mẫu.
+    - `parts.tsx`: `HintDrawer`; `Completion` gồm nút bài tiếp, lộ trình phù hợp và tư vấn qua `openLeadForm`, source `hoc-thu:<id>`.
+  - Route `/hoc-thu` và `/hoc-thu/:id`:
+    - `src/lib/router.ts`, `App.tsx`.
+    - `server/seo.ts`: dựng sẵn HTML, JSON-LD `LearningResource`, sitemap.
+    - `meta.ts`: `PRACTICE_META`, `practiceLessonMeta`.
+    - Menu header thêm mục "Học thử", footer thêm "Học thử miễn phí".
+    - Trang bài ẩn nút Zalo nổi vì nút che kết quả chấm trên mobile.
+  - Test:
+    - `src/lib/__tests__/practice.test.ts` (16 test, gồm phần chuyển từ `tests/python-runner.test.mjs` của Codex).
+    - Thêm test SSR `/hoc-thu` trong `server/__tests__/seo.test.ts`.
+    - Sửa số đếm sitemap và menu (6 mục) trong test cũ.
+- **Bỏ phần của Codex:** `trackTrialEvent` (thống kê học thử, để đợt 5), thẻ chia sẻ `ChallengeShareCard` (đợt 6), chế độ nộp bài vào LMS từ bài tương tác (chưa cần).
+- **Kiểm tra:**
+  - lint 0, lint:strict 0, Vitest 26 tệp 292/292, check-content chạy, build 2.141 module.
+  - Playwright với server production:
+    - iPhone 13: làm bài python, code khung 1/3, lời giải 3/3, hiện khối hoàn thành, lưu `["python"]`, sang `vnoj` (khung 2/3, đúng bẫy số âm).
+    - Không tràn ngang.
+    - Desktop 1024/1366, nền sáng và nền tối.
+    - Không có lỗi console.
+- **Đợt tiếp theo:**
+
+  | Đợt | Việc | Trạng thái |
+  |---|---|---|
+  | 1 | Gộp cây PR #5 | ✅ |
+  | 2 | AiLab | ✅ v2 đã có sẵn |
+  | 3 | Trình chạy Python + 2 bài Python | ✅ 2/12 bài |
+  | 4 | HSG: `timduong` (graph-path), `hsg` (binary-search), `ioi` (subtask) — chép `GraphPathPlayer`, `BinarySearchPlayer`, `SubtaskPlayer` từ `38c3669:src/components/InteractiveLessonPlayer.tsx` dòng 406–741 | Chưa làm |
+  | 5 | MOS/IC3/Scratch/dữ liệu: `excel` (mos-excel, có tải XML mẫu) + 6 bài practice-quiz (dòng 742–1140) | Chưa làm |
+  | 6 | Thẻ chia sẻ PNG + QR, giấy chứng nhận (`ChallengeShareCard`, `certificateCard.ts`, `qrMatrix.ts`) | Chưa làm |
+  | 7 | Game `phithuyen`, thống kê học thử, trợ lý tại máy (hỏi người dùng) | Chưa làm |
+
 ## 24/12/2026 — Chuyển nền sang v2 (PR #5); đợt 1: gộp cây PR #5
 
 - **Quyết định của người dùng (24/12):** chọn v2 / PR #5 làm kiến trúc nền duy nhất, không dùng Codex nữa. Lý do: PR #5 đã có 48 bài Học cùng AI, animation, test 12 câu, LMS, 13 lộ trình, ~45 tài liệu, Game 2D, tra cứu phụ huynh. Nếu tiếp tục chuyển hai chiều thì công sức bị lặp.
