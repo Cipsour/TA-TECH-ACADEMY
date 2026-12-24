@@ -4,6 +4,7 @@
 - Tra cứu: 24/12/2026. Cột "Web" = đã đưa vào `src/data/ai/library.ts`.
 - **Bản quyền:** điều khoản mục 6 của ai5phut.com cấm đăng lại, phát tán nội dung. Chỉ dẫn link và viết lại bằng lời riêng, không chép prompt. Muốn dùng nhiều hơn thì xin phép tác giả.
 - **Mức độ đã đọc:** đọc phần lớn nội dung 7 bài blog dùng làm bài học; các bài còn lại chỉ đọc tiêu đề, mô tả, tóm tắt. Video: có mô tả của 15 video mới nhất; các video khác không có bài blog đi kèm và toàn bộ Shorts còn lại chỉ có tiêu đề, vì YouTube chặn tải phụ đề hàng loạt. **Không** kết luận gì về nội dung các mục này khi chưa xem.
+- **Loạt Local AI (24/12/2026):** đã đọc phụ đề tự động của video mở đầu và Tập 1. Tập 2–6 chỉ dựa vào lời tác giả nói trước trong hai video đó, chưa xem nội dung thật.
 - Ý đã chuyển thành bài học: `ai-dam-noi-khong`, `hoi-tren-tai-lieu`, `dua-bai-mau`, `ghi-lai-dieu-da-chot`, `chatbot-tu-dong-hoa-agent`, `ai-chay-tren-may`, bài tập `s04-bo-de-rieng`.
 
 ## Bài blog (60)

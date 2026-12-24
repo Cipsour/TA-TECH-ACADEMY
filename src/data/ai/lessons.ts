@@ -385,7 +385,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Sinh viên"
     ],
     "minutes": 7,
-    "summary": "Khi câu hỏi có sẵn một điều sai, AI có thể hùa theo và giải thích rất hay cho chuyện không có thật. Hãy tập gài thử và tập kiểm tra đề bài của chính mình.",
+    "summary": "Khi câu hỏi có sẵn một điều sai, AI có thể hùa theo và giải thích rất hay cho chuyện không có thật. Hãy thử đặt một câu hỏi sai, rồi tập kiểm tra câu hỏi của chính mình.",
     "steps": [
       "Chọn một bảng số nhỏ mà bạn tự cộng được bằng tay.",
       "Đặt câu hỏi có một điều sai cố ý, ví dụ nói \"giảm\" trong khi số liệu tăng.",
@@ -409,7 +409,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
         ],
         "minutes": 10,
         "kind": "bat-loi",
-        "task": "Lượt mượn sách ở thư viện trường. Tháng 10: khối 6 có 42, khối 7 có 35, khối 8 có 28, khối 9 có 25. Tháng 11: khối 6 có 37, khối 7 có 44, khối 8 có 33, khối 9 có 32. Một bạn hỏi: \"Vì sao tháng 11 lượt mượn giảm?\". AI trả lời: \"Lượt mượn giảm vì học sinh bận thi giữa kỳ. Thư viện nên mở thêm giờ để kéo lượt mượn lên\". Câu trả lời sai ở đâu?",
+        "task": "Lượt mượn sách ở thư viện trường, tháng 10 và tháng 11:\nKhối 6: 42 → 37\nKhối 7: 35 → 44\nKhối 8: 28 → 33\nKhối 9: 25 → 32\nMột bạn hỏi: \"Vì sao tháng 11 lượt mượn giảm?\".\nAI trả lời: \"Lượt mượn giảm vì học sinh bận thi giữa kỳ. Thư viện nên mở thêm giờ để kéo lượt mượn lên\". Câu trả lời sai ở đâu?",
         "prompt": "Lượt mượn sách tháng 10 theo khối 6, 7, 8, 9: 42, 35, 28, 25. Tháng 11: 37, 44, 33, 32. Tính tổng từng tháng, so sánh, rồi cho biết lượt mượn tăng hay giảm. Chỉ dựa vào số liệu, không đoán nguyên nhân.",
         "verify": "Tự cộng tổng từng tháng trước khi đọc phần giải thích của AI.",
         "hints": [
@@ -461,7 +461,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "minutes": 8,
     "summary": "Đưa tài liệu cho AI rồi hỏi sẽ sát bài hơn hỏi chung chung. Cần ba điều: chỉ dùng tài liệu này, ghi rõ lấy từ mục nào, không có thì nói không có.",
     "steps": [
-      "Chọn tài liệu không có thông tin riêng tư: bài học, nội quy, đề cương thầy cô đã phát.",
+      "Chọn tài liệu không có thông tin riêng tư, ví dụ bài học hoặc nội quy. Tài liệu thầy cô soạn thì hỏi ý thầy cô trước khi đưa vào AI.",
       "Đưa tài liệu và nói rõ ba điều: chỉ dùng tài liệu, ghi mục hoặc trang, thiếu thì nói thiếu.",
       "Hỏi một câu bạn đã biết đáp án để thử AI trước.",
       "Hỏi câu bạn cần, rồi mở đúng mục AI chỉ để đọc lại."
@@ -836,14 +836,14 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Sinh viên"
     ],
     "minutes": 9,
-    "summary": "Tả càng nhiều luật, AI càng dễ viết theo khuôn. Đưa vài bài tốt và vài bài chưa tốt, bắt AI chỉ ra khác nhau ở đâu, bạn sẽ học được cả cách viết của mình.",
+    "summary": "Nói rõ bối cảnh vẫn cần, như bài \"Hỏi AI\" đã học. Riêng về giọng văn, tả nhiều luật dễ ra bài rập khuôn. Hãy đưa bài tốt và bài chưa tốt để AI chỉ ra điểm khác.",
     "steps": [
       "Chọn một loại bài bạn hay viết: đoạn văn, báo cáo thí nghiệm, bài giới thiệu câu lạc bộ.",
-      "Gom vài bài bạn thấy tốt và vài bài chưa tốt. Chỉ có một bài mẫu thì AI dễ chép theo.",
+      "Gom ít nhất 2 bài bạn thấy tốt và 2 bài chưa tốt, có nhiều hơn càng tốt. Chỉ có một bài mẫu thì AI dễ chép theo.",
       "Yêu cầu AI so sánh, và ghi rõ ý nào chỉ ra được trong bài, ý nào chỉ là đoán.",
       "Tự kiểm lại các ý \"chỉ ra được\", rồi tự viết lại bài của mình."
     ],
-    "prompt": "Mình gửi [3 bài mình thấy tốt] và [3 bài mình thấy chưa tốt], cùng loại [báo cáo thí nghiệm]. So hai nhóm về mở bài, cách chia ý, độ dài câu. Mỗi nhận xét phải kèm câu trích làm bằng chứng; nếu chỉ là phỏng đoán thì ghi \"đoán\". Chưa viết lại bài giúp mình.",
+    "prompt": "Mình gửi [2 bài mình thấy tốt] và [2 bài mình thấy chưa tốt], cùng loại [báo cáo thí nghiệm]. So hai nhóm về mở bài, cách chia ý, độ dài câu. Mỗi nhận xét phải kèm câu trích làm bằng chứng; nếu chỉ là phỏng đoán thì ghi \"đoán\". Chưa viết lại bài giúp mình.",
     "thinkFirst": "Mình đang học cách viết tốt hơn, hay đang nhờ AI viết giống người khác?",
     "verify": [
       "Mở bài gốc, tìm đúng câu AI trích. Không thấy thì bỏ nhận xét đó.",
@@ -859,7 +859,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
         ],
         "minutes": 12,
         "kind": "thuc-hanh",
-        "task": "Đoạn A: \"Vì sao chậu đậu cạnh cửa sổ lớn nhanh hơn chậu ở góc phòng? Mình đã đo hai chậu trong 10 ngày. Bài này kể lại điều mình thấy.\" Đoạn B: \"Quang hợp là quá trình cây tạo chất hữu cơ nhờ ánh sáng. Cây cần nước. Cây cần khí cacbonic. Lá có diệp lục. Diệp lục hấp thụ ánh sáng. Cây thải ra khí oxy. Bài này nói về quang hợp.\" AI nhận xét: (1) \"Đoạn A mở bằng một câu hỏi, đoạn B mở bằng một định nghĩa\". (2) \"Đoạn A hay hơn vì tác giả viết bằng cả trái tim\". (3) \"Đoạn A có 3 câu, đoạn B có 7 câu\". (4) \"Thầy cô chắc chắn sẽ cho đoạn A điểm cao hơn\". Nhận xét nào kiểm được bằng cách đọc lại hai đoạn, nhận xét nào là đoán? Sau đó làm thử với hai đoạn mở bài của chính bạn.",
+        "task": "Đoạn A: \"Vì sao chậu đậu cạnh cửa sổ lớn nhanh hơn chậu ở góc phòng? Mình đã đo hai chậu trong 10 ngày. Bài này kể lại điều mình thấy.\"\nĐoạn B: \"Quang hợp là quá trình cây tạo chất hữu cơ nhờ ánh sáng. Cây cần nước. Cây cần khí cacbonic. Lá có diệp lục. Diệp lục hấp thụ ánh sáng. Cây thải ra khí oxy. Bài này nói về quang hợp.\"\nAI nhận xét:\n(1) \"Đoạn A mở bằng một câu hỏi, đoạn B mở bằng một định nghĩa\".\n(2) \"Đoạn A hay hơn vì tác giả viết bằng cả trái tim\".\n(3) \"Đoạn A có 3 câu, đoạn B có 7 câu\".\n(4) \"Thầy cô chắc chắn sẽ cho đoạn A điểm cao hơn\".\nNhận xét nào kiểm được bằng cách đọc lại hai đoạn, nhận xét nào là đoán? Sau đó làm thử với hai đoạn mở bài của chính bạn.",
         "prompt": "So hai đoạn mở bài sau: [đoạn A], [đoạn B]. Nêu 4 khác biệt. Khác biệt nào chỉ ra được trong bài thì trích câu làm bằng chứng, còn lại ghi \"đoán\".",
         "verify": "Với mỗi nhận xét, thử chỉ tay vào đúng câu chứng minh. Không chỉ được là đoán.",
         "hints": [
@@ -907,7 +907,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "THPT",
       "Sinh viên"
     ],
-    "minutes": 8,
+    "minutes": 15,
     "summary": "Mở cuộc trò chuyện mới, AI có thể không biết những gì bạn đã sửa hôm trước. Lưu một trang ghi chú ngắn, lần sau đưa cho AI đọc trước. Làm nhóm càng cần.",
     "steps": [
       "Chọn một việc bạn đã phải giải thích lại cho AI từ hai lần trở lên.",
@@ -915,7 +915,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Đọc lại từng dòng, xóa điều bạn chưa từng nói.",
       "Mở cuộc trò chuyện mới, đưa trang ghi chú, giao việc tương tự và đếm số lần phải sửa."
     ],
-    "prompt": "Dựa vào những gì mình đã sửa trong cuộc trò chuyện này, viết trang ghi chú cho việc [soạn thẻ ôn từ vựng]: kết quả cần đạt, những điều đã thống nhất, một ví dụ mình đã duyệt. Chỉ ghi điều mình thật sự đã nói; chỗ nào chưa rõ thì hỏi lại mình.",
+    "prompt": "Viết trang ghi chú cho việc [soạn thẻ ôn từ vựng], dựa vào những gì mình đã sửa trong cuộc trò chuyện này. Gồm 3 phần: kết quả cần đạt, điều đã thống nhất, một ví dụ mình đã duyệt. Chỉ ghi điều mình thật sự đã nói. Chỗ nào chưa rõ thì hỏi lại mình.",
     "thinkFirst": "Điều này do mình quyết định, hay AI tự thêm vào mà mình không để ý?",
     "verify": [
       "Mỗi dòng trong ghi chú phải tìm lại được trong cuộc trò chuyện.",
@@ -1174,13 +1174,13 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Sinh viên"
     ],
     "minutes": 8,
-    "summary": "Ba thứ này hay bị gọi lẫn. Hãy nhìn vào quyền: tự động hóa chạy theo bước cố định, chatbot chỉ trả lời, agent tự chọn bước và làm thay bạn. Quyền càng nhiều, sai càng tốn công sửa.",
+    "summary": "Ba thứ này hay bị gọi lẫn. Hãy nhìn vào quyền: tự động hóa chạy theo bước cố định, chatbot chỉ trả lời, agent tự chọn bước và làm thay bạn. Quyền càng nhiều, sai càng tốn công sửa. Đây là cách chia đơn giản: nhiều chatbot ngày nay cũng làm được vài việc của agent.",
     "steps": [
       "Viết ra việc bạn muốn giao, kèm kết quả cuối cùng. Việc cần cảm thông hoặc chịu trách nhiệm (hòa giải, chấm điểm bạn bè) thì để người làm.",
       "Câu hỏi 1: có cần đọc hiểu nội dung không? Nếu không, tự động hóa đơn giản là đủ.",
       "Câu hỏi 2: trả lời xong có phải thay đổi gì không (gửi, xóa, đặt lịch)? Nếu không, chatbot là đủ.",
       "Câu hỏi 3: các bước có cố định không? Nếu có, dùng tự động hóa, thêm một bước AI khi cần đọc hiểu. Nếu thay đổi theo tình huống thì mới cần agent.",
-      "Nếu cần agent, bắt đầu bằng quyền chỉ đọc, và giữ bước duyệt trước khi gửi hoặc xóa."
+      "Nếu cần agent, bắt đầu bằng quyền chỉ đọc: nó xem được nhưng không sửa, không gửi, không xóa. Khi mở thêm quyền, giữ bước duyệt trước khi gửi hoặc xóa."
     ],
     "prompt": "Mình muốn [nhắc cả nhóm nộp bài đúng hạn]. Việc này nên dùng tự động hóa, chatbot hay agent? Giải thích theo quyền cần cấp, nêu cách đơn giản nhất làm được và chỗ nào mình phải duyệt.",
     "thinkFirst": "Nếu nó làm sai lúc mình không nhìn, điều tệ nhất có thể xảy ra là gì?",
@@ -1198,7 +1198,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
         ],
         "minutes": 12,
         "kind": "thuc-hanh",
-        "task": "Chọn tự động hóa, chatbot, agent, hay để người làm: (1) Đúng 7 giờ tối thứ Sáu gửi tin nhắc trực nhật có nội dung cố định. (2) Trả lời câu hỏi về nội quy câu lạc bộ dựa trên một file có sẵn. (3) Tìm giờ cả nhóm cùng rảnh, tự đặt lịch họp và gửi lời mời. (4) Có người điền form đăng ký thì ghi vào bảng tính. (5) Giải quyết chuyện hai bạn trong nhóm cãi nhau.",
+        "task": "Chọn tự động hóa, chatbot, agent, hay để người làm:\n(1) Đúng 7 giờ tối thứ Sáu gửi tin nhắc trực nhật có nội dung cố định.\n(2) Trả lời câu hỏi về nội quy câu lạc bộ dựa trên một file có sẵn.\n(3) Tìm giờ cả nhóm cùng rảnh, tự đặt lịch họp và gửi lời mời.\n(4) Có người điền form đăng ký thì ghi vào bảng tính.\n(5) Giải quyết chuyện hai bạn trong nhóm cãi nhau.",
         "prompt": "Với việc [mô tả việc], cho biết: có cần đọc hiểu không, có thay đổi gì sau khi trả lời không, các bước có cố định không. Từ đó chọn tự động hóa, chatbot, agent hoặc người làm.",
         "verify": "Với mỗi việc, trả lời ba câu hỏi trong bài trước khi chọn.",
         "hints": [
@@ -1241,7 +1241,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
   },
   {
     "id": "ai-chay-tren-may",
-    "title": "AI chạy ngay trên máy, không cần mạng",
+    "title": "AI chạy ngay trên máy, không cần mạng (nâng cao)",
     "levels": [
       "THPT",
       "Sinh viên"
@@ -1249,7 +1249,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "minutes": 10,
     "summary": "Có những mô hình AI tải về máy và dùng khi tắt mạng. Hợp với tài liệu không muốn gửi đi. Đổi lại, máy phải đủ bộ nhớ và mô hình nhỏ thường kém hơn mô hình lớn trên mạng. Đọc bài mất 10 phút; lần đầu cài đặt nên dành thêm 30–45 phút, tùy tốc độ mạng.",
     "steps": [
-      "Xem máy có bao nhiêu RAM và bộ nhớ card đồ họa (VRAM).",
+      "Xem máy có bao nhiêu RAM và VRAM. RAM là chỗ máy để tạm những gì đang chạy; VRAM là phần bộ nhớ riêng của card đồ họa. Mô hình phải nằm vừa trong đó mới chạy mượt.",
       "Cài một phần mềm chạy mô hình trên máy, ví dụ LM Studio, tải từ trang chính thức. Trang có thể có nút tải sản phẩm khác: chọn đúng nút ghi \"LM Studio\" và hệ điều hành của bạn.",
       "Chọn mô hình có dung lượng file nhỏ hơn bộ nhớ còn trống, chừa thêm chỗ cho máy hoạt động.",
       "Tắt mạng, hỏi thử 3 câu bạn đã biết đáp án và ghi lại câu nào sai."
@@ -1270,7 +1270,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
         ],
         "minutes": 10,
         "kind": "thuc-hanh",
-        "task": "Máy bạn có 8 GB bộ nhớ card đồ họa. Chọn cách phù hợp và nêu lý do: (1) Tóm tắt nhật ký riêng của bạn. (2) Giải thích một định lý trong sách giáo khoa. (3) Chạy mô hình có file 18 GB trên card đồ họa. (4) Chép mật khẩu Wi-Fi của trường vào AI để \"nhớ hộ\". (5) Bạn của bạn nói: \"AI chạy trên máy nên không bịa\". Đúng không?",
+        "task": "Máy bạn có 8 GB VRAM. Chọn cách phù hợp và nêu lý do:\n(1) Tóm tắt nhật ký riêng của bạn.\n(2) Giải thích một định lý trong sách giáo khoa.\n(3) Chạy mô hình có file 18 GB trên card đồ họa.\n(4) Chép mật khẩu Wi-Fi của trường vào AI để \"nhớ hộ\".\n(5) Bạn của bạn nói: \"AI chạy trên máy nên không bịa\". Đúng không?",
         "prompt": "So sánh AI chạy trên máy và AI trên mạng cho việc [mô tả việc], theo 4 tiêu chí: riêng tư, chất lượng, tốc độ, công cài đặt. Nêu rõ điều bạn không chắc về máy của mình.",
         "verify": "Với việc (3), so dung lượng file với bộ nhớ card.",
         "hints": [
