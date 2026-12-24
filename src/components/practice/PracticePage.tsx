@@ -7,6 +7,8 @@ import { usePage } from '../learn/head';
 import { PRACTICE_META } from '../learn/meta';
 import { Breadcrumb, Container, CtaPanel, H2, PageTitle } from '../learn/PageParts';
 import { Link } from '../ui/Link';
+import { SHARE_COPY } from '../../content/share';
+import { ShareResult } from '../share/ShareResult';
 
 export const PracticePage: React.FC = () => {
   usePage(PRACTICE_META);
@@ -48,6 +50,23 @@ export const PracticePage: React.FC = () => {
               </li>
             ))}
           </ul>
+          {c.lessons.every((l) => done.includes(l.id)) && (
+            <div className="mt-5">
+              <ShareResult
+                slug={`cum-${c.id}`}
+                shareText={`Em vừa hoàn thành ${c.title} tại ${SHARE_COPY.brand}. Học thử miễn phí tại:`}
+                input={{
+                  variant: 'certificate',
+                  eyebrow: `${c.lessons.length} BÀI HỌC THỬ TƯƠNG TÁC`,
+                  title: c.title,
+                  resultLine: `Hoàn thành ${c.lessons.length}/${c.lessons.length} bài`,
+                  noteLine: `Lộ trình gợi ý: ${c.programLabel}`,
+                  sharePath: PATHS.practice,
+                  qrCaption: SHARE_COPY.qrCluster,
+                }}
+              />
+            </div>
+          )}
         </section>
       ))}
       <div className="mt-12">

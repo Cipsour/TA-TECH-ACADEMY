@@ -24,6 +24,8 @@ import { Modal } from './ui/Modal';
 import { buttonClass } from './ui/Button';
 import { ChallengeVisual } from './placement/ChallengeVisual';
 import { ProfileCard } from './placement/ProfileCard';
+import { ShareResult } from './share/ShareResult';
+import { SHARE_COPY } from '../content/share';
 
 const PROFILE_ICON: Record<ProfileQuestion['icon'], LucideIcon> = {
   grade: GraduationCap,
@@ -249,6 +251,20 @@ const TestResult: React.FC<TestResultProps> = ({ result, onRequestCallback, onRe
       </div>
 
       {offering && <FeeBlock offering={offering} compact />}
+
+      <ShareResult
+        slug={`test-${placement.gradeGroup}`}
+        shareText={`Kết quả test Tin học 4 phút tại ${SHARE_COPY.brand}. Làm thử tại:`}
+        input={{
+          variant: 'card',
+          eyebrow: SHARE_COPY.testEyebrow,
+          title: `Cấp độ: ${tierFor(correctCount)}`,
+          resultLine: `${correctCount}/${CHALLENGE_COUNT} thử thách làm đúng`,
+          noteLine: summary,
+          sharePath: '/?test=qr',
+          qrCaption: SHARE_COPY.qrTest,
+        }}
+      />
 
       <button type="button" onClick={onRetry} className="w-full min-h-11 text-center text-ink-muted hover:text-ink underline cursor-pointer">
         Làm lại test

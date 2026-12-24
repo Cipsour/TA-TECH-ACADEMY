@@ -8,6 +8,48 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Đợt 6: ảnh kết quả PNG có mã QR và giấy chứng nhận (CHỈ commit tại máy, CHƯA push)
+
+- **Yêu cầu của thầy:** làm và kiểm thử trên nhánh riêng; giữ nguyên tiếng Việt không dấu trong các tệp tải về; không merge, không push vào nhánh triển khai, không deploy trong lúc đang đối chiếu GitHub; **chưa push nhánh nào**.
+- **Nhánh:** `claude/dot-6-chia-se-ket-qua`, tạo tại máy từ `claude/keen-sagan-8yqthf` (`e664138`). Chỉ có commit tại máy, chưa có trên GitHub. Nếu phiên sau không thấy nhánh này thì container cũ đã bị thu hồi và phải làm lại theo mục này.
+- **Đã làm:**
+  - `src/lib/qrMatrix.ts`:
+    - Chép bộ tạo QR từ Codex `38c3669:src/utils/qrMatrix.ts`: chuẩn ISO 18004, byte mode, mức L, phiên bản 1–6, tối đa 134 byte.
+    - Đã đọc thử bằng jsQR 1.4.0 (chỉ cài trong scratchpad, không vào `package.json`): giải đúng 175/175 chuỗi có độ dài 1–134 byte, kể cả tiếng Việt có dấu.
+  - `src/lib/shareCard.ts` (logic thuần):
+    - `sanitizeName`: chuẩn hóa NFC, bỏ ký tự điều khiển và vô hình, tối đa 40 ký tự.
+    - `shareUrl`: chỉ cho link trong site; đường dẫn lạ, bắt đầu bằng `//` hoặc quá 134 byte thì về trang chủ.
+    - `imageFilename`: tên tệp không dấu.
+    - `formatIssueDate`: ngày theo giờ Việt Nam.
+    - `wrapLines`: ngắt dòng, thêm "…" khi tràn.
+  - `src/lib/shareCardCanvas.ts`:
+    - Vẽ PNG: thẻ 1200×630 (tỉ lệ ảnh xem trước của Zalo/Facebook) và giấy chứng nhận 1600×1131 (A4 ngang).
+    - Màu giao diện sáng của v2; font Fraunces và Be Vietnam Pro, chờ font tải tối đa 2 giây.
+    - Tách thành tệp JS riêng 8,4 KB, chỉ nạp khi bấm tạo ảnh.
+  - `src/components/share/ShareResult.tsx`:
+    - Ô tên (không bắt buộc, chỉ dùng để vẽ trên máy, không gửi đi).
+    - Nút "Tải ảnh PNG"; nút "Gửi ảnh qua Zalo, Facebook…" chỉ hiện khi máy hỗ trợ `navigator.canShare({files})`; nút "Chép link mời bạn" (chép không được thì hiện link để chép tay).
+    - Có ảnh xem trước. Chữ giao diện nằm ở `src/content/share.ts`.
+  - Gắn vào 3 chỗ:
+    - (1) Khối hoàn thành của 12 bài `/hoc-thu`: thẻ kết quả, QR mở lại bài đó. Nếu vừa xong trọn cụm thì có link "nhận giấy chứng nhận".
+    - (2) Trang `/hoc-thu`: giấy chứng nhận cho từng cụm đã xong trọn (cấp theo tiến độ lưu trên trình duyệt).
+    - (3) Kết quả test đầu vào: thẻ ghi cấp độ, số thử thách đúng, gợi ý khóa; QR mở `/?test=qr`.
+  - `HomePage`: link `/?test=<nguồn>` tự mở bài test (nguồn analytics `link_qr`), sau đó xóa tham số khỏi thanh địa chỉ.
+  - `src/lib/download.ts` thêm `downloadBlob`.
+  - Test:
+    - `src/lib/__tests__/share-card.test.ts` (9 test).
+    - `src/components/__tests__/ShareResult.test.tsx` (7 test, bộ vẽ canvas được thay bằng bản giả).
+- **Không đổi:** nội dung tệp `.txt`/`.csv` tải về vẫn là tiếng Việt không dấu, chờ thầy quyết.
+- **Kiểm tra:**
+  - lint 0, lint:strict 0, Vitest 29 tệp 325/325, check-content OK, build 2.150 module.
+  - Playwright với server production trên iPhone 13: tạo 3 ảnh thật và đọc QR trên chính ảnh bằng jsQR.
+    - `ta-tech-ket-qua-python.png` 1200×630 → `/hoc-thu/python`.
+    - `ta-tech-chung-nhan-cum-hsg.png` 1600×1131 → `/hoc-thu`.
+    - `ta-tech-ket-qua-test-primary.png` → `/?test=qr`.
+  - `/?test=qr` mở bài test và xóa tham số. Không có lỗi console.
+- **Chờ thầy quyết:** xem phần "Điểm cần thầy quyết" trong tin nhắn đợt 6: tên gọi "Giấy chứng nhận", tên học sinh trên ảnh, số Zalo trên ảnh, link QR, chữ có dấu trong tệp tải về, lúc push/merge.
+- **Còn lại:** đợt 7 (game `phithuyen`, thống kê học thử, trợ lý tại máy). Push nhánh này khi thầy cho phép.
+
 ## 24/12/2026 — Đợt 5: MOS Excel + 6 bài trắc nghiệm thực hành, `/hoc-thu` đủ 12/12 bài
 
 - **Đã làm (commit và push lên `claude/keen-sagan-8yqthf`):**

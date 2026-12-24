@@ -40,4 +40,5 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 - PR 4: 48 bài Học cùng AI (`/hoc-cung-ai`), bài "Nghề nào khó bị AI thay thế?" (`/tai-lieu/ai-nghe-nao-kho-bi-thay-the`), tra cứu cho phụ huynh (`/phu-huynh`, viết lại theo LMS mới, chỉ cần mã thầy cấp).
 - PR 1: bài làm game 2D từ tranh vẽ tay (`/tai-lieu/godot-game-2d-tu-tranh-ve-tay`).
 - Đã chuyển từ PR 4 (24/12): trình chạy Python trong trình duyệt + trang `/hoc-thu` (đủ 12/12 bài tương tác: Python, HSG, MOS, IC3, Scratch, dữ liệu).
-- Chưa chuyển từ PR 4: thẻ chia sẻ PNG + QR, game Phi thuyền, giấy chứng nhận PDF, thống kê học thử, trợ lý AI chạy tại máy, lưu trữ SQLite. 43 kịch bản video đã có sẵn trên `main`.
+- Đợt 6 (nhánh `claude/dot-6-chia-se-ket-qua`, chưa push): ảnh kết quả PNG + QR và giấy chứng nhận cụm (PNG A4 ngang).
+- Chưa chuyển từ PR 4: game Phi thuyền, thống kê học thử, trợ lý AI chạy tại máy, lưu trữ SQLite. 43 kịch bản video đã có sẵn trên `main`.

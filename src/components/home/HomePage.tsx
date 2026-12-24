@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSiteActions } from '../../context/SiteActions';
 import { usePage } from '../learn/head';
 import { HOME_META } from '../learn/meta';
 import { StudentProjects } from '../StudentProjects';
@@ -47,8 +48,23 @@ const LazyTeaser: React.FC = () => {
 };
 
 /** `teaser`: máy chủ đưa sẵn khối đã dựng để HTML tĩnh có đủ link. */
+/** Link "/?test=qr" (mã QR trên ảnh kết quả test) mở ngay bài test rồi bỏ tham số khỏi thanh địa chỉ. */
+function useTestDeepLink(): void {
+  const { startTest } = useSiteActions();
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const source = params.get('test');
+    if (source === null) return;
+    startTest(/^[a-z0-9_-]{1,20}$/.test(source) ? `link_${source}` : 'link');
+    params.delete('test');
+    const rest = params.toString();
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+  }, [startTest]);
+}
+
 export const HomePage: React.FC<{ teaser?: React.ReactNode }> = ({ teaser }) => {
   usePage(HOME_META);
+  useTestDeepLink();
   return (
     <>
       <HeroSection />
