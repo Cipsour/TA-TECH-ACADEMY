@@ -6,6 +6,15 @@ import { PATHS } from '../../lib/router';
 import { Button, buttonClass } from '../ui/Button';
 import { Link } from '../ui/Link';
 
+/** Hiện chữ có đoạn `code` (dấu backtick trong dữ liệu bài) thành <code>. */
+export const RichText: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {text.split(/`([^`]+)`/).map((part, i) =>
+      i % 2 === 1 ? <code key={i} className="rounded bg-paper-sunken px-1.5 py-0.5 font-mono text-[0.92em] text-ink">{part}</code> : part,
+    )}
+  </>
+);
+
 export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <section className={`grid gap-4 rounded-[20px] border border-rule bg-card p-5 sm:p-6 ${className}`}>{children}</section>
 );
@@ -43,7 +52,7 @@ export const HintDrawer: React.FC<{ hints: readonly string[]; solutionCode?: str
       {revealed > 0 && (
         <ol className="grid list-decimal gap-2 pl-6 text-ink-soft">
           {hints.slice(0, revealed).map((h) => (
-            <li key={h}>{h}</li>
+            <li key={h}><RichText text={h} /></li>
           ))}
         </ol>
       )}

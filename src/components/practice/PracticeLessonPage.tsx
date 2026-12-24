@@ -10,11 +10,15 @@ import { NotFoundPage } from '../learn/NotFoundPage';
 import { Breadcrumb, Container, PageTitle } from '../learn/PageParts';
 import { buttonClass } from '../ui/Button';
 import { Link } from '../ui/Link';
+import { BinarySearchPlayer, GraphPathPlayer, SubtaskPlayer } from './HsgPlayers';
 import { PythonPlayer } from './PythonPlayer';
 
 const Player: React.FC<{ lesson: InteractiveLesson; completed: boolean; onComplete: () => void }> = ({ lesson, completed, onComplete }) => {
   switch (lesson.kind) {
     case 'python': return <PythonPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
+    case 'graph-path': return <GraphPathPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
+    case 'binary-search': return <BinarySearchPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
+    case 'subtask': return <SubtaskPlayer lesson={lesson} completed={completed} onComplete={onComplete} />;
     default: return null;
   }
 };

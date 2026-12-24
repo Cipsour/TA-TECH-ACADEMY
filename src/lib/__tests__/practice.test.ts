@@ -3,6 +3,7 @@ import { INTERACTIVE_LESSONS, INTERACTIVE_LESSON_LIST, LESSON_CLUSTERS } from '.
 import { TRACKS } from '../../content/learn';
 import { playableClusters, playableLessons, practiceLessonById } from '../practice';
 import { parsePracticeProgress } from '../practiceProgress';
+import { initialBinaryState, isCorrectNumber, parseIntegerAnswer, pickBinary } from '../practiceLogic';
 import { normalizeOutput, runPython, runPythonTests } from '../pythonRunner';
 import { parseRoute, PATHS } from '../router';
 import { splitInputs } from '../../components/practice/PythonPlayer';
@@ -89,9 +90,9 @@ describe('bài học thử', () => {
     }
   });
 
-  it('đợt này mở 2 bài Python; bài chưa có trình phát thì không mở', () => {
-    expect(playableLessons().map((l) => l.id)).toEqual(['python', 'vnoj']);
-    expect(practiceLessonById('timduong')).toBeUndefined();
+  it('đã mở 2 bài Python + 3 bài HSG; bài chưa có trình phát thì không mở', () => {
+    expect(playableLessons().map((l) => l.id)).toEqual(['python', 'timduong', 'vnoj', 'hsg', 'ioi']);
+    expect(practiceLessonById('excel')).toBeUndefined();
     expect(practiceLessonById('toString')).toBeUndefined();
     expect(practiceLessonById('__proto__')).toBeUndefined();
     expect(playableClusters().every((c) => c.lessons.length > 0)).toBe(true);
@@ -113,5 +114,65 @@ describe('bài học thử', () => {
   it('tách input thử nhanh theo dòng', () => {
     expect(splitInputs('  ')).toEqual([]);
     expect(splitInputs('3\r\n4')).toEqual(['3', '4']);
+  });
+});
+
+describe('logic bài HSG', () => {
+  it('đáp số chỉ nhận số nguyên', () => {
+    expect(parseIntegerAnswer(' 7 ')).toBe(7);
+    expect(parseIntegerAnswer('')).toBeNull();
+    expect(parseIntegerAnswer('7km')).toBeNull();
+    expect(parseIntegerAnswer('7.0')).toBeNull();
+    expect(parseIntegerAnswer('1e1')).toBeNull();
+    expect(isCorrectNumber('0', 0)).toBe(true);
+    expect(isCorrectNumber('', 0)).toBe(false);
+  });
+
+  it('bài đường ngắn nhất: đáp án khớp độ dài cạnh', () => {
+    const l = INTERACTIVE_LESSONS.timduong;
+    if (l?.kind !== 'graph-path') throw new Error('timduong');
+    expect(l.mainAnswer).toBe(Math.min(l.edges.ab + l.edges.bc, l.edges.ac));
+    expect(l.mainQuestion).toContain(`AB = ${l.edges.ab} km`);
+  });
+
+  it('tìm kiếm nhị phân: đúng 2 bước tìm 16, bấm sai mid thì nhắc, ô đã loại thì bỏ qua', () => {
+    const l = INTERACTIVE_LESSONS.hsg;
+    if (l?.kind !== 'binary-search') throw new Error('hsg');
+    expect([...l.array].sort((a, b) => a - b)).toEqual(l.array);
+    expect(l.array).toContain(l.target);
+    let s = initialBinaryState(l.array.length);
+    expect(pickBinary(s, 0, l.array, l.target)).toEqual({ kind: 'wrong-mid', expectedMid: 3 });
+    const r1 = pickBinary(s, 3, l.array, l.target);
+    if (r1.kind !== 'step') throw new Error('bước 1');
+    expect(r1.step.outcome).toBe('right');
+    s = r1.state;
+    expect([s.low, s.high]).toEqual([4, 6]);
+    expect(pickBinary(s, 2, l.array, l.target)).toEqual({ kind: 'ignored' });
+    const r2 = pickBinary(s, 5, l.array, l.target);
+    if (r2.kind !== 'step') throw new Error('bước 2');
+    expect(r2.state.found).toBe(true);
+    expect(r2.state.steps).toHaveLength(2);
+    expect(pickBinary(r2.state, 5, l.array, l.target)).toEqual({ kind: 'ignored' });
+  });
+
+  it('tìm kiếm nhị phân: đi sang trái khi giá trị lớn hơn, mọi số trong dãy đều tìm được', () => {
+    const arr = [1, 3, 5, 7, 9, 11, 13, 15];
+    for (const target of arr) {
+      let s = initialBinaryState(arr.length);
+      for (let guard = 0; !s.found && guard < 10; guard++) {
+        const r = pickBinary(s, Math.floor((s.low + s.high) / 2), arr, target);
+        if (r.kind !== 'step') throw new Error(`kẹt khi tìm ${target}`);
+        s = r.state;
+      }
+      expect(s.found, `tìm ${target}`).toBe(true);
+      expect(s.steps.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('bài subtask có đúng 1 phương án đúng', () => {
+    const l = INTERACTIVE_LESSONS.ioi;
+    if (l?.kind !== 'subtask') throw new Error('ioi');
+    expect(l.quizOptions.filter((o) => o.correct)).toHaveLength(1);
+    expect(l.subtasks.reduce((t, st) => t + st.points, 0)).toBe(100);
   });
 });

@@ -46,12 +46,17 @@ export interface PythonInteractiveLesson extends InteractiveLessonBase {
 export interface GraphPathInteractiveLesson extends InteractiveLessonBase {
   kind: "graph-path";
   prompt: string;
+  /** Độ dài 3 cạnh tam giác A–B–C (km), dùng để vẽ hình */
+  edges: { ab: number; bc: number; ac: number };
   mainQuestion: string;
   mainAnswer: number;
   mainExplanation: string;
+  /** Hiện khi em trả lời sai câu chính */
+  mainRetryHint: string;
   bonusQuestion: string;
   bonusAnswer: number;
   bonusExplanation: string;
+  bonusRetryHint: string;
 }
 
 export interface BinarySearchInteractiveLesson extends InteractiveLessonBase {
@@ -251,12 +256,15 @@ export const INTERACTIVE_LESSONS: Record<string, InteractiveLesson> = {
     goal: "Biết so sánh tổng trọng số các đường đi và nhận ra đường thẳng chưa chắc là đường ngắn nhất.",
     summary: "Khởi động tư duy thuật toán đồ thị (nền tảng của thuật toán Dijkstra trong thi HSG).",
     prompt: "Quan sát bản đồ 3 điểm A, B, C với độ dài các cạnh cho trước và tính tuyến đường ngắn nhất từ A đến C.",
+    edges: { ab: 3, bc: 4, ac: 9 },
     mainQuestion: "Từ A đến C (AB = 3 km, BC = 4 km, AC = 9 km), quãng đường ngắn nhất dài bao nhiêu km?",
     mainAnswer: 7,
     mainExplanation: "Đi qua trung gian B dài 3 + 4 = 7 km, ngắn hơn đi thẳng A → C (9 km). Đây chính là phép cập nhật nhãn trong thuật toán Dijkstra.",
+    mainRetryHint: "Em hãy cộng AB + BC rồi so sánh với cạnh AC nhé.",
     bonusQuestion: "Thử thách nâng cao: Nếu tuyến AC được nâng cấp chỉ còn 6 km, quãng đường ngắn nhất từ A đến C bây giờ là bao nhiêu km?",
     bonusAnswer: 6,
     bonusExplanation: "Khi AC = 6 km thì đi thẳng A → C (6 km) ngắn hơn tuyến A → B → C (7 km). Thuật toán luôn so sánh min(đường thẳng, đường qua đỉnh trung gian).",
+    bonusRetryHint: "Thử so sánh lại: đi thẳng AC = 6 km với đi qua B (3 + 4 = 7 km).",
     hints: [
       "Liệt kê đủ 2 cách đi từ A đến C: đi thẳng A → C và đi qua B (A → B → C).",
       "Cộng độ dài AB + BC rồi so sánh với độ dài AC để chọn giá trị nhỏ hơn.",

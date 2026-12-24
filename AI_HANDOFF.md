@@ -8,6 +8,36 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Đợt 4: 3 bài HSG trên `/hoc-thu` (đã mở 5/12 bài tương tác)
+
+- **Đã làm (commit và push lên `claude/keen-sagan-8yqthf`):**
+  - `src/components/practice/HsgPlayers.tsx`: trình phát cho 3 bài HSG, chuyển từ Codex `38c3669:src/components/InteractiveLessonPlayer.tsx` dòng 406–741.
+    - `GraphPathPlayer` (`timduong`): SVG tam giác vẽ theo `edges`, màu theo token nên đổi đúng khi sang nền tối. Có câu chính và câu thử thách; hoàn thành khi đúng câu chính.
+    - `BinarySearchPlayer` (`hsg`): em bấm từng ô `mid`; ô ngoài đoạn bị khóa; có nhật ký các bước.
+    - `SubtaskPlayer` (`ioi`): thẻ subtask và câu chọn chiến thuật.
+  - `src/lib/practiceLogic.ts`, logic thuần:
+    - `parseIntegerAnswer`: chỉ nhận số nguyên; ô trống, "7km", "1e1" bị từ chối. Bản Codex dùng `Number("")` = 0 nên ô trống bị tính là số 0.
+    - `pickBinary`: một bước tìm kiếm nhị phân.
+  - Dữ liệu `timduong` thêm `edges`, `mainRetryHint`, `bonusRetryHint`, không còn hardcode trong component.
+  - `RichText` trong `parts.tsx`: đoạn trong dấu backtick ở đề bài, gợi ý và nhãn biến hiện thành `<code>`. Trước đây hiện nguyên dấu `` ` ``.
+  - `PLAYABLE_KINDS` thêm `graph-path`, `binary-search`, `subtask`.
+  - Test:
+    - 5 test logic và dữ liệu trong `src/lib/__tests__/practice.test.ts`.
+    - `src/components/__tests__/Practice.test.tsx` (4 test giao diện).
+    - Test SSR dùng `excel` làm bài chưa mở.
+- **Kiểm tra:**
+  - lint 0, lint:strict 0, Vitest 27 tệp 301/301, check-content OK, build 2.143 module.
+  - Playwright với server production: làm hết 3 bài trên iPhone 13 (nền sáng và tối) và desktop 1366. Đúng phản hồi sai/đúng; lưu `["timduong","hsg","ioi"]`; không tràn ngang; không lỗi console. Chạy lại 2 bài Python vẫn đúng.
+- **Còn lại:**
+
+  | Đợt | Việc | Trạng thái |
+  |---|---|---|
+  | 3 | 2 bài Python | ✅ |
+  | 4 | 3 bài HSG | ✅ (5/12 bài) |
+  | 5 | `excel` (mos-excel: tải CSV/XML mẫu, tự chấm 3 tiêu chí) + 6 bài practice-quiz (`word`, `powerpoint`, `spark`, `gs6`, `scratch`, `dulieu`): Codex `InteractiveLessonPlayer.tsx` dòng 742–1140 | Chưa làm |
+  | 6 | Thẻ chia sẻ PNG + QR, giấy chứng nhận | Chưa làm |
+  | 7 | Game `phithuyen`, thống kê học thử, trợ lý tại máy (hỏi người dùng) | Chưa làm |
+
 ## 24/12/2026 — Đợt 3: trình chạy Python và trang Học thử `/hoc-thu` (2/12 bài tương tác)
 
 - **Đợt 2 không cần làm:** v2 đã có đủ `AiLab` trong `src/components/ai/AiModels.tsx`, gồm model cho bài 1, 15, 17, 18, 23, 30, 48.

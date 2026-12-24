@@ -114,7 +114,7 @@ describe('registerSeo', () => {
       expect(text.match(/<h1/g), l.id).toHaveLength(1);
       expect(text).toContain(escapeHtml(l.title).replace(/&#39;/g, '&#x27;'));
     }
-    await request(app).get('/hoc-thu/timduong').expect(404);
+    await request(app).get('/hoc-thu/excel').expect(404);
     await request(app).get('/hoc-thu/khong-co').expect(404);
   });
 

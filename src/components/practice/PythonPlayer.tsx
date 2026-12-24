@@ -5,7 +5,7 @@ import { runPython, runPythonTests, type PythonRunResult, type PythonTestResult 
 import { CodeEditor } from '../lms/CodeEditor';
 import { INPUT } from '../lms/parts';
 import { Button } from '../ui/Button';
-import { Card, Completion, HintDrawer } from './parts';
+import { Card, Completion, HintDrawer, RichText } from './parts';
 
 /** Đầu vào thử nhanh: mỗi dòng là một lần input(). */
 export function splitInputs(text: string): string[] {
@@ -37,8 +37,8 @@ export const PythonPlayer: React.FC<{ lesson: PythonInteractiveLesson; onComplet
   return (
     <>
       <Card>
-        <p className="text-ink">{lesson.prompt}</p>
-        {lesson.presetVarsLabel && <p className="rounded-[12px] bg-paper-sunken p-3 text-base">{lesson.presetVarsLabel}</p>}
+        <p className="text-ink"><RichText text={lesson.prompt} /></p>
+        {lesson.presetVarsLabel && <p className="rounded-[12px] bg-paper-sunken p-3 text-base"><RichText text={lesson.presetVarsLabel} /></p>}
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <label htmlFor={`py-${lesson.id}`} className="font-semibold text-ink">Code Python của em</label>
