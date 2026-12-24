@@ -3,11 +3,11 @@ module.exports = {
     {
       name: "tuananhtinhoc-academy",
       script: "dist/server.cjs",
+      // Dữ liệu file JSON (data/*.json) không an toàn khi ghi từ nhiều tiến trình: chỉ chạy 1 instance.
       instances: 1,
       exec_mode: "fork",
       env: {
         NODE_ENV: "production",
-        HOST: "127.0.0.1",
         PORT: 3000
       }
     }

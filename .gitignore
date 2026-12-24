@@ -7,7 +7,8 @@ coverage/
 .env*
 !.env.example
 *.tmp*
-/data/academy.sqlite*
-# Dữ liệu chạy thật (lead, booking, user) — không đưa vào git
-/data/*.json
-/.local-ai/
+
+# Dữ liệu cá nhân và tài khoản: không đưa vào git
+data/*.json
+data/lms/
+data/uploads/

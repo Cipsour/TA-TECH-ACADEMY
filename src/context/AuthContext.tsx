@@ -1,12 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AuthUser } from '../types';
 
+export type LoginResult = { success: true; role: AuthUser['role'] } | { success: false; error?: string };
+
 interface AuthContextType {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string; role?:AuthUser["role"] }>;
+  login: (email: string, password: string) => Promise<LoginResult>;
   logout: () => void;
+  /** Thay token của phiên hiện tại (máy chủ cấp token mới sau khi đổi mật khẩu) */
+  replaceToken: (token: string) => void;
   isLoginModalOpen: boolean;
   loginTargetRole: 'ADMIN' | 'STUDENT' | null;
   openLoginModal: (targetRole?: 'ADMIN' | 'STUDENT') => void;
@@ -19,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
   isLoading: true,
   login: async () => ({ success: false }),
   logout: () => {},
+  replaceToken: () => {},
   isLoginModalOpen: false,
   loginTargetRole: null,
   openLoginModal: () => {},
@@ -51,7 +56,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (data.success && data.user) {
           setUser(data.user);
           setToken(storedToken);
-        } else {
+        } else if (res.status === 401 || res.status === 404) {
+          // Chỉ bỏ phiên khi máy chủ nói phiên không còn hợp lệ; lỗi 5xx tạm thời thì giữ lại
           localStorage.removeItem('ta_auth_token');
           setUser(null);
           setToken(null);
@@ -67,7 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     restoreSession();
   }, []);
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string; role?:AuthUser["role"] }> => {
+  const login = async (email: string, password: string): Promise<LoginResult> => {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -81,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setToken(data.token);
         localStorage.setItem('ta_auth_token', data.token);
         setIsLoginModalOpen(false);
-        return { success: true, role:data.user.role };
+        return { success: true, role: data.user.role };
       } else {
         return { success: false, error: data.error || 'Đăng nhập không thành công.' };
       }
@@ -94,6 +100,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('ta_auth_token');
     setUser(null);
     setToken(null);
+  };
+
+  const replaceToken = (next: string) => {
+    localStorage.setItem('ta_auth_token', next);
+    setToken(next);
   };
 
   const openLoginModal = (targetRole?: 'ADMIN' | 'STUDENT') => {
@@ -114,6 +125,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         logout,
+        replaceToken,
         isLoginModalOpen,
         loginTargetRole,
         openLoginModal,

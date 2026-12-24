@@ -1,6 +1,6 @@
 {
-  "name": "TA Tech Academy",
-  "description": "Nền tảng tuyển sinh, đánh giá năng lực đầu vào AI và cổng học tập LMS/CRM của TA Tech Academy (Thầy Nguyễn Tuấn Anh).",
+  "name": "TA TECH Academy",
+  "description": "Educational platform and LMS/CRM foundation for Physics & IT/AI Training Center, featuring interactive course catalog, student learning dashboard, and lead CRM.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

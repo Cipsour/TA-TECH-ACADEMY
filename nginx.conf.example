@@ -2,95 +2,13 @@ server {
     listen 80;
     server_name tuananhtinhoc.info.vn www.tuananhtinhoc.info.vn;
 
-    location / {
-        return 301 https://tuananhtinhoc.info.vn$request_uri;
-    }
-}
+    # Học viên nộp tối đa 5 file x 10 MB
+    client_max_body_size 55m;
 
-server {
-    listen 443 ssl;
-    server_name tuananhtinhoc.info.vn www.tuananhtinhoc.info.vn;
-    add_header Strict-Transport-Security "max-age=31536000" always;
-
-    # Streamlit Date App Location
-    location /date {
-        proxy_pass http://127.0.0.1:8501/date;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 86400;
-    }
-
-    # Mathos Staging Application
-    location = /mathos {
-        return 301 https://$host/mathos/;
-    }
-
-    location /mathos/ {
-        proxy_pass http://172.19.0.2:8080/;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Prefix /mathos;
-
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-    }
-
-    # TA Tech Academy Backend API Routes (Port 3000)
-    location ~ ^/api/(health|classes|leads|bookings|requests|enrollments|tasks|school|ai|placement-test|parent|auth/login|auth/me) {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-        proxy_buffering off;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    # LMS Application (Port 3005)
-    location /lms {
-        proxy_pass http://127.0.0.1:3005;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    # LMS Static Assets & API Routes (Port 3005)
-    location /_next {
-        proxy_pass http://127.0.0.1:3005;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-
-    location /api {
-        proxy_pass http://127.0.0.1:3005;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
+    gzip on;
+    gzip_proxied any;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json application/ld+json application/xml image/svg+xml;
 
     location / {
         proxy_pass http://127.0.0.1:3000;
@@ -103,9 +21,4 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
-
-    ssl_certificate /etc/letsencrypt/live/tuananhtinhoc.info.vn/fullchain.pem; # managed by Certbot
-    ssl_certificate_key /etc/letsencrypt/live/tuananhtinhoc.info.vn/privkey.pem; # managed by Certbot
-    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
 }

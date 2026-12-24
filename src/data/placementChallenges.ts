@@ -3,7 +3,7 @@
  * Mỗi thử thách có một hình minh họa (khối Scratch, đoạn Python, lưới robot, các bước thuật toán, dãy số)
  * và đúng 1 đáp án. Tách khỏi UI để kiểm thử được.
  */
-import { GRADE_GROUP_LABEL, type GradeGroup, type SkillId } from '../utils/placement';
+import { GRADE_GROUP_LABEL, type GradeGroup, type SkillId } from '../lib/placement';
 
 export interface Option {
   value: string;
@@ -253,16 +253,3 @@ const CHALLENGES: ChallengeQuestion[] = [
 export const PLACEMENT_QUESTIONS: readonly PlacementQuestion[] = [...PROFILE_QUESTIONS, ...CHALLENGES];
 
 export const CHALLENGE_COUNT = CHALLENGES.length;
-
-export function isChallenge(q: PlacementQuestion): q is ChallengeQuestion {
-  return q.type === 'challenge';
-}
-
-/** Mô tả ngắn hiển thị ở đầu bài test và trong các lời mời làm test. */
-export const PLACEMENT_COPY = {
-  heading: 'Bài test đầu vào 4 phút · 12 câu',
-  intro:
-    '4 câu làm quen và 8 thử thách hình ảnh kiểu Scratch, Python, robot. Làm xong có hồ sơ lập trình viên, biểu đồ 6 kỹ năng, gợi ý khóa và ca học đang mở.',
-  badge: 'Bài test đầu vào · 4 phút',
-  qrCaption: 'Quét QR làm test 4 phút',
-} as const;

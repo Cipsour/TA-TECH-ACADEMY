@@ -1,43 +1,37 @@
-# Project — TA Tech Academy (Nexus IT & AI Academy)
+# Project — TA Tech Academy (tuananhtinhoc.info.vn)
 
 ## Bàn giao giữa các phiên làm việc
-- Trước mỗi yêu cầu, đọc [AI_HANDOFF.md](AI_HANDOFF.md) và kiểm tra nhánh, trạng thái Git cùng các thay đổi có sẵn. Ưu tiên yêu cầu mới nhất của người dùng và trạng thái thực tế nếu nhật ký đã cũ.
-- Với mỗi việc được giao, ghi tiến độ vào `AI_HANDOFF.md`, kể cả khi chỉ kiểm tra, đang làm dở hoặc bị chặn. Cập nhật khi có thay đổi quan trọng và trước khi kết thúc phiên. Giữ các mục cũ theo thứ tự mới nhất ở trên.
-- Ghi rõ việc đã làm, tệp liên quan, quyết định, kết quả kiểm tra, việc còn lại và cách để AI sau tiếp tục. Phân biệt thay đổi trên máy, commit, push và triển khai. Không ghi bí mật, dữ liệu cá nhân hay nội dung `.env`.
-- Khi được yêu cầu đưa thay đổi lên Git, đưa cả ghi chú bàn giao liên quan vào cùng đợt cập nhật.
+- Trước mỗi yêu cầu, đọc [AI_HANDOFF.md](AI_HANDOFF.md) và [docs/BACKLOG.md](docs/BACKLOG.md), kiểm tra nhánh, trạng thái Git và các PR đang mở. Ưu tiên yêu cầu mới nhất của người dùng và trạng thái thực tế nếu nhật ký đã cũ.
+- **Kiến trúc nền duy nhất là v2** (giao diện `src/components/home|layout|learn|lms|ai`, Vitest). Người dùng chốt ngày 24/12/2026. Kiến trúc Codex cũ (`School.tsx`, `Admissions.tsx`, `Discovery.tsx`, `server/academy.ts`) chỉ còn trong lịch sử Git; không dựng lại, chỉ chuyển từng tính năng sang v2.
+- Trước khi chuyển nội dung giữa các nhánh, xem có phiên khác đang làm cùng việc không (PR đang mở, commit mới trên nhánh khác), để không chuyển hai chiều.
+- Với mỗi việc được giao, ghi tiến độ vào `AI_HANDOFF.md` (mục mới ở trên cùng), kể cả khi chỉ kiểm tra hoặc bị chặn. Ghi việc đã làm, tệp, quyết định, kết quả kiểm tra, việc còn lại; phân biệt thay đổi trên máy, commit, push, triển khai. Không ghi bí mật hay nội dung `.env`.
+- Khi đưa thay đổi lên Git, đưa cả ghi chú bàn giao vào cùng đợt.
 
 ## Mục tiêu & người dùng
-- Website tuyển sinh + cổng học tập cho trung tâm Tin học & AI: giới thiệu khoá, lộ trình, đội ngũ, dự án học sinh, đăng ký tư vấn, bài kiểm tra xếp lớp, đăng nhập học viên.
-- Người dùng chính: phụ huynh & học sinh cấp 2–3 (mobile), giáo viên/Admin xem lead.
-- Domain/Deploy: `https://tuananhtinhoc.info.vn` — Ubuntu VPS, Nginx → PM2 (`tuananhtinhoc-academy`) → `dist/server.cjs` tại `127.0.0.1:3000`.
-
-## Tech stack thật của repo
-- Frontend: React 19 + TypeScript + Vite 6 + Tailwind CSS 4 (`@tailwindcss/vite`), `lucide-react`, `motion`.
-- Backend: Express 4 (`server.ts`), Prisma 6 + **PostgreSQL** (`DATABASE_URL`), `nodemailer`, `@google/genai`.
-- Dev chạy `tsx server.ts` (Vite middleware); production build: `vite build` + esbuild bundle `server.ts` → `dist/server.cjs`.
+- Website tuyển sinh, tài liệu miễn phí, lộ trình học, Học cùng AI (48 bài) và LMS giao/nộp/chấm bài cho trung tâm Tin học của thầy Tuấn Anh.
+- Người dùng: phụ huynh và học sinh lớp 3–12 (mobile), sinh viên/người đi làm, thầy (quản trị).
+- Deploy: Ubuntu VPS, Nginx → PM2 → `dist/server.cjs` (127.0.0.1:3000). Xem `DEPLOYMENT_GUIDE.md`.
 
 ## Cấu trúc chính
-- `src/App.tsx`, `src/main.tsx` — shell & routing phía client; `src/index.css` — Tailwind + theme.
-- `src/components/` — các section (School, Admissions, Discovery, CourseCatalog, PlacementTest, LoginModal, RegistrationModal, RoadmapTimeline, StudentProjects, WorkflowSection, FaqSection, AboutUs, ZaloQrCode) + CSS riêng từng khối.
-- `src/data/` — nội dung tĩnh (courses, programs, projects, roadmap). `src/context/AuthContext.tsx` — phiên đăng nhập.
-- `server.ts` — toàn bộ API + serve tĩnh; `prisma/schema.prisma` — schema DB.
-- `docs kiến trúc`: `ARCHITECTURE.md`; hướng dẫn deploy: `DEPLOYMENT_GUIDE.md`.
+- `src/App.tsx`, `src/lib/router.ts`: định tuyến phía client (`/`, `/lo-trinh`, `/tai-lieu`, `/hoc-online`, `/hoc-cung-ai`, `/phu-huynh`, `/hoc-vien`, `/quan-tri`).
+- `src/components/home` trang chủ; `layout` khung trang; `learn` lộ trình và tài liệu; `lms` LMS học viên/thầy; `ai` Học cùng AI; `placement` bài test; `ui` thành phần dùng chung.
+- Nội dung: `src/content/copy.ts`, `src/content/learn/**`, `src/content/ai/**`, `src/data/**`; tài liệu markdown ở `content/tai-lieu/`. Kịch bản video ở `content/kich-ban/`.
+- Logic thuần ở `src/lib/**` (có test ở `src/lib/__tests__`).
+- Server: `server.ts` (API công khai, tĩnh, SEO), `server/app.ts`, `server/lms/**` (LMS, auth), `server/db.ts`, `server/seo.ts`. Dữ liệu lưu file JSON trong `DATA_DIR` (mặc định `./data`); Prisma/PostgreSQL chỉ dùng cho lead nếu có `DATABASE_URL`.
 
 ## Lệnh chuẩn
-```powershell
-npm run dev            # tsx server.ts (dev, có Vite middleware)
-npm run lint           # tsc --noEmit  ← bắt buộc pass
-npm run test           # node --import tsx --test "tests/*.test.mjs"  ← bắt buộc pass
-npm run build          # vite build + esbuild server bundle
-npm run prisma:generate
-npm run prisma:push    # đẩy schema lên Postgres
-npm start              # chạy bản build
+```bash
+pnpm exec prisma generate   # chạy một lần sau khi cài (pnpm chặn postinstall)
+pnpm run lint               # tsc --noEmit
+pnpm run lint:strict        # tsc strict
+pnpm run test               # vitest run
+pnpm run check-content      # kiểm tra nội dung
+pnpm run build              # vite build + esbuild server
 ```
 
-## Quy tắc riêng của dự án
-- Trước khi báo hoàn thành: `npm run lint` **và** `npm run test` **và** `npm run build` phải pass; báo kèm output ngắn.
+## Quy tắc riêng
+- Trước khi báo hoàn thành: `lint`, `lint:strict`, `test`, `build` phải pass; báo kèm output ngắn. Thay đổi giao diện thì xem thử trên mobile và desktop.
 - Không sửa `nginx.conf.example`, `ecosystem.config.cjs`, `deploy-server.sh`, `deploy_vps.js` nếu không được yêu cầu trực tiếp.
 - Không đọc/in giá trị `.env`; chỉ đọc `.env.example`. Secret không bao giờ vào `src/` hay commit.
-- API mới phải: validate input, trả JSON lỗi có `error`, route quản trị đặt sau `requireAuth([...])`.
-- Nội dung marketing nằm trong `src/data/*.ts` — sửa ở đó, không hardcode text dài trong component.
-- Schema DB đổi thì cập nhật `ARCHITECTURE.md` cùng lúc.
+- API mới: validate input, trả JSON lỗi có `error`, route quản trị phải kiểm tra quyền.
+- Nội dung marketing và bài học nằm trong `src/content`, `src/data` hoặc `content/`, không viết text dài trong component.

@@ -8,6 +8,26 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 24/12/2026 — Chuyển nền sang v2 (PR #5); đợt 1: gộp cây PR #5
+
+- **Quyết định của người dùng (24/12):** chọn v2 / PR #5 làm kiến trúc nền duy nhất, không dùng Codex nữa. Lý do: PR #5 đã có 48 bài Học cùng AI, animation, test 12 câu, LMS, 13 lộ trình, ~45 tài liệu, Game 2D, tra cứu phụ huynh. Nếu tiếp tục chuyển hai chiều thì công sức bị lặp.
+- **Đợt 1 (xong):** merge `origin/claude/fervent-fermat-4g0aj2` (head `5b3d066`) vào `claude/keen-sagan-8yqthf`, lấy nguyên cây PR #5 (`git read-tree --reset -u`), không force-push, lịch sử Codex vẫn còn. Sau merge, khác PR #5 ở 3 tệp:
+  - `AGENTS.md` viết lại cho v2: lệnh Vitest, cấu trúc thư mục, quy tắc "v2 là nền duy nhất".
+  - `AI_HANDOFF.md` giữ lại toàn bộ nhật ký.
+  - `docs/hoc-cung-ai.html` giữ lại (bản gốc nội dung 48 bài đã duyệt). Bỏ các tài liệu mô tả site Codex cũ (`Huong dan su dung…docx`, `Noi dung website de duyet.md`, `USE_CASES_LOCAL.md`, `ARCHITECTURE.md`, `.dsh/skills/ta-lead-pipeline`); vẫn còn trong lịch sử Git ở commit `38c3669`.
+- **Kiểm tra đợt 1:** lint 0, lint:strict 0, Vitest 275/275, check-content chạy, build 2.133 module. Lưu ý: v2 dùng `package-lock.json`; `pnpm install` sinh `pnpm-lock.yaml`, không commit tệp này.
+- **Các phần chỉ Codex có, sẽ chuyển sang v2 theo đợt:**
+
+  | Đợt | Việc | Trạng thái |
+  |---|---|---|
+  | 1 | Gộp cây PR #5, AGENTS.md cho v2 | ✅ Xong |
+  | 2 | Lab thực hành trong từng bài Học cùng AI (`AiLab`) | Chưa làm |
+  | 3 | Trình chạy Python trong trình duyệt + học thử Python/Scratch, bài tương tác (Góc khám phá) | Chưa làm |
+  | 4 | Thẻ chia sẻ kết quả PNG + QR (bài test, bài học), giấy chứng nhận | Chưa làm |
+  | 5 | Thống kê học thử, trợ lý tư vấn chạy tại máy (cân nhắc, hỏi người dùng) | Chưa làm |
+
+- **Phối hợp:** PR #5 (phiên `session_01ProRLADzXWDAE43sp6g2Jx`) vẫn có thể có commit mới. Mỗi đợt merge lại nhánh PR #5 trước khi làm. Nhánh này chứa toàn bộ PR #5: merge PR #5 trước thì PR #4 chỉ còn phần thêm; merge PR #4 thì PR #5 thừa.
+
 ## 23/12/2026 — Dừng chuyển PR #5: hai phiên đang chuyển nội dung theo hai chiều ngược nhau
 
 - **Yêu cầu.** Người dùng chọn "Chuyển nội dung PR 5" sang Codex. Chưa sửa code.

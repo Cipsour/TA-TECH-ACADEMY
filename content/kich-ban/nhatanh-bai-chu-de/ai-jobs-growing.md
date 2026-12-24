@@ -13,7 +13,7 @@
 ## 2. Dàn ý bài viết lại
 1. **Khung 3 câu hỏi.** Nhu cầu có thể tăng khi AI cần người vận hành, khi việc rẻ đi thì được làm nhiều hơn, và khi AI giúp người làm nhiều hơn. Ví dụ: máy ATM làm giao dịch rẻ hơn, và ngân hàng Mỹ mở thêm chi nhánh (theo James Bessen, IMF 2015; cần kiểm chứng).
 2. **Đọc số liệu cho đúng.** Dự báo (BLS), tin tuyển dụng (Indeed, LinkedIn), nghiên cứu dữ liệu thật (Stanford dùng bảng lương ADP). Gartner dự báo AI xóa 8,9 triệu việc và tạo 10,6 triệu việc đến 2030, nhưng không công bố phương pháp.
-3. **Điện và chip.** Dự báo doanh số chip toàn cầu tăng lên khoảng 1.500 tỷ USD năm 2026 (SIA, cần kiểm chứng). Trung tâm dữ liệu cần điện lớn và thợ làm tại chỗ.
+3. **Điện và chip.** Dự báo doanh số chip toàn cầu tăng lên khoảng 1.500 tỷ USD năm 2026 (dự báo mùa xuân của SIA; dự báo mới hơn khoảng 1.800 tỷ, cần kiểm chứng). Trung tâm dữ liệu cần điện lớn và thợ làm tại chỗ.
 4. **Kỹ sư AI có 3 tầng.** Làm mô hình, huấn luyện và vận hành, hoặc xây sản phẩm trên mô hình có sẵn. Ví dụ: chuỗi nhà thuốc phải quyết định câu hỏi nào AI trả lời, câu nào chuyển cho dược sĩ.
 5. **Kiểm thử AI.** Năm 2024, chatbot của một hãng hàng không Canada tự bịa chính sách hoàn tiền và công ty phải chịu trách nhiệm (CBC, 2/2024).
 

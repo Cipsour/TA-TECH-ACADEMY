@@ -1,11 +1,10 @@
 # TA Tech Academy
 
-> Lớp Tin học online nhóm nhỏ (tối đa 5 bạn/lớp) do thầy Nguyễn Tuấn Anh trực tiếp dạy: IC3 Spark, MOS, lập trình Scratch và Python cho THCS, luyện thi HSG Tin, AI ứng dụng. Có buổi học thử miễn phí và test đầu vào 4 phút (12 câu, có thử thách hình ảnh).
+> Lớp Tin học online nhóm nhỏ (tối đa 5 bạn/lớp) do thầy Nguyễn Tuấn Anh trực tiếp dạy: IC3 Spark, MOS, lập trình Scratch và Python cho THCS, luyện thi HSG Tin, AI ứng dụng. Có buổi học thử miễn phí và test đầu vào 4 phút.
 
-- Trang chủ: https://tuananhtinhoc.info.vn/
-- Test đầu vào 4 phút: https://tuananhtinhoc.info.vn/test-dau-vao
-- Lớp đang mở: https://tuananhtinhoc.info.vn/lop-dang-mo
-- Luyện thi HSG Tin: https://tuananhtinhoc.info.vn/luyen-thi
-- Học cùng AI: 6 hướng dẫn nhanh và 48 bài (dùng AI và kiểm chứng câu trả lời): https://tuananhtinhoc.info.vn/kham-pha/hoc-cung-ai
-- Sitemap: https://tuananhtinhoc.info.vn/sitemap.xml
+- Trang chủ: https://www.tuananhtinhoc.info.vn/
+- Lộ trình từng buổi: https://www.tuananhtinhoc.info.vn/lo-trinh
+- Tài liệu miễn phí (Python, C++, web, Excel, AI, IGCSE…): https://www.tuananhtinhoc.info.vn/tai-lieu
+- Học online với thầy như thế nào: https://www.tuananhtinhoc.info.vn/hoc-online
+- Học cùng AI, 48 bài miễn phí về hỏi AI và kiểm chứng câu trả lời: https://www.tuananhtinhoc.info.vn/hoc-cung-ai
 - Liên hệ: qua Zalo trên trang chủ

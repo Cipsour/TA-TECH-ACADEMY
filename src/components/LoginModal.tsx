@@ -1,155 +1,76 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, GraduationCap, Lock, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Modal } from './ui/Modal';
+import { buttonClass } from './ui/Button';
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoginSuccess?: (role: 'ADMIN' | 'TEACHER' | 'STUDENT') => void;
+  /** Vai trò THẬT của tài khoản (lấy từ máy chủ), không phải tab người dùng chọn. */
+  onLoginSuccess?: (role: 'ADMIN' | 'STUDENT') => void;
 }
 
-export const LoginModal: React.FC<LoginModalProps> = ({
-  isOpen,
-  onClose,
-  onLoginSuccess,
-}) => {
+/**
+ * Đăng nhập cho học viên/quản trị. Không hiển thị tài khoản hay mật khẩu mẫu trên giao diện công khai.
+ */
+export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLoginSuccess }) => {
   const { login, loginTargetRole } = useAuth();
-  const [activeTab, setActiveTab] = useState<'ADMIN' | 'STUDENT'>('STUDENT');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (loginTargetRole) {
-      setActiveTab(loginTargetRole);
+    if (isOpen) {
+      setError('');
+      setPassword('');
     }
-    setError('');
-  }, [loginTargetRole, isOpen]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const selectRole = (role: 'ADMIN' | 'STUDENT') => {
-    setActiveTab(role);
-    setError('');
-    setEmail('');
-    setPassword('');
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      setError('Vui lòng điền đầy đủ Email và Mật khẩu.');
+    if (loading) return;
+    if (!email.trim() || !password) {
+      setError('Vui lòng nhập email và mật khẩu.');
       return;
     }
-
     setLoading(true);
     setError('');
-
-    const res = await login(email, password);
+    const res = await login(email.trim(), password);
     setLoading(false);
-
-    if (res.success) {
-      if (onLoginSuccess) {
-        onLoginSuccess(res.role || activeTab);
-      }
-      onClose();
-    } else {
-      setError(res.error || 'Đăng nhập chưa thành công.');
+    if (!res.success) {
+      setError(res.error || 'Đăng nhập thất bại.');
+      return;
     }
+    onLoginSuccess?.(res.role === 'STUDENT' ? 'STUDENT' : 'ADMIN'); // TEACHER cũng vào khu quản trị
+    onClose();
   };
 
+  const field = 'w-full min-h-12 rounded-xl border border-control bg-card px-3 text-base text-ink focus:border-brand-600';
+
   return (
-    <div
-      className="catalog-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="login-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="enroll login-modal-box"
-        style={{ position: 'relative', inset: 'auto', margin: 0 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="close-dialog"
-          aria-label="Đóng hộp thoại đăng nhập"
-        >
-          <X size={20} />
-        </button>
-
-        <span className="placement-pill">
-          <Lock size={15} /> TA Tech Academy
-        </span>
-        <h2 id="login-modal-title">Đăng nhập hệ thống</h2>
-        <p style={{ marginTop: '4px', marginBottom: '14px' }}>
-          Chọn vai trò để truy cập Cổng học viên hoặc Khu vực điều hành lớp học của Giáo viên.
-        </p>
-
-        <div className="login-role-tabs" role="group" aria-label="Chọn vai trò đăng nhập">
-          <button
-            type="button"
-            aria-pressed={activeTab === 'STUDENT'}
-            onClick={() => selectRole('STUDENT')}
-          >
-            <GraduationCap size={17} />
-            <span>Học viên</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={activeTab === 'ADMIN'}
-            onClick={() => selectRole('ADMIN')}
-          >
-            <ShieldCheck size={17} />
-            <span>Giáo viên / Quản trị</span>
-          </button>
-        </div>
-
+    <Modal open onClose={onClose} title={loginTargetRole === 'ADMIN' ? 'Đăng nhập quản trị' : 'Đăng nhập học viên'}>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {error && (
-          <p role="alert" className="error">
+          <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-danger">
             {error}
           </p>
         )}
-
-        <form onSubmit={handleSubmit}>
-          <label>
-            Địa chỉ Email
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-
-          <label>
-            Mật khẩu
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </label>
-
-          <button type="submit" disabled={loading} className="primary">
-            <span>
-              {loading
-                ? 'Đang xác thực…'
-                : activeTab === 'ADMIN'
-                  ? 'Đăng nhập Quản trị / Giáo viên'
-                  : 'Đăng nhập Cổng học viên'}
-            </span>
-            {!loading && <ArrowRight size={17} />}
-          </button>
-        </form>
-      </div>
-    </div>
+        <div>
+          <label htmlFor="login-email" className="block font-semibold mb-1.5">Email</label>
+          <input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+        </div>
+        <div>
+          <label htmlFor="login-password" className="block font-semibold mb-1.5">Mật khẩu</label>
+          <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+        </div>
+        <button type="submit" disabled={loading} className={buttonClass('primary', 'lg', true)}>
+          {loading ? 'Đang đăng nhập…' : 'Đăng nhập'}
+        </button>
+        <p className="text-ink-muted text-center">Chưa có tài khoản? Thầy cấp khi học viên vào lớp. Quên mật khẩu thì nhắn Zalo cho thầy đặt lại.</p>
+      </form>
+    </Modal>
   );
 };
