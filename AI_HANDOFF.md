@@ -8,6 +8,15 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 25/12/2026 — Quyết định: không chuyển Ollama
+
+- **Thầy quyết:** "Không cần Ollama". Bỏ hẳn trợ lý chạy tại máy (Ollama, `scripts/start-local-ai.ps1`, `server/local-advisor.ts`) và chuỗi Gemini → Groq → Ollama của bản Codex. Không dựng lại.
+- Tư vấn AI giữ nguyên: `/api/ai/chat` dùng Gemini, che SĐT/email trước khi gửi, có câu trả lời dự phòng khi Gemini lỗi.
+- **Còn chờ thầy:**
+  - Có bật lại khung chat AI trên web không.
+  - Thời gian giữ file thống kê học thử.
+- Việc chuyển tính năng từ bản Codex sang v2 coi như xong (đợt 1–7).
+
 ## 25/12/2026 — Đợt 7: game Phi thuyền, thống kê học thử, che liên hệ trước khi gửi AI
 
 - **Thầy yêu cầu:** "Làm đợt 7". Làm trên `claude/keen-sagan-8yqthf` (nhánh PR #4). Không merge main, không deploy.

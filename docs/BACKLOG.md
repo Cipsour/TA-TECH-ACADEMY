@@ -42,4 +42,4 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 - Đã chuyển từ PR 4 (24/12): trình chạy Python trong trình duyệt + trang `/hoc-thu` (đủ 12/12 bài tương tác: Python, HSG, MOS, IC3, Scratch, dữ liệu).
 - Đợt 6 (nhánh `claude/dot-6-chia-se-ket-qua`, chưa push): ảnh kết quả PNG + QR và giấy chứng nhận cụm (PNG A4 ngang).
 - Đợt 7 (25/12): game Phi thuyền (bài học thử 13/13), thống kê học thử ẩn danh + tab "Học thử" trong khu thầy, che SĐT/email trước khi gửi Gemini.
-- Chưa chuyển từ PR 4 (chờ thầy quyết): trợ lý AI chạy tại máy (Ollama) và chuỗi Gemini → Groq → Ollama, lưu trữ SQLite. 43 kịch bản video đã có sẵn trên `main`.
+- Không chuyển (thầy quyết 25/12): trợ lý AI chạy tại máy (Ollama) và chuỗi Gemini → Groq → Ollama. Lưu trữ SQLite của Codex cũng không chuyển (v2 dùng file JSON). 43 kịch bản video đã có sẵn trên `main`.
