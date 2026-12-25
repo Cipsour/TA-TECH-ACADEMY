@@ -78,6 +78,15 @@ Nhánh `claude/keen-sagan-8yqthf` (PR #4). Đã commit và push. **Chưa merge, 
 - Thầy quyết định khi nào công bố case study.
 - PR #8 (base `vps-live`) có thể đóng sau khi deploy v2 thành công.
 
+## 25/12/2026 — Tài liệu HP2 Lập trình THCS (Scratch, buổi 11–20)
+
+- **Thầy yêu cầu:** "Đưa HP2 vào PR 4". Không merge, không deploy.
+- **Đã làm:** thêm 6 bài `content/tai-lieu/hp2-*.md`: tọa độ và hướng (buổi 11–12), trang phục và sự kiện (13–14), Bút vẽ (15), phát tin (16), va chạm, điểm, đồng hồ (17–18), kế hoạch và sản phẩm (19–20). Khai báo trong `src/content/learn/docs/programming.ts`, gắn `docSlugs` ở `src/content/learn/tracks/programming-thcs.ts`. Khóa THCS có tài liệu cho 24/72 buổi.
+- **Kiểm tra nội dung:** nhãn khối đối chiếu với `scratch-l10n`; kịch bản chính chạy trên `scratch-vm` (công cụ ở máy tạm, không vào repo). Va chạm chỉ mô phỏng.
+- **Kiểm tra mã:** lint 0, lint:strict 0, Vitest 33 tệp 341/341, check-content OK, build OK. Đã mở 6 trang ở 375 px và 1280 px: trang không tràn ngang.
+- **Còn lại:** thầy chơi thử "Gà nhặt thóc" trên Scratch thật; thêm ảnh khối lệnh; chốt số buổi HP2 (website ghi 12, v2 ghi 10); soạn HP3–HP7.
+- **Trước khi deploy:** `vps-live` có 10 commit không nằm trong PR #4 (trang `/khoa-hoc/lap-trinh-game-2d`, `/kham-pha`, PR #9 về đăng nhập và email); cần quyết định phần nào chuyển sang. Xem thêm mục A trong `docs/BACKLOG.md`.
+
 ## 25/12/2026 — Tổng kết trước khi quyết định deploy v2 lên VPS (chỉ kiểm tra, không đổi code)
 
 - **Thầy hỏi:** việc chuyển tính năng đã xong chưa; cần bản tóm tắt để quyết định giao phiên khác deploy toàn bộ lên VPS.
