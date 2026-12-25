@@ -8,6 +8,29 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 25/12/2026 — Tổng kết trước khi quyết định deploy v2 lên VPS (chỉ kiểm tra, không đổi code)
+
+- **Thầy hỏi:** việc chuyển tính năng đã xong chưa; cần bản tóm tắt để quyết định giao phiên khác deploy toàn bộ lên VPS.
+- **Đã xong:**
+  - Chuyển tính năng Codex sang v2: đợt 1–7, tất cả nằm trong PR #4.
+  - PR #4 (`claude/keen-sagan-8yqthf` → `main`): head `e5b8f01`, `mergeable_state: clean`, 46 commit, 232 tệp. Đã chứa PR #5 và PR #6.
+- **Phát hiện quan trọng cho việc deploy:**
+  - VPS không chạy `main`. `deploy_vps.js` trên `vps-live` mặc định deploy nhánh **`vps-live`**.
+  - `vps-live` là kiến trúc Codex cũ (`server/academy.ts`, SQLite `academy.sqlite` với các bảng students, classes, enrollments, tasks, answers, lesson_progress, requests). Nhánh này hiện ở `7421347`, có PR #7 (animation game 2D) và PR #9 (tách đăng nhập, email báo đăng ký, merge 25/12).
+  - PR #8 (video giới thiệu, nhắm `vps-live`) còn mở.
+  - v2 lưu dữ liệu bằng file JSON trong `DATA_DIR`, khác hoàn toàn SQLite của bản live. Chuyển sang v2 thì học viên, lớp, bài nộp và đăng ký trong `academy.sqlite` **không tự sang**.
+  - v2 chưa có:
+    - Minh họa tương tác game 2D (`Game2dActivity`, PR #7). v2 chỉ có lộ trình `lam-game-godot`.
+    - Video giới thiệu (PR #8).
+    - Phần thay đổi của PR #9 (cần đối chiếu: v2 đã có `/hoc-vien` và `/quan-tri` riêng, và báo qua Telegram/Gmail).
+- **Đề xuất trước khi deploy:**
+  1. Sao lưu `academy.sqlite` và `.env` trên VPS.
+  2. Quyết định chuyển hay bỏ dữ liệu học viên/lớp cũ.
+  3. Chuyển PR #7 và PR #8 sang v2 (hoặc chấp nhận tạm mất).
+  4. Merge PR #4 vào main.
+  5. Đặt `.env` cho v2 (`JWT_SECRET`, `AUTH_SALT`, `ADMIN_PASSWORD`, `DATA_DIR`…).
+  6. Deploy với `VPS_DEPLOY_BRANCH=main`. Giữ `vps-live` để quay lại nếu lỗi.
+
 ## 25/12/2026 — Quyết định: không chuyển Ollama
 
 - **Thầy quyết:** "Không cần Ollama". Bỏ hẳn trợ lý chạy tại máy (Ollama, `scripts/start-local-ai.ps1`, `server/local-advisor.ts`) và chuỗi Gemini → Groq → Ollama của bản Codex. Không dựng lại.
