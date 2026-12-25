@@ -3,7 +3,7 @@ import { INTERACTIVE_LESSONS, INTERACTIVE_LESSON_LIST, LESSON_CLUSTERS } from '.
 import { TRACKS } from '../../content/learn';
 import { playableClusters, playableLessons, practiceLessonById } from '../practice';
 import { parsePracticeProgress } from '../practiceProgress';
-import { countCorrect, evaluateExcel, initialBinaryState, isCorrectNumber, parseIntegerAnswer, parseMoney, pickBinary, quizComplete, stableShuffle } from '../practiceLogic';
+import { countCorrect, evaluateExcel, initialBinaryState, initialLaneGame, isCorrectNumber, laneGameReducer, parseIntegerAnswer, parseMoney, pickBinary, quizComplete, stableShuffle } from '../practiceLogic';
 import { normalizeOutput, runPython, runPythonTests } from '../pythonRunner';
 import { parseRoute, PATHS } from '../router';
 import { splitInputs } from '../../components/practice/PythonPlayer';
@@ -75,8 +75,8 @@ describe('pythonRunner', () => {
 });
 
 describe('bài học thử', () => {
-  it('12 bài gốc, id khớp key, lộ trình gợi ý có thật', () => {
-    expect(INTERACTIVE_LESSON_LIST).toHaveLength(12);
+  it('13 bài gốc, id khớp key, lộ trình gợi ý có thật', () => {
+    expect(INTERACTIVE_LESSON_LIST).toHaveLength(13);
     const slugs = new Set(TRACKS.map((t) => t.slug));
     for (const [key, l] of Object.entries(INTERACTIVE_LESSONS)) {
       expect(l.id).toBe(key);
@@ -90,7 +90,7 @@ describe('bài học thử', () => {
     }
   });
 
-  it('mở đủ 12/12 bài; id lạ thì không có', () => {
+  it('mở đủ 13/13 bài; id lạ thì không có', () => {
     expect(playableLessons().map((l) => l.id)).toEqual(INTERACTIVE_LESSON_LIST.map((l) => l.id));
     expect(practiceLessonById('khong-co')).toBeUndefined();
     expect(practiceLessonById('toString')).toBeUndefined();
@@ -227,5 +227,34 @@ describe('logic bài MOS, IC3, Scratch, dữ liệu', () => {
     expect(quizComplete(qs, { q1: 'a', q2: 'b' }, 2, 1)).toBe(false);
     expect(quizComplete(qs, { q1: 'a', q2: 'b' }, 2, 2)).toBe(true);
     expect(quizComplete(qs, { q1: 'a', q2: 'b' }, 0, 0)).toBe(true);
+  });
+});
+
+describe('game Phi thuyền', () => {
+  const obstacles = [1, 2, 0] as const;
+  it('né đủ 3 lượt thì về đích', () => {
+    let s = initialLaneGame;
+    for (const lane of [0, 0, 1] as const) {
+      s = laneGameReducer(s, { type: 'pick', lane });
+      s = laneGameReducer(s, { type: 'launch' });
+      expect(s.phase).toBe('flying');
+      s = laneGameReducer(s, { type: 'arrive', obstacles });
+    }
+    expect(s).toEqual({ lane: 1, passed: 3, phase: 'finished' });
+  });
+  it('trùng làn thiên thạch thì va chạm, sau đó không đổi làn hay bay tiếp được', () => {
+    let s = laneGameReducer(initialLaneGame, { type: 'launch' });
+    s = laneGameReducer(s, { type: 'arrive', obstacles });
+    expect(s.phase).toBe('crashed');
+    expect(laneGameReducer(s, { type: 'move', delta: 1 })).toBe(s);
+    expect(laneGameReducer(s, { type: 'launch' })).toBe(s);
+    expect(laneGameReducer(s, { type: 'restart' })).toEqual(initialLaneGame);
+  });
+  it('đổi làn không ra ngoài 3 làn; tới nơi khi chưa bay thì bỏ qua', () => {
+    let s = laneGameReducer(initialLaneGame, { type: 'move', delta: -1 });
+    s = laneGameReducer(s, { type: 'move', delta: -1 });
+    expect(s.lane).toBe(0);
+    expect(laneGameReducer({ ...s, lane: 2 }, { type: 'move', delta: 1 }).lane).toBe(2);
+    expect(laneGameReducer(s, { type: 'arrive', obstacles })).toBe(s);
   });
 });

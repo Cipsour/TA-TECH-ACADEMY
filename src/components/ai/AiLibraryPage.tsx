@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Search } from 'lucide-react';
+import { AI_LESSONS } from '../../data/ai/lessons';
 import { chapterOf, chapters, levelName, library, searchLessons } from '../../content/ai/library';
 import { useAiLibraryProgress } from '../../lib/aiLibraryProgress';
 import { PATHS } from '../../lib/router';
@@ -40,7 +41,7 @@ export const AiLibraryPage: React.FC = () => {
         <Link href={PATHS.aiLesson(next?.id ?? 1)} className={buttonClass('primary', 'lg')}>
           {!next ? 'Ôn lại từ đầu' : done.length > 0 ? `Học tiếp bài ${next.id}` : 'Bắt đầu bài 1'} <ArrowRight className="w-5 h-5" aria-hidden="true" />
         </Link>
-        <Link href="/#hoc-cung-ai" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">Mới bắt đầu? Xem lộ trình 12 bài</Link>
+        <Link href="/#hoc-cung-ai" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">Mới bắt đầu? Xem lộ trình {AI_LESSONS.length} bài</Link>
         {done.length > 0 && (
           <div className="min-w-0 basis-64">
             <p id="tien-do-ai" className="text-ink-soft">Đã xong {done.length}/{library.length} bài trên trình duyệt này</p>

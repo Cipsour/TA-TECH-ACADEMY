@@ -7,6 +7,7 @@ import { usePracticeProgress } from '../../lib/practiceProgress';
 import { ShareResult } from '../share/ShareResult';
 import { useSiteActions } from '../../context/SiteActions';
 import { PATHS } from '../../lib/router';
+import { trackTrial } from '../../lib/trialAnalytics';
 import { Button, buttonClass } from '../ui/Button';
 import { Link } from '../ui/Link';
 
@@ -88,10 +89,13 @@ export const Completion: React.FC<{ lesson: InteractiveLesson; summary: string }
               Bài tiếp: {next.shortTitle} <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
             </Link>
           )}
-          <Link href={PATHS.track(lesson.trackSlug)} className={buttonClass('outline')}>
+          <Link href={PATHS.track(lesson.trackSlug)} className={buttonClass('outline')} onClick={() => trackTrial(lesson.id, 'view_track')}>
             Xem lộ trình: {lesson.recommendedProgramLabel}
           </Link>
-          <Button variant="outline" onClick={() => openLeadForm(`hoc-thu:${lesson.id}`, `${lesson.recommendedProgramLabel} (${summary})`)}>
+          <Button variant="outline" onClick={() => {
+            trackTrial(lesson.id, 'lead');
+            openLeadForm(`hoc-thu:${lesson.id}`, `${lesson.recommendedProgramLabel} (${summary})`);
+          }}>
             Nhờ thầy tư vấn
           </Button>
         </div>

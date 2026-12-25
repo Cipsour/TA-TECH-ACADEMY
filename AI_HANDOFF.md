@@ -8,6 +8,40 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 25/12/2026 — Đợt 7: game Phi thuyền, thống kê học thử, che liên hệ trước khi gửi AI
+
+- **Thầy yêu cầu:** "Làm đợt 7". Làm trên `claude/keen-sagan-8yqthf` (nhánh PR #4). Không merge main, không deploy.
+- **Trước khi làm:** kéo commit `f4a6de9` (5 tài liệu HP1, do phiên khác đẩy lên). Không trùng việc.
+- **Đã làm:**
+  1. **Game Phi thuyền né thiên thạch:** bài học thử thứ 13, `/hoc-thu/phithuyen`.
+     - Loại bài mới `lane-game`: dữ liệu ở `src/content/practice/lessons.ts`; reducer thuần `laneGameReducer` ở `src/lib/practiceLogic.ts`; giao diện ở `src/components/practice/GamePlayers.tsx`.
+     - Chơi: 3 làn, đổi làn bằng nút hoặc phím ← →. Né 3 thiên thạch được 300 điểm. Sau đó có bảng ghép hành động trong game với khối lệnh Scratch, và 1 câu hỏi (khối "liên tục"); trả lời đúng thì hoàn thành.
+     - Bật "giảm chuyển động" thì không có hiệu ứng bay. Bài đứng đầu cụm Lập trình (`phithuyen → scratch → python → vnoj`).
+     - Bỏ phần "chẩn đoán 3 câu xếp lớp" của Codex, vì v2 đã có test đầu vào.
+  2. **Thống kê học thử ẩn danh:**
+     - Client `src/lib/trialAnalytics.ts`: mã phiên ngẫu nhiên chỉ lưu trong tab (sessionStorage). Mỗi bước của mỗi bài gửi 1 lần. Không gửi nếu trình duyệt bật Do Not Track.
+     - Các bước ghi: `open` (mở bài), `run` (lần chạm/phím đầu tiên trong bài), `complete`, `view_track` (bấm xem lộ trình), `lead` (bấm "Nhờ thầy tư vấn").
+     - Server `POST /api/analytics/trial-event`:
+       - Kiểm tra dữ liệu bằng zod (`src/lib/trialStats.ts`); chỉ nhận id bài có thật; giới hạn 120 lượt/10 phút/IP.
+       - Ghi nối vào `DATA_DIR/trial-events.jsonl` (`server/trialEvents.ts`). File quá 20 MB thì ngừng ghi. Đã thêm `data/*.jsonl` vào `.gitignore`.
+     - `GET /api/lms/trial-stats?days=7|30|90|all`: chỉ ADMIN/TEACHER; trả phễu tổng và bảng theo từng bài, đếm số phiên khác nhau.
+     - Khu thầy `/quan-tri`, tab "Học thử" (`src/components/lms/staff/TrialStats.tsx`).
+  3. **Trợ lý tại máy:** chỉ chuyển phần che SĐT/email (`server/maskContacts.ts`), áp vào `/api/ai/chat` trước khi gửi Gemini.
+     - Lưu ý: client v2 hiện không gọi `/api/ai/chat`.
+     - Phần Ollama (tải mô hình Qwen 1,5B về máy Windows, cổng 8317) và chuỗi Gemini → Groq → Ollama **chưa chuyển**, chờ thầy quyết.
+  4. Sửa chữ cũ sau khi gộp PR #6: trang thư viện AI ghi "lộ trình 12 bài", nay lấy theo `AI_LESSONS.length` (18). `llms.txt` ghi 13 bài học thử.
+- **Kiểm tra:**
+  - lint 0, lint:strict 0, Vitest 33 tệp 341/341 (thêm test reducer, thống kê, API, game, che liên hệ), check-content OK, build 2.161 module.
+  - Playwright với server production:
+    - iPhone 13: chơi va chạm rồi chơi lại, né đủ 3 lượt, trả lời câu Scratch, hoàn thành. File jsonl có đúng 4 dòng `open/run/complete/view_track`, cùng một mã phiên.
+    - Tab "Học thử" của thầy xem ở 1280 px và trên iPhone: hiển thị đúng. Không lỗi console.
+    - Mã phiên sai thì 400 kèm `error`.
+- **Chờ thầy quyết:**
+  - Có cần trợ lý chạy tại máy (Ollama) không. VPS cần thêm khoảng 2 GB RAM; hoặc chỉ chạy trên máy thầy.
+  - Có muốn bật lại khung chat AI trên web không (endpoint còn, giao diện v2 chưa dùng).
+  - Thời gian giữ file thống kê (hiện giữ mãi, tối đa 20 MB).
+- **Còn lại:** việc phía thầy (đổi mật khẩu VPS, đặt AUTH_SALT, ACADEMY_SSH_TARGET, merge PR #4, deploy).
+
 ## 24/12/2026 — Tài liệu HP1 Lập trình THCS (buổi 1–10)
 
 - **Thầy yêu cầu:** "Đưa HP1 vào PR 4". Không merge, không deploy.

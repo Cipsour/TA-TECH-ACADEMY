@@ -10,7 +10,8 @@ export type InteractiveLessonKind =
   | "binary-search"
   | "subtask"
   | "mos-excel"
-  | "practice-quiz";
+  | "practice-quiz"
+  | "lane-game";
 
 export interface InteractiveLessonBase {
   id: string;
@@ -115,13 +116,29 @@ export interface PracticeQuizInteractiveLesson extends InteractiveLessonBase {
   externalLinks?: Array<{ href: string; label: string }>;
 }
 
+export interface LaneGameInteractiveLesson extends InteractiveLessonBase {
+  kind: "lane-game";
+  prompt: string;
+  /** Làn có thiên thạch ở mỗi lượt: 0 = trái, 1 = giữa, 2 = phải */
+  obstacles: Array<0 | 1 | 2>;
+  pointsPerDodge: number;
+  /** Ghép hành động trong game với khối lệnh Scratch tương ứng, hiện sau khi thắng */
+  scratchMapping: Array<{ action: string; block: string }>;
+  question: {
+    id: string;
+    question: string;
+    options: Array<{ id: string; label: string; correct: boolean; feedback: string }>;
+  };
+}
+
 export type InteractiveLesson =
   | PythonInteractiveLesson
   | GraphPathInteractiveLesson
   | BinarySearchInteractiveLesson
   | SubtaskInteractiveLesson
   | MosExcelInteractiveLesson
-  | PracticeQuizInteractiveLesson;
+  | PracticeQuizInteractiveLesson
+  | LaneGameInteractiveLesson;
 
 export interface LessonCluster {
   id: "programming" | "hsg" | "mos";
@@ -178,6 +195,62 @@ const EXCEL_SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
 </Workbook>`;
 
 export const INTERACTIVE_LESSONS: Record<string, InteractiveLesson> = {
+  phithuyen: {
+    id: "phithuyen",
+    kind: "lane-game",
+    clusterId: "programming",
+    clusterStep: "Cụm Khởi đầu · Chơi trước, học sau",
+    title: "Phi thuyền né thiên thạch",
+    shortTitle: "Game: Phi thuyền né thiên thạch",
+    ages: ["Tiểu học", "THCS"],
+    time: "3 phút",
+    goal: "Lái phi thuyền qua 3 thiên thạch, rồi nhận ra game được ghép từ sự kiện, điều kiện và biến điểm như trong Scratch.",
+    summary: "Chơi một game nhỏ ngay trên trình duyệt, sau đó ghép từng hành động với khối lệnh Scratch tương ứng.",
+    prompt:
+      "Chọn làn không có thiên thạch rồi bấm Tiến lên. Đổi làn bằng nút Trái, Giữa, Phải hoặc phím ← →. Né đủ 3 thiên thạch để được 300 điểm.",
+    obstacles: [1, 2, 0],
+    pointsPerDodge: 100,
+    scratchMapping: [
+      { action: "Bấm phím ← → để đổi làn", block: "khi bấm phím [mũi tên trái] → thay đổi x một lượng -100" },
+      { action: "Phi thuyền chạm thiên thạch thì thua", block: "nếu <đang chạm [Thiên thạch]?> thì → dừng [tất cả]" },
+      { action: "Né được thì cộng 100 điểm", block: "thay đổi [Điểm] một lượng 100" },
+      { action: "Bắt đầu ván mới điểm về 0", block: "khi bấm vào Cờ Xanh → đặt [Điểm] thành 0" },
+    ],
+    question: {
+      id: "pt-q1",
+      question: "Trong Scratch, muốn game liên tục kiểm tra phi thuyền có chạm thiên thạch không, em đặt khối 'nếu đang chạm Thiên thạch thì…' vào trong khối nào?",
+      options: [
+        {
+          id: "a",
+          label: "liên tục (forever)",
+          correct: true,
+          feedback: "Đúng rồi! Khối liên tục lặp lại phép kiểm tra suốt ván chơi, nên chạm lúc nào cũng bắt được.",
+        },
+        {
+          id: "b",
+          label: "khi bấm vào Cờ Xanh, đặt ngay bên dưới, không có vòng lặp",
+          correct: false,
+          feedback: "Không có vòng lặp thì Scratch chỉ kiểm tra đúng 1 lần lúc bắt đầu, sau đó chạm cũng không thua.",
+        },
+        {
+          id: "c",
+          label: "khi bấm phím [mũi tên trái]",
+          correct: false,
+          feedback: "Như vậy chỉ kiểm tra khi em bấm phím; thiên thạch bay tới lúc em không bấm sẽ không bị phát hiện.",
+        },
+      ],
+    },
+    hints: [
+      "Nhìn dòng chữ dưới mỗi nút làn: làn ghi 'Có thiên thạch' là làn phải tránh.",
+      "Đổi làn trước rồi mới bấm Tiến lên. Mỗi lượt thiên thạch đổi chỗ, nên xem lại trước khi bay tiếp.",
+    ],
+    trackSlug: "lap-trinh-thcs",
+    recommendedProgramLabel: "Lộ trình Lập trình THCS (Scratch & Python)",
+    nextLessonId: "scratch",
+    nextLessonLabel: "Scratch: Đổi luật tính điểm",
+    completionBadge: "Phi thuyền về đích: 300 điểm, hiểu sự kiện và điều kiện",
+  },
+
   python: {
     id: "python",
     kind: "python",
@@ -956,6 +1029,7 @@ export const INTERACTIVE_LESSON_LIST: InteractiveLesson[] = [
   INTERACTIVE_LESSONS.gs6,
   INTERACTIVE_LESSONS.scratch,
   INTERACTIVE_LESSONS.dulieu,
+  INTERACTIVE_LESSONS.phithuyen,
 ];
 
 export const LESSON_LABELS: Record<string, string> = {
@@ -971,7 +1045,7 @@ export const LESSON_CLUSTERS: LessonCluster[] = [
     subtitle: "Từ thử game Scratch trực quan đến đổi luật tính điểm và tự viết code Python chạy ngay trên trình duyệt.",
     trackSlug: "lap-trinh-thcs",
     programLabel: "Lộ trình Lập trình THCS (Scratch & Python)",
-    lessonIds: ["scratch", "python", "vnoj"],
+    lessonIds: ["phithuyen", "scratch", "python", "vnoj"],
   },
   {
     id: "hsg",

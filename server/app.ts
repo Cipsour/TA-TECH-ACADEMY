@@ -11,6 +11,9 @@ import { HttpError, apiErrorHandler, isRealDate, parse, wrap } from './lms/http'
 import { notifyBooking, notifyLead, notifySubmission, type SubmissionNotice } from './lms/notify';
 import { createLmsRouter } from './lms/routes';
 import { createLmsStore } from './lms/store';
+import { appendTrialEvent, readTrialEvents } from './trialEvents';
+import { maskContacts } from './maskContacts';
+import { TRIAL_RANGES, summarizeTrialEvents, trialEventSchema, type TrialRange } from '../src/lib/trialStats';
 
 const loginSchema = z.object({
   email: z.string({ required_error: 'Nhập email.' }).trim().min(1, 'Nhập email.').max(200, 'Email quá dài.'),
@@ -161,13 +164,29 @@ export function createApp(options: { onSubmission?: (notice: SubmissionNotice) =
       const systemInstruction = `You are TA TECH Academy's AI Academic Consultant. Your goal is to provide concise, friendly, encouraging advice for parents and students choosing IT/AI courses (IC3 Spark, MOS, Middle-school programming with Scratch & Python, HSG Informatics olympiad training, Applied AI). All classes are online via Google Meet, max 5 students, free trial lesson. Never invent statistics, pass rates or student results. Reply in Vietnamese. Keep answers clear and actionable. Recommend specific courses based on student age/goals.`;
       const response = await new GoogleGenAI({ apiKey }).models.generateContent({
         model: 'gemini-2.5-flash',
-        contents: `${systemInstruction}\n\nUser Question: ${prompt}\nStudent Context: Age/Grade = ${studentAge || 'Not specified'}, Goal = ${goal || 'Learn IT/AI'}`,
+        contents: `${systemInstruction}\n\nUser Question: ${maskContacts(prompt)}\nStudent Context: Age/Grade = ${maskContacts(studentAge || 'Not specified')}, Goal = ${maskContacts(goal || 'Learn IT/AI')}`,
       });
       res.json({ reply: response.text || CHAT_FALLBACK });
     } catch (err) {
       console.error('[AI] Gemini:', err);
       res.json({ reply: CHAT_FALLBACK });
     }
+  }));
+
+  /* Thống kê học thử: ghi ẩn danh, chỉ thầy xem */
+
+  const trialLimiter = ipLimiter(10, 120, 'Quá nhiều yêu cầu, vui lòng thử lại sau.');
+  app.post('/api/analytics/trial-event', trialLimiter, wrap(async (req, res) => {
+    const input = parse(trialEventSchema, req.body);
+    const stored = await appendTrialEvent(dataDir(), input);
+    if (!stored) console.warn('[trial] trial-events.jsonl đã đầy, bỏ qua sự kiện mới');
+    res.status(202).json({ ok: true });
+  }));
+
+  app.get('/api/lms/trial-stats', requireAuth(['ADMIN', 'TEACHER']), wrap(async (req, res) => {
+    const raw = String(req.query.days ?? '30');
+    const range: TrialRange = (TRIAL_RANGES as readonly string[]).includes(raw) ? (raw as TrialRange) : '30';
+    res.json({ summary: summarizeTrialEvents(await readTrialEvents(dataDir()), range) });
   }));
 
   /* LMS */

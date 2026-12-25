@@ -109,3 +109,47 @@ export function evaluateExcel(
 }
 
 export const formatVnd = (n: number): string => n.toLocaleString('vi-VN');
+
+/* ---------- Game Phi thuyền: 3 làn, né thiên thạch theo lượt ---------- */
+
+export type LaneIndex = 0 | 1 | 2;
+export type LanePhase = 'ready' | 'flying' | 'crashed' | 'finished';
+
+export interface LaneGameState {
+  lane: LaneIndex;
+  passed: number;
+  phase: LanePhase;
+}
+
+export type LaneGameAction =
+  | { type: 'pick'; lane: LaneIndex }
+  | { type: 'move'; delta: -1 | 1 }
+  | { type: 'launch' }
+  | { type: 'arrive'; obstacles: readonly LaneIndex[] }
+  | { type: 'restart' };
+
+export const initialLaneGame: LaneGameState = { lane: 1, passed: 0, phase: 'ready' };
+
+const clampLane = (n: number): LaneIndex => (n <= 0 ? 0 : n >= 2 ? 2 : 1);
+
+/** Chỉ đổi làn khi đang chờ hoặc đang bay; tới nơi mà trùng làn thiên thạch thì va chạm. */
+export function laneGameReducer(state: LaneGameState, action: LaneGameAction): LaneGameState {
+  switch (action.type) {
+    case 'pick':
+    case 'move': {
+      if (state.phase !== 'ready' && state.phase !== 'flying') return state;
+      const lane = action.type === 'pick' ? clampLane(action.lane) : clampLane(state.lane + action.delta);
+      return lane === state.lane ? state : { ...state, lane };
+    }
+    case 'launch':
+      return state.phase === 'ready' ? { ...state, phase: 'flying' } : state;
+    case 'arrive': {
+      if (state.phase !== 'flying') return state;
+      if (state.lane === action.obstacles[state.passed]) return { ...state, phase: 'crashed' };
+      const passed = state.passed + 1;
+      return { ...state, passed, phase: passed >= action.obstacles.length ? 'finished' : 'ready' };
+    }
+    case 'restart':
+      return initialLaneGame;
+  }
+}
