@@ -1,0 +1,20 @@
+/* Section video giới thiệu trên trang chủ (dùng biến màu của .academy) */
+.intro-video{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.intro-video-badge{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;color:var(--accent);background:#e3f0e6;border-radius:999px;padding:5px 12px}
+.intro-video-tracks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.intro-video-tracks li{display:flex;flex-direction:column;border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.intro-video-tracks strong{color:var(--ink)}
+.intro-video-tracks span{color:#425e56;font-size:.95rem}
+.intro-video .academy-actions button{border:1px solid #92aaa0;border-radius:10px;padding:12px 20px;font-weight:600;color:var(--ink);background:transparent}
+.intro-video-frame{justify-self:center;width:100%;max-width:340px;padding:8px;border-radius:24px;background:#0f1f2b;box-shadow:0 18px 40px rgba(16,40,34,.18)}
+.intro-video-frame video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000;object-fit:cover}
+@media(max-width:720px){
+  .intro-video{grid-template-columns:minmax(0,1fr)}
+  .intro-video-frame{order:-1;max-width:300px}
+  .intro-video .academy-actions>*{width:100%;justify-content:center}
+}
+.theme-dark .intro-video-badge{background:#1e4b3a;color:#c9f5be}
+.theme-dark .intro-video-tracks span{color:var(--night-muted)}
+.theme-dark .intro-video .academy-actions button{border-color:var(--night-border);color:var(--night-text)}
+/* Mobile: video đang phát thì tạm ẩn nút chat nổi (không đụng khung chat đang mở); dừng/hết video là hiện lại */
+@media(max-width:720px){:root[data-intro-video-playing] .quick-chat .chat-launcher{display:none}}

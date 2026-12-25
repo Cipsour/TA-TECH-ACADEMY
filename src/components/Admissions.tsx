@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Compass, Trophy, Route, Rocket, RotateCcw, Sparkl
 import './admissions.css';
 import { OpenClasses } from './School';
 import { PlacementTest } from './PlacementTest';
+import { IntroVideo } from './IntroVideo';
 import { STUDENT_PROJECTS_DATA } from '../data/projectsData';
 
 type Props = { register: import('../data/programs').Register };
@@ -235,6 +236,7 @@ export function AdmissionsHome({register}:Props) {
     <div className="academy-hero"><div><h1>Học lập trình, luyện thi và khám phá ngành công nghệ</h1>
     <p>Cùng thầy Tuấn Anh làm game với Scratch, học Python hoặc luyện thi HSG &amp; Olympic Tin học theo mục tiêu của em.</p>
     <div className="academy-actions"><a className="primary" href="/lop-dang-mo">Xem lớp đang mở <ArrowRight size={18}/></a><a className="secondary-hero-btn" href="#placement-test">Làm bài Test đầu vào (3 phút)</a><button onClick={()=>register()}>Đăng ký tư vấn</button></div></div><ScratchTrial register={register}/></div>
+    <IntroVideo register={register}/>
     <div id="programs" className="academy-block"><h2>Chọn mục tiêu học tập</h2><div className="goal-grid">{pages.map(({path,title,copy,icon:Icon,action})=><a className="goal-card home-scroll-reveal" href={'/'+path} key={path}><Icon size={25}/><h3>{title}</h3><p>{copy}</p><strong>{action} →</strong></a>)}</div></div>
     <div id="placement-test" className="academy-block home-scroll-reveal">
       <PlacementTest register={register}/>
