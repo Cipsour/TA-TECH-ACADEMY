@@ -9,7 +9,7 @@ import { academyStore } from "./server/academy";
 
 dotenv.config();
 
-import nodemailer from "nodemailer";
+import { describeEmailConfig, notifyRegistrationEmail } from "./server/notify";
 import {
   generateLeadsCsv, 
   getAllBookings,
@@ -198,50 +198,6 @@ async function startServer() {
     }
   });
 
-function notifyRegistrationEmail(lead: { name: string; phone: string; email?: string; grade?: string; desiredCourse: string; notes?: string; seat: string }) {
-  const cleanPhone = lead.phone.replace(/[^0-9]/g, "");
-  const details = [
-    "Họ tên: " + lead.name,
-    "Số điện thoại: " + lead.phone,
-    "Email: " + (lead.email || "Chưa cung cấp"),
-    "Khối lớp / Đối tượng: " + (lead.grade || "Mọi độ tuổi"),
-    "Lớp hoặc nhu cầu: " + lead.desiredCourse,
-    "Trạng thái chỗ: " + ({HELD:"Giữ chỗ", WAIT:"Danh sách chờ"}[lead.seat] ?? "Yêu cầu tư vấn"),
-    "Kết quả Test đầu vào / Ghi chú: " + (lead.notes || "Không có"),
-    "Chat Zalo ngay: https://zalo.me/" + cleanPhone,
-  ].join("\n");
-  void sendGmailNotification("[TA Tech Academy] Đăng ký mới - " + lead.name, details);
-}
-
-// Helper function to send instant Gmail notification to Teacher
-async function sendGmailNotification(subject: string, textContent: string) {
-  const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD;
-  const receiver = process.env.NOTIFICATION_RECEIVER_EMAIL || "cipcola2@gmail.com";
-
-  if (!user || !pass) {
-    console.log('[GMAIL NOTIFICATION] GMAIL_USER or GMAIL_APP_PASSWORD not configured in .env, skipping Gmail alert.');
-    return;
-  }
-
-  try {
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user, pass }
-    });
-
-    await transporter.sendMail({
-      from: `"TA TECH ACADEMY Notification" <${user}>`,
-      to: receiver,
-      subject: subject,
-      text: textContent
-    });
-    console.log(`[GMAIL NOTIFICATION SUCCESS] Sent email alert to ${receiver}`);
-  } catch (err: any) {
-    console.error('[GMAIL NOTIFICATION ERROR]', err.message);
-  }
-}
-
 // Helper function to send instant Telegram notification to Teacher's phone for Leads
 async function sendTelegramBotNotification(lead: any) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -298,7 +254,7 @@ async function sendTelegramBotNotification(lead: any) {
       // Tự động gửi tin nhắn báo về điện thoại Thầy ngay lập tức qua Telegram Bot & Gmail
       sendTelegramBotNotification(newLead).catch(e => console.error("Notification trigger error:", e));
 
-      notifyRegistrationEmail(newLead);
+      void notifyRegistrationEmail(newLead);
 
       res.status(201).json({
         success: true,
@@ -326,7 +282,7 @@ async function sendTelegramBotNotification(lead: any) {
     if (!req.body.classId) return res.status(409).json({error:"Chọn ca đã công bố trên trang Lớp đang mở.",path:"/lop-dang-mo"});
     try {
       const {lead,created}=academy.register(req.body);
-      if (created) notifyRegistrationEmail(lead);
+      if (created) void notifyRegistrationEmail(lead);
       res.status(201).json({success:true,booking:{id:lead.id,classId:lead.classId,seat:lead.seat}});
     } catch(e:any) {res.status(e.status||500).json({error:e.message});}
   });
@@ -395,6 +351,7 @@ async function sendTelegramBotNotification(lead: any) {
 
   app.listen(PORT, host, () => {
     console.log(`TA TECH Academy Server running on http://${host}:${PORT}`);
+    console.log(describeEmailConfig(process.env));
   });
 }
 
