@@ -12,9 +12,8 @@ git log -4 --oneline --decorate
 
 - **Thầy quyết:** "Không cần Ollama". Bỏ hẳn trợ lý chạy tại máy (Ollama, `scripts/start-local-ai.ps1`, `server/local-advisor.ts`) và chuỗi Gemini → Groq → Ollama của bản Codex. Không dựng lại.
 - Tư vấn AI giữ nguyên: `/api/ai/chat` dùng Gemini, che SĐT/email trước khi gửi, có câu trả lời dự phòng khi Gemini lỗi.
-- **Còn chờ thầy:**
-  - Có bật lại khung chat AI trên web không.
-  - Thời gian giữ file thống kê học thử.
+- **Khung chat AI trên web (thầy quyết 25/12):** "Để như hiện tại". Không thêm giao diện chat; `/api/ai/chat` vẫn giữ ở server.
+- **Còn chờ thầy:** thời gian giữ file thống kê học thử.
 - Việc chuyển tính năng từ bản Codex sang v2 coi như xong (đợt 1–7).
 
 ## 25/12/2026 — Đợt 7: game Phi thuyền, thống kê học thử, che liên hệ trước khi gửi AI
