@@ -2,6 +2,8 @@
 import type { DocMeta, Track } from '../../content/learn/types';
 import type { LessonInfo } from '../../content/ai/library';
 import { PATHS } from '../../lib/router';
+import { WORSE_AND_WORSE } from '../../content/case-studies/worse-and-worse';
+import { COURSE_META } from '../../content/game-course';
 
 export const SITE_URL = 'https://www.tuananhtinhoc.info.vn';
 export const SITE_NAME = 'TA Tech Academy';
@@ -49,6 +51,19 @@ export const PRACTICE_META: PageMeta = {
     'Bài học thử tương tác chạy ngay trên trình duyệt: viết code Python có chấm tự động, luyện tư duy thuật toán HSG, thực hành MOS và IC3. Không cần tài khoản.',
   path: PATHS.practice,
 };
+export const GAME_COURSE_META: PageMeta = {
+  title: COURSE_META.title,
+  description: COURSE_META.description,
+  path: PATHS.gameCourse,
+};
+/** Case study chưa công bố thì không cho lập chỉ mục (path = null). */
+export const CASE_STUDY_META: PageMeta = WORSE_AND_WORSE.published
+  ? {
+      title: 'Case study: học sinh lớp 6 tự làm game từ tranh vẽ tay',
+      description: 'Hành trình thật của một bạn lớp 6 biến 5 trang sổ vẽ chì thành game chơi được, cập nhật sau từng mốc học.',
+      path: PATHS.caseStudy,
+    }
+  : { title: `Case study đang tạm ẩn | ${SITE_NAME}`, description: 'Case study đang được cập nhật. Xem khóa học lập trình game 2D.', path: null };
 export const PARENT_META: PageMeta = { title: `Phụ huynh xem kết quả học | ${SITE_NAME}`, description: 'Nhập mã thầy gửi để xem điểm danh, bài tập và nhận xét của con.', path: null };
 export const NOT_FOUND_META: PageMeta = {
   title: `Không tìm thấy trang | ${SITE_NAME}`,

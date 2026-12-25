@@ -4,6 +4,7 @@ import { registerSeo } from "./server/seo";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { createApp } from "./server/app";
+import { logNotifyStatus } from "./server/lms/notify";
 
 dotenv.config();
 
@@ -37,6 +38,7 @@ async function startServer() {
   const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
   app.listen(PORT, HOST, () => {
     console.log(`TA TECH Academy Server running on http://${HOST}:${PORT}`);
+    logNotifyStatus();
   });
 }
 

@@ -10,3 +10,13 @@ describe('maskContacts', () => {
     expect(maskContacts('0901315275')).toBe('[số điện thoại]');
   });
 });
+
+import { emailConfigProblems } from '../lms/notify';
+
+describe('cấu hình email', () => {
+  it('thiếu biến nào báo tên biến đó, không trả giá trị', () => {
+    expect(emailConfigProblems({ GMAIL_USER: 'a@b.vn', GMAIL_APP_PASSWORD: 'x', NOTIFICATION_RECEIVER_EMAIL: 'c@d.vn' })).toEqual([]);
+    expect(emailConfigProblems({ GMAIL_USER: 'a@b.vn', GMAIL_APP_PASSWORD: 'x' })).toEqual(['NOTIFICATION_RECEIVER_EMAIL']);
+    expect(emailConfigProblems({ GMAIL_USER: 'your_gmail' })).toEqual(['GMAIL_USER', 'GMAIL_APP_PASSWORD', 'NOTIFICATION_RECEIVER_EMAIL']);
+  });
+});

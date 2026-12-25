@@ -12,6 +12,8 @@ export type Route =
   | { page: 'ai-lesson'; slug: string }
   | { page: 'practice' }
   | { page: 'practice-lesson'; slug: string }
+  | { page: 'game-course' }
+  | { page: 'case-study' }
   | { page: 'parent' }
   | { page: 'student' }
   | { page: 'staff' }
@@ -31,6 +33,8 @@ export const PATHS = {
   aiLesson: (id: number) => `/hoc-cung-ai/${aiLessonSlug(id)}`,
   practice: '/hoc-thu',
   practiceLesson: (id: string) => `/hoc-thu/${id}`,
+  gameCourse: '/khoa-hoc/lap-trinh-game-2d',
+  caseStudy: '/case-study/worse-and-worse',
   parent: '/phu-huynh',
   student: '/hoc-vien',
   staff: '/quan-tri',
@@ -55,6 +59,8 @@ export function parseRoute(pathname: string): Route {
     if (head === 'tai-lieu') return { page: 'doc', slug };
     if (head === 'hoc-cung-ai') return { page: 'ai-lesson', slug };
     if (head === 'hoc-thu') return { page: 'practice-lesson', slug };
+    if (head === 'khoa-hoc' && slug === 'lap-trinh-game-2d') return { page: 'game-course' };
+    if (head === 'case-study' && slug === 'worse-and-worse') return { page: 'case-study' };
   }
   return { page: 'not-found' };
 }

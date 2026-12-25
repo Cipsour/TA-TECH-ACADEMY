@@ -8,6 +8,76 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 25/12/2026 — Chuyển phần chỉ có trên bản live (vps-live) sang v2 + script chuyển dữ liệu SQLite ("Chuyển trước rồi deploy")
+
+Nhánh `claude/keen-sagan-8yqthf` (PR #4). Đã commit và push. **Chưa merge, chưa deploy.** Phiên này không có quyền vào VPS.
+
+**Đã chuyển sang v2**
+- PR #8 (video giới thiệu): `public/assets/videos/gioi-thieu-khoa-hoc.mp4` (2,3 MB) và poster. `src/content/introVideo.ts`, `src/components/home/IntroVideoSection.tsx`, đặt ngay sau Hero. Khi video đang phát, nút Zalo nổi ẩn đi (`data-video-playing` trên `<html>`).
+- `afb1918` + PR #7 (trang khóa game 2D và case study, kèm 6 demo động):
+  - Trang `/khoa-hoc/lap-trinh-game-2d`: SSR, JSON-LD Course + FAQPage + breadcrumb, có trong sitemap.
+  - Trang `/case-study/worse-and-worse`: `published: false` nên trả noindex và không vào sitemap. Muốn hiện thì đổi `published` trong `src/content/case-studies/worse-and-worse.ts` và `CASE_STUDY_META.path` trong `src/components/learn/meta.ts`.
+  - Mã ở `src/components/course/**`, `src/components/case-study/**`, `src/content/game-course.ts`. Dùng màu v2, không mang bảng màu xanh lá của bản live.
+- PR #9 (email):
+  - Email chỉ gửi khi có đủ cả 3 biến `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFICATION_RECEIVER_EMAIL`; không tự đoán địa chỉ nhận.
+  - Thêm timeout cho SMTP.
+  - Khi khởi động, log in dòng `[EMAIL]` và `[TELEGRAM]` báo bật/tắt. Chỉ in tên biến, không in giá trị.
+  - Phần tách đăng nhập học viên/quản trị: v2 đã tách sẵn (`/hoc-vien`, `/quan-tri`) và client không chứa mật khẩu mẫu, nên không phải làm thêm.
+- Link cũ trả 301 (`src/lib/legacyRedirects.ts`, gắn trong `server/seo.ts`):
+  - `/admin`→`/quan-tri`, `/lms`→`/hoc-vien`, `/kham-pha?try=x`→`/hoc-thu/x`, `/luyen-thi`→lộ trình HSG.
+  - `/lop-dang-mo`, `/faq`, `/about` → mục tương ứng trên trang chủ.
+  - `/test-dau-vao`→`/?test=trang_cu`.
+  - `/courses`, `/roadmap`, `/huong-nghiep`, `/khoa-hoc` → `/lo-trinh`.
+- Sửa lỗi tiềm ẩn: bundle server (cjs) có `import.meta.env` rỗng. Đã đổi thành `import.meta.env?.…` trong `CaseStudyPage`, `PendingValue`, `analytics`, để SSR không văng lỗi.
+
+**Script chuyển dữ liệu** `scripts/migrate-codex-sqlite.ts`, logic ở `server/migrate/codexToV2.ts`
+- Đọc `data/academy.sqlite` ở chế độ chỉ đọc.
+- Mặc định chỉ chạy thử, in báo cáo. Thêm `--apply` mới ghi; trước khi ghi tự sao lưu JSON cũ vào `data/backup-truoc-chuyen-du-lieu-*`.
+- Chạy lại nhiều lần không bị nhân đôi.
+- Cách chuyển từng bảng:
+  - `students` → `users.json`, **giữ nguyên mật khẩu cũ**: mã scrypt của bản live được đổi sang định dạng `scrypt$16384$8$1$…` của v2. Email đã có trong `users.json` (ví dụ admin) thì giữ tài khoản v2.
+  - `requests` → `leads.json`. Ghi chú thêm lớp và trạng thái chỗ; `seat=ENROLLED` thành `CONVERTED`.
+  - Lớp có học viên hoặc có bài tập → `lms/classes.json`. `tasks` → `assignments`. `answers` → `submissions` (có nhận xét thì tính là đã chấm, điểm để trống).
+- Điểm danh, nhận xét, bài đã học, lớp chỉ là lịch mở → `data/migration/codex-extra.json` để tra cứu. Giấy chứng nhận PDF trong SQLite không chuyển (file SQLite vẫn giữ).
+- Nếu VPS đặt `DATABASE_URL`, đăng ký mới đọc từ PostgreSQL; script sẽ cảnh báo.
+- Test: `server/lms/__tests__/migrate.test.ts` tạo DB đúng cấu trúc bản live. Kiểm tra được: học viên đăng nhập v2 bằng mật khẩu cũ, thấy lớp và bài đã chấm; admin thấy đăng ký cũ; chạy lại không thêm gì. Đã chạy thử và `--apply` thật bằng dòng lệnh trên DB giả.
+
+**Kiểm tra**
+- lint 0, lint:strict 0.
+- Vitest 37 file, 363/363.
+- check-content OK.
+- build 2200 modules. Còn 4 cảnh báo `import.meta` ở bundle cjs, đã xử lý an toàn.
+- Chạy bản production trên máy: `/`, trang game 2D, case study trả 200. `/admin`, `/kham-pha?try=python`, `/luyen-thi` trả 301 đúng đích. File video trả 200. Log khởi động có dòng `[EMAIL]`/`[TELEGRAM]`.
+- Playwright trên iPhone 13 và 1280px: 1 thẻ h1, không tràn ngang, không lỗi console.
+
+**Runbook deploy cho thầy (chạy theo thứ tự)**
+1. Trên VPS, sao lưu:
+   ```bash
+   cd /var/www/TA-TECH-ACADEMY
+   tar czf ~/backup-$(date +%F).tgz data .env
+   ```
+2. Merge PR #4 vào `main` trên GitHub.
+3. Sửa `.env` trên VPS:
+   - `JWT_SECRET` (≥32 ký tự), `AUTH_SALT` (≥16 ký tự, **đặt một lần, không đổi về sau**), `ADMIN_PASSWORD`.
+   - Đủ 3 biến email nếu muốn nhận mail. Tùy chọn: `GEMINI_API_KEY`, Telegram.
+4. Trên máy thầy: `VPS_DEPLOY_BRANCH=main node deploy_vps.js` (PowerShell: `$env:VPS_DEPLOY_BRANCH="main"; node deploy_vps.js`).
+5. Trên VPS, chuyển dữ liệu:
+   ```bash
+   pm2 stop tuananhtinhoc-academy
+   npx tsx scripts/migrate-codex-sqlite.ts
+   ```
+   Xem số liệu chạy thử. Đúng thì chạy `npx tsx scripts/migrate-codex-sqlite.ts --apply`, rồi `pm2 start tuananhtinhoc-academy`.
+6. Kiểm tra:
+   - `pm2 logs tuananhtinhoc-academy --lines 30` có dòng `[EMAIL]`.
+   - Đăng nhập `/quan-tri`. Nếu không vào được: `npx tsx scripts/reset-admin-password.ts`.
+   - Một học viên cũ đăng nhập `/hoc-vien` bằng mật khẩu cũ.
+7. Nếu lỗi, quay lại bản cũ: `VPS_DEPLOY_BRANCH=vps-live node deploy_vps.js` và giải nén bản sao lưu ở bước 1. Giữ nhánh `vps-live` để có đường lui.
+
+**Còn lại**
+- Thầy quyết định có gắn link trang game 2D vào lộ trình `lam-game-godot` hoặc trang chủ không.
+- Thầy quyết định khi nào công bố case study.
+- PR #8 (base `vps-live`) có thể đóng sau khi deploy v2 thành công.
+
 ## 25/12/2026 — Tổng kết trước khi quyết định deploy v2 lên VPS (chỉ kiểm tra, không đổi code)
 
 - **Thầy hỏi:** việc chuyển tính năng đã xong chưa; cần bản tóm tắt để quyết định giao phiên khác deploy toàn bộ lên VPS.

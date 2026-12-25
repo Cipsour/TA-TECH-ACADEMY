@@ -8,6 +8,7 @@ import { CoursesSection } from './CoursesSection';
 import { FaqSection } from './FaqSection';
 import { FinalCta } from './FinalCta';
 import { HeroSection } from './HeroSection';
+import { IntroVideoSection } from './IntroVideoSection';
 import { HowItWorks } from './HowItWorks';
 import { ScheduleSection } from './ScheduleSection';
 import { TeacherSection } from './TeacherSection';
@@ -68,6 +69,7 @@ export const HomePage: React.FC<{ teaser?: React.ReactNode }> = ({ teaser }) => 
   return (
     <>
       <HeroSection />
+      <IntroVideoSection />
       <CoursesSection />
       <ScheduleSection />
       <HowItWorks />
