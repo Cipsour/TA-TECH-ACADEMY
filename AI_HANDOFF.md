@@ -8,6 +8,15 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 26/12/2026 — Thầy tự merge PR #4 và deploy
+
+- Thầy trả lời "Tôi sẽ merge và deploy". Phiên này không merge, không deploy, không có quyền vào VPS.
+- Lúc ghi: PR #4 đang mở, trạng thái `clean`. Nhánh `claude/keen-sagan-8yqthf` đã khớp với remote ở commit `d7db62a`.
+- Thầy làm theo "Runbook deploy" trong mục 25/12/2026 bên dưới: sao lưu → merge → sửa `.env` → `VPS_DEPLOY_BRANCH=main node deploy_vps.js` → chạy thử script chuyển dữ liệu rồi `--apply` → kiểm tra.
+- **Phiên sau:** hỏi thầy kết quả deploy, gồm số liệu lần chạy thử script, học viên cũ có đăng nhập được không, và dòng `[EMAIL]` trong `pm2 logs`.
+  - Nếu deploy xong: nhánh mặc định là `main`. PR #8 và nhánh `vps-live` chỉ giữ để quay lại bản cũ.
+  - Nếu PR #4 đã merge: làm tiếp trên nhánh mới tách từ `main`.
+
 ## 25/12/2026 — Chuyển phần chỉ có trên bản live (vps-live) sang v2 + script chuyển dữ liệu SQLite ("Chuyển trước rồi deploy")
 
 Nhánh `claude/keen-sagan-8yqthf` (PR #4). Đã commit và push. **Chưa merge, chưa deploy.** Phiên này không có quyền vào VPS.
