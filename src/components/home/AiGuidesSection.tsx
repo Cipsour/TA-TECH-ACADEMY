@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, Link2, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { LESSON_DEMOS } from '../../data/ai/demos';
 import { AI_LIBRARY } from '../../data/ai/library';
 import { AI_LESSONS } from '../../data/ai/lessons';
 import { AI_SOURCES } from '../../data/ai/sources';
@@ -9,6 +10,7 @@ import { useAiProgress } from '../../hooks/useAiProgress';
 import { Section } from '../ui/Section';
 import { CopyButton } from './ai/CopyPrompt';
 import { ExercisePanel } from './ai/ExercisePanel';
+import { LessonDemo } from './ai/LessonDemo';
 import { LibraryList } from './ai/LibraryList';
 import { LevelTabs } from './ai/LevelTabs';
 import { SourcesList } from './ai/SourcesList';
@@ -106,6 +108,7 @@ export const AiGuidesSection: React.FC = () => {
             const open = openId === g.id;
             const status = lessonStatus(g, level, progress);
             const exs = exercisesFor(g, level);
+            const demo = LESSON_DEMOS[g.id];
             const sources = AI_SOURCES.filter((s) => g.sourceIds.includes(s.id));
             return (
               <div key={g.id} id={`ai-lesson-${g.id}`} className="rounded-[14px] border border-rule bg-card scroll-mt-24">
@@ -137,6 +140,7 @@ export const AiGuidesSection: React.FC = () => {
                 {open && (
                   <div id={`ai-body-${g.id}`} className="px-5 pb-5 grid gap-4 text-ink-soft leading-relaxed">
                     <p>{g.summary}</p>
+                    {demo && <LessonDemo demo={demo} originalUrl={sources.find((s) => s.id.startsWith('nhatanh-'))?.url} />}
                     <ol className="list-decimal pl-5 grid gap-1">
                       {g.steps.map((s) => (
                         <li key={s}>{s}</li>

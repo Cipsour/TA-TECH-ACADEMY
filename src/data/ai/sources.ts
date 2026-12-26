@@ -3,6 +3,7 @@ import type { AiSource } from './types';
 /**
  * Nguồn tham khảo. Chỉ dẫn link, không chép nội dung. URL lấy từ kết quả tra cứu ngày 2026-12-23;
  * chưa đối chiếu toàn văn từng trang (xem `note`), cần kiểm tra lại trước khi trích số liệu cụ thể.
+ * Nhóm `nhatanh-*` đã đọc bài gốc ngày 2026-12-26: viết lại bằng lời riêng, không chép prompt.
  * Riêng nhóm `5phutai-*` đã đọc bài gốc ngày 2026-12-24. Điều khoản của họ cấm đăng lại: chỉ dẫn link, không chép prompt.
  */
 const D = '2026-12-23';
@@ -27,4 +28,9 @@ export const AI_SOURCES: readonly AiSource[] = [
   { id: '5phutai-agent-chatbot', title: 'AI Agent khác gì chatbot?', publisher: 'Thanh Trần - 5 Phút AI', url: 'https://ai5phut.com/blog/ai-agent-khac-gi-chatbot', kind: 'bao-chi', accessed: '2026-12-24' },
   { id: '5phutai-5-cap-do', title: '5 cấp độ dùng AI trong doanh nghiệp nhỏ', publisher: 'Thanh Trần - 5 Phút AI', url: 'https://ai5phut.com/blog/5-cap-do-dung-ai-trong-doanh-nghiep', kind: 'bao-chi', accessed: '2026-12-24' },
   { id: '5phutai-local', title: 'AI local không cần mạng: dựng trạm AI riêng', publisher: 'Thanh Trần - 5 Phút AI', url: 'https://ai5phut.com/blog/ai-local-tram-ai-rieng', kind: 'bao-chi', accessed: '2026-12-24', note: 'Bài hợp tác với AMD' },
+  { id: 'nhatanh-ban-tin-10', title: 'Newsletter số 10: 4 bang ở Mỹ kiện các công ty AI', publisher: 'Nhật Anh AI', url: 'https://nhatanh.ai/newsletter/so-10', kind: 'bao-chi', accessed: '2026-12-26' },
+  { id: 'nhatanh-skills', title: 'Tại sao Anthropic đang ngừng xây dựng AI agents?', publisher: 'Nhật Anh AI', url: 'https://nhatanh.ai/skills-not-agents/', kind: 'bao-chi', accessed: '2026-12-26' },
+  { id: 'nhatanh-opus-5-6', title: 'Claude Opus 5.6: Anthropic đã trở lại ngôi đầu?', publisher: 'Nhật Anh AI', url: 'https://nhatanh.ai/opus-5-6/', kind: 'bao-chi', accessed: '2026-12-26', note: 'Điểm số trong bài lấy từ bảng của hãng' },
+  { id: 'nhatanh-duet', title: 'Tất cả những gì bạn cần biết về Claude Duet', publisher: 'Nhật Anh AI', url: 'https://nhatanh.ai/claude-duet/', kind: 'bao-chi', accessed: '2026-12-26', note: 'Cần gói trả phí; sản phẩm mới, thông tin dễ đổi' },
+  { id: 'anthropic-multi-agent', title: 'How we built our multi-agent research system', publisher: 'Anthropic', url: 'https://www.anthropic.com/engineering/multi-agent-research-system', kind: 'chinh-thuc', accessed: '2026-12-26', note: 'Số liệu do hãng tự đo' },
 ];

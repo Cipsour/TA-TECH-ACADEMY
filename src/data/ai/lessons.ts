@@ -525,6 +525,81 @@ export const AI_LESSONS: readonly AiLesson[] = [
     ]
   },
   {
+    "id": "noi-thay-vi-go",
+    "title": "Nói thay vì gõ: nhanh, nhưng phải soát",
+    "levels": [
+      "THCS",
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 6,
+    "summary": "Nhiều công cụ AI nghe bạn nói rồi gõ thành chữ. Nhanh hơn gõ, nhưng máy có thể nghe nhầm mà câu vẫn trôi chảy. Ba chỗ cần soát: con số, tên riêng và chữ \"không\".",
+    "steps": [
+      "Xem công cụ có cho phép lứa tuổi của bạn không. Đừng ghi âm người khác khi chưa hỏi.",
+      "Nói từng câu ngắn. Gặp số thì nói rõ: \"mười lăm, một năm\".",
+      "Nhờ AI chỉ sửa dấu câu và chính tả, không đổi số, tên hay ý.",
+      "Đọc lại trước khi gửi, dò riêng số, tên và chữ \"không\"."
+    ],
+    "prompt": "Đây là chữ máy ghi từ lời mình nói: [dán chữ]. Chỉ sửa dấu câu và chính tả. Giữ nguyên mọi con số, tên và từ phủ định. Chỗ nào nghi nghe nhầm thì đánh dấu [?], đừng tự đoán.",
+    "thinkFirst": "Nếu một con số trong lời nhắn này sai, ai sẽ gặp rắc rối?",
+    "verify": [
+      "Mỗi con số khớp với điều bạn định nói.",
+      "Tên người, tên phòng viết đúng.",
+      "Chữ \"không\", \"chưa\", \"đừng\" còn nguyên."
+    ],
+    "exercises": [
+      {
+        "id": "t10-loi-nhan-hop-nhom",
+        "title": "Bắt lỗi: lời nhắn họp nhóm",
+        "levels": [
+          "THCS",
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 8,
+        "kind": "bat-loi",
+        "task": "Bạn nói: \"Thứ Năm, mười bốn giờ, nhóm mình họp ở phòng B12. An mang mười lăm tờ giấy A3, không cần mang kéo.\"\nMáy ghi: \"Thứ Năm, 4 giờ chiều, nhóm mình họp ở phòng B12. An mang 50 tờ giấy A3, cần mang kéo.\"\nCó mấy chỗ sai? Mỗi chỗ gây ra chuyện gì?",
+        "prompt": "So hai câu sau: [điều mình nói] và [chữ máy ghi]. Lập bảng những chỗ khác nhau về số, tên và từ phủ định. Chưa sửa giúp mình.",
+        "verify": "Gạch chân mọi con số và chữ \"không\" ở câu gốc, rồi dò từng chỗ ở câu máy ghi.",
+        "hints": [
+          "14 giờ là mấy giờ chiều?",
+          "Có một chữ ngắn bị mất làm câu đổi nghĩa."
+        ],
+        "answer": "Có 3 chỗ sai. 14 giờ là 2 giờ chiều, không phải 4 giờ, nên có bạn đến trễ 2 tiếng. 15 tờ thành 50 tờ, An tốn tiền mua thừa. Mất chữ \"không\" nên An mang kéo dù không cần. Phòng B12 vẫn đúng.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Thấy câu trôi chảy nên cho là đúng"
+                },
+                {
+                  "score": 2,
+                  "description": "Tìm được 1 chỗ sai"
+                },
+                {
+                  "score": 3,
+                  "description": "Tìm được 2 chỗ sai"
+                },
+                {
+                  "score": 4,
+                  "description": "Tìm đủ 3 chỗ và nêu được hậu quả từng chỗ"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "nhatanh-ban-tin-10",
+      "commonsense-using-ai-wisely"
+    ]
+  },
+  {
     "id": "hoc-bai-khong-chep",
     "title": "Dùng AI để hiểu bài, không phải để chép bài",
     "levels": [
@@ -973,6 +1048,79 @@ export const AI_LESSONS: readonly AiLesson[] = [
     ]
   },
   {
+    "id": "mot-tro-ly-nhieu-quy-trinh",
+    "title": "Một trợ lý, nhiều quy trình",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 12,
+    "summary": "Đừng vội tạo mỗi việc một trợ lý AI. Hãy dùng một trợ lý và viết cho nó nhiều quy trình ngắn. Đổi quy định thì sửa một chỗ. Đội nhiều trợ lý vẫn có ích khi việc lớn chia được thành các phần làm song song.",
+    "steps": [
+      "Chọn một việc bạn làm mỗi tuần và đã rõ các bước.",
+      "Viết tên ngắn, rồi mô tả: việc này làm gì và khi nào dùng.",
+      "Viết tối đa 5 bước, bước cuối là tự kiểm.",
+      "Lưu thành file, đưa cho AI khi cần. Quy trình tải trên mạng thì đọc hết trước khi dùng, nhất là bước gửi dữ liệu."
+    ],
+    "prompt": "Giúp mình viết quy trình cho việc [làm thẻ ôn từ vựng]. Gồm: tên ngắn; mô tả việc nó làm và khi nào dùng; tối đa 5 bước; cách tự kiểm. Hỏi mình từng câu về phần còn thiếu, đừng tự thêm bước.",
+    "thinkFirst": "Người chưa biết việc này đọc xong có làm được không?",
+    "verify": [
+      "Mô tả nói rõ khi nào dùng.",
+      "Không có hai quy trình mô tả giống nhau.",
+      "Một bạn làm theo được mà không phải hỏi thêm."
+    ],
+    "exercises": [
+      {
+        "id": "p10-mo-ta-quy-trinh",
+        "title": "Viết lại mô tả để AI chọn đúng",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 12,
+        "kind": "thuc-hanh",
+        "task": "Bạn có 3 quy trình:\n(A) the-on: \"Giúp học tập.\"\n(B) tom-tat: \"Hỗ trợ việc học tốt hơn.\"\n(C) kiem-nguon: \"Kiểm tra link và số liệu. Dùng khi bài viết sắp nộp có trích nguồn.\"\nBạn giao: \"Chuẩn bị giúp mình bài 5 để mai kiểm tra từ vựng\". Vì sao AI dễ chọn nhầm? Viết lại mô tả (A) và (B).",
+        "prompt": "Đây là các quy trình của mình: [tên và mô tả]. Với việc [mô tả việc], bạn chọn quy trình nào? Trích đúng chữ trong mô tả khiến bạn chọn.",
+        "verify": "Che tên quy trình, chỉ đọc mô tả. Một bạn khác có đoán đúng việc không?",
+        "hints": [
+          "Hai mô tả nào đổi chỗ cho nhau mà không ai nhận ra?",
+          "Mô tả (C) có phần nào mà (A) và (B) thiếu?"
+        ],
+        "answer": "(A) và (B) gần như giống nhau và không nói khi nào dùng. (C) tốt vì có cả hai. Ví dụ sửa: (A) \"Làm thẻ hỏi đáp từ danh sách từ. Dùng khi ôn từ vựng hoặc định nghĩa\". (B) \"Rút bài đọc dài thành 5 ý. Dùng khi cần nắm nội dung trước khi học kỹ\".",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Cho rằng cả ba mô tả đều ổn"
+                },
+                {
+                  "score": 2,
+                  "description": "Thấy (A) và (B) mơ hồ nhưng chưa sửa được"
+                },
+                {
+                  "score": 3,
+                  "description": "Sửa được một mô tả có đủ việc làm và khi nào dùng"
+                },
+                {
+                  "score": 4,
+                  "description": "Sửa được cả hai, đọc lên không nhầm với nhau"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "nhatanh-skills",
+      "anthropic-multi-agent"
+    ]
+  },
+  {
     "id": "ai-va-xa-hoi",
     "title": "AI, thiên lệch và việc làm: nhìn hai phía",
     "levels": [
@@ -1142,6 +1290,79 @@ export const AI_LESSONS: readonly AiLesson[] = [
     ]
   },
   {
+    "id": "doc-bang-diem-ai",
+    "title": "Đọc bảng điểm AI cho đúng",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 8,
+    "summary": "Mỗi lần ra AI mới, các hãng đưa bảng điểm cao ngất. Điểm đó có ích, nhưng chỉ đo vài loại việc, và hãng được chọn bài để khoe. Hỏi ba câu trước khi tin: ai công bố, đo việc gì, có cùng cách đo không.",
+    "steps": [
+      "Tìm xem ai công bố bảng: chính hãng hay bên độc lập.",
+      "Đọc tên từng bài đo, ghi lại nó đo việc gì.",
+      "Chỉ so hai con số khi cùng bài đo và cùng cách chấm.",
+      "Lấy 3 việc thật của bạn, giao cho 2 công cụ rồi tự chấm."
+    ],
+    "prompt": "Đây là một bảng điểm AI: [dán bảng và nguồn]. Cho mình biết ai công bố, từng bài đo việc gì, cặp số nào không so được với nhau. Chưa kết luận công cụ nào tốt hơn.",
+    "thinkFirst": "Bài đo này có giống việc mình cần làm không?",
+    "verify": [
+      "Tìm được tên bên công bố và ngày công bố.",
+      "Không so hai số từ hai cách đo khác nhau.",
+      "Có ít nhất một phép thử trên việc của chính bạn."
+    ],
+    "exercises": [
+      {
+        "id": "p11-bang-diem-hai-ai",
+        "title": "Bắt lỗi: \"AI này giỏi hơn mọi mặt\"",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 10,
+        "kind": "bat-loi",
+        "task": "Bảng giả định, đăng trên trang của hãng A:\nLập trình: A 58, B 44\nViệc văn phòng: A 63, B 71\nHình ảnh: A 91, B 87 (điểm của B do bên khác chấm, cách chấm khác)\nAI kết luận: \"A giỏi hơn B ở mọi mặt. Bạn làm thư ký câu lạc bộ thì nên chọn A\". Kết luận sai ở đâu?",
+        "prompt": "Kết luận [dán kết luận] có được bảng [dán bảng] chứng minh không? Xét từng dòng, trích con số làm bằng chứng.",
+        "verify": "Khoanh số lớn hơn ở từng dòng. Gạch bỏ dòng có hai cách chấm khác nhau.",
+        "hints": [
+          "Dòng nào B cao hơn?",
+          "Thư ký câu lạc bộ cần loại việc nào nhất?"
+        ],
+        "answer": "Sai ở 3 chỗ. Việc văn phòng B cao hơn (71 so với 63), mà đó lại là việc gần với thư ký nhất. Dòng hình ảnh không so được vì khác cách chấm. Bảng do hãng A đăng nên cần thêm nguồn độc lập. Bảng chỉ cho thấy A cao hơn ở bài lập trình. Muốn chọn, hãy thử cả hai với việc thật.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Đồng ý với kết luận của AI"
+                },
+                {
+                  "score": 2,
+                  "description": "Tìm được 1 chỗ sai"
+                },
+                {
+                  "score": 3,
+                  "description": "Tìm được 2 chỗ sai"
+                },
+                {
+                  "score": 4,
+                  "description": "Tìm đủ 3 chỗ và đề xuất cách thử bằng việc thật"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "nhatanh-opus-5-6",
+      "oecd-ai-literacy"
+    ]
+  },
+  {
     "id": "giao-viec-co-duyet",
     "title": "Giao việc cho AI nhưng giữ khâu duyệt",
     "levels": [
@@ -1237,6 +1458,79 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "sourceIds": [
       "5phutai-agent-chatbot",
       "5phutai-5-cap-do"
+    ]
+  },
+  {
+    "id": "tro-ly-tu-nhan-truoc",
+    "title": "Trợ lý AI tự nhắn trước: cho nó làm đến đâu?",
+    "levels": [
+      "THPT",
+      "Sinh viên"
+    ],
+    "minutes": 10,
+    "summary": "Có loại trợ lý AI không chờ bạn hỏi. Nó tự xem lịch, tin nhắn rồi nhắc hoặc làm giúp, kể cả khi bạn tắt máy. Muốn dùng yên tâm, hãy viết quy tắc trước rồi mới cấp quyền.",
+    "steps": [
+      "Liệt kê các tình huống lặp lại, ví dụ các loại bình luận trên trang câu lạc bộ.",
+      "Chia thành 4 nhóm: tự làm; soạn sẵn chờ duyệt; không chắc thì đưa cho người; không được làm.",
+      "Thử quy tắc trên dữ liệu cũ, đếm số lần làm nhầm và số lần bỏ lọt.",
+      "Chỉ kết nối ứng dụng cần thiết. Biết chỗ tạm dừng và xem lại nhật ký. Trợ lý chạy ngầm vẫn tốn hạn mức."
+    ],
+    "prompt": "Đây là quy tắc của mình: [dán quy tắc]. Đây là 10 tình huống giả lập: [dán]. Xếp từng tình huống vào một nhóm và nêu quy tắc đã dùng. Chỗ nào quy tắc chưa rõ thì nói ra, đừng tự đoán.",
+    "thinkFirst": "Việc này làm nhầm thì có hoàn tác được không?",
+    "verify": [
+      "Xóa, gửi, đăng và trả tiền đều phải hỏi trước, trừ khi quy tắc đã thử kỹ.",
+      "Có nhóm \"không chắc thì đưa cho người\".",
+      "Tin nhắn riêng của người khác không bị đưa vào khi họ chưa biết."
+    ],
+    "exercises": [
+      {
+        "id": "p12-quy-tac-binh-luan",
+        "title": "Bắt lỗi: quy tắc xóa bình luận",
+        "levels": [
+          "THPT",
+          "Sinh viên"
+        ],
+        "minutes": 12,
+        "kind": "bat-loi",
+        "task": "Trang câu lạc bộ có quy tắc: \"Xóa mọi bình luận có chữ Zalo\". Năm bình luận mới:\n(1) \"Bán nick game giá rẻ, nhắn Zalo mình\"\n(2) \"Câu lạc bộ có nhóm Zalo không ạ?\"\n(3) \"Buổi hôm qua vui lắm, cảm ơn các bạn\"\n(4) \"Bán n1ck game, nhắn za l0 nhé\"\n(5) \"Thứ Bảy đổi sang mấy giờ ạ?\"\nQuy tắc xóa nhầm câu nào, bỏ lọt câu nào? Viết lại quy tắc.",
+        "prompt": "Quy tắc của mình là [dán quy tắc]. Hãy nghĩ ra 3 bình luận bình thường bị xóa nhầm và 3 bình luận rác lọt qua. Chưa sửa quy tắc giúp mình.",
+        "verify": "Áp quy tắc đúng từng chữ như một cái máy, đừng đoán ý người viết.",
+        "hints": [
+          "Câu nào có chữ \"Zalo\" nhưng là câu hỏi thật?",
+          "Người gửi rác cố tình viết sai chữ để làm gì?"
+        ],
+        "answer": "Xóa nhầm (2), bỏ lọt (4). Ví dụ sửa theo ý định thay vì theo chữ: rao bán không liên quan thì ẩn và báo lại; câu hỏi như (2) và (5) thì soạn câu trả lời chờ duyệt; lời cảm ơn như (3) thì để nguyên; không chắc thì đưa cho người. Ẩn an toàn hơn xóa vì còn khôi phục được.",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "muc-dat",
+              "label": "Mức đạt của bạn",
+              "levels": [
+                {
+                  "score": 1,
+                  "description": "Cho rằng quy tắc đã ổn"
+                },
+                {
+                  "score": 2,
+                  "description": "Tìm được câu xóa nhầm hoặc câu bỏ lọt"
+                },
+                {
+                  "score": 3,
+                  "description": "Tìm đủ câu (2) và (4)"
+                },
+                {
+                  "score": 4,
+                  "description": "Tìm đủ và viết lại quy tắc có nhóm \"không chắc thì đưa cho người\""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "sourceIds": [
+      "nhatanh-duet",
+      "anthropic-ai-fluency"
     ]
   },
   {
