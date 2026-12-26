@@ -10,3 +10,9 @@ coverage/
 
 # Dữ liệu cá nhân và tài khoản: không đưa vào git
 data/*.json
+data/*.jsonl
+data/*.sqlite*
+data/backup-*/
+data/migration/
+data/lms/
+data/uploads/

@@ -13,12 +13,14 @@ const UNSURE = 'Chưa rõ – nhờ thầy tư vấn';
 /** Form đăng ký học thử: 3 trường (tên, SĐT/Zalo, khối lớp) + khóa chọn sẵn. */
 export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ course, source }) => {
   const { closeDialog } = useSiteActions();
-  const courseOptions = [...OFFERINGS.map((o) => o.shortName), UNSURE];
+  const openCourses: string[] = OFFERINGS.map((o) => o.shortName);
+  // Lộ trình "nhận dạy theo yêu cầu" không có trong OFFERINGS: thêm để thầy biết khách hỏi lộ trình nào.
+  const courseOptions = [...(course && !openCourses.includes(course) ? [course] : []), ...openCourses, UNSURE];
   const [values, setValues] = useState<LeadInput>({
     name: '',
     phone: '',
     grade: '' as LeadInput['grade'],
-    desiredCourse: course && courseOptions.includes(course) ? course : UNSURE,
+    desiredCourse: course || UNSURE,
   });
   const [errors, setErrors] = useState<LeadErrors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');

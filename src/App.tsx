@@ -1,120 +1,121 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, LogOut } from 'lucide-react';
-import { UserRole } from './types';
+import React, { Suspense, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SiteActionsProvider, useSiteActions } from './context/SiteActions';
-import { SiteHeader } from './components/layout/SiteHeader';
-import { SiteFooter } from './components/layout/SiteFooter';
-import { HeroSection } from './components/home/HeroSection';
-import { CoursesSection } from './components/home/CoursesSection';
-import { ScheduleSection } from './components/home/ScheduleSection';
-import { HowItWorks } from './components/home/HowItWorks';
-import { ThcsRoadmap } from './components/home/ThcsRoadmap';
-import { TeacherSection } from './components/home/TeacherSection';
-import { AiGuidesSection } from './components/home/AiGuidesSection';
-import { FaqSection } from './components/home/FaqSection';
-import { FinalCta } from './components/home/FinalCta';
-import { StudentProjects } from './components/StudentProjects';
-import { SiteDialogs } from './components/dialogs/SiteDialogs';
 import { FloatingZalo } from './components/FloatingZalo';
-import { ZaloToast } from './components/ZaloToast';
-import { LmsPortal } from './components/LmsPortal';
-import { AdminCrm } from './components/AdminCrm';
 import { LoginModal } from './components/LoginModal';
+import { ZaloToast } from './components/ZaloToast';
+import { SiteDialogs } from './components/dialogs/SiteDialogs';
+import { HomePage } from './components/home/HomePage';
+import { PublicShell } from './components/layout/PublicShell';
+import { AreaPage, Loading } from './components/learn/AreaPages';
+import { ErrorBoundary } from './components/learn/ErrorBoundary';
+import { NotFoundPage } from './components/learn/NotFoundPage';
+import { lazyPage } from './components/learn/lazyPage';
+import { parseRoute, usePathname, type Route } from './lib/router';
 
-/** Trang công khai: 1 trang, 1 hành động chính (test 4 phút), Zalo là kênh phụ. */
-const PublicSite: React.FC<{ onStudentArea: () => void; onAdminArea: () => void; overlayOpen: boolean }> = ({
-  onStudentArea,
-  onAdminArea,
-  overlayOpen,
-}) => {
-  const { dialog } = useSiteActions();
+const TracksPage = lazyPage(() => import('./components/learn/TracksPage').then((m) => m.TracksPage));
+const TrackPage = lazyPage(() => import('./components/learn/TrackPage').then((m) => m.TrackPage));
+const DocsPage = lazyPage(() => import('./components/learn/DocsPage').then((m) => m.DocsPage));
+const DocPage = lazyPage(() => import('./components/learn/DocPage').then((m) => m.DocPage));
+const LearnOnlinePage = lazyPage(() => import('./components/learn/LearnOnlinePage').then((m) => m.LearnOnlinePage));
+
+const AiLibraryPage = lazyPage(() => import('./components/ai/AiLibraryPage').then((m) => m.AiLibraryPage));
+const AiLessonPage = lazyPage(() => import('./components/ai/AiLessonPage').then((m) => m.AiLessonPage));
+const PracticePage = lazyPage(() => import('./components/practice/PracticePage').then((m) => m.PracticePage));
+const PracticeLessonPage = lazyPage(() => import('./components/practice/PracticeLessonPage').then((m) => m.PracticeLessonPage));
+const GameCoursePage = lazyPage(() => import('./components/course/GameCoursePage').then((m) => m.GameCoursePage));
+const CaseStudyPage = lazyPage(() => import('./components/case-study/CaseStudyPage').then((m) => m.CaseStudyPage));
+const ParentPage = lazyPage(() => import('./components/lms/ParentPage').then((m) => m.ParentPage));
+
+/** Nạp sẵn mã và nội dung của trang đầu tiên TRƯỚC khi React thay HTML tĩnh của máy chủ (xem main.tsx). */
+export async function preloadRoute(route: Route): Promise<void> {
+  switch (route.page) {
+    case 'tracks': return TracksPage.preload();
+    case 'track': return TrackPage.preload();
+    case 'docs': return DocsPage.preload();
+    case 'learn-online': return LearnOnlinePage.preload();
+    case 'ai-library': return AiLibraryPage.preload();
+    case 'ai-lesson': return AiLessonPage.preload();
+    case 'practice': return PracticePage.preload();
+    case 'practice-lesson': return PracticeLessonPage.preload();
+    case 'game-course': return GameCoursePage.preload();
+    case 'case-study': return CaseStudyPage.preload();
+    case 'parent': return ParentPage.preload();
+    case 'doc':
+      await Promise.all([DocPage.preload(), import('./components/learn/DocPage').then((m) => m.preload(route.slug))]);
+  }
+}
+
+const PublicPage: React.FC<{ route: Route }> = ({ route }) => {
+  switch (route.page) {
+    case 'home': return <HomePage />;
+    case 'tracks': return <TracksPage />;
+    case 'track': return <TrackPage slug={route.slug} />;
+    case 'docs': return <DocsPage />;
+    case 'doc': return <DocPage slug={route.slug} />;
+    case 'learn-online': return <LearnOnlinePage />;
+    case 'ai-library': return <AiLibraryPage />;
+    case 'ai-lesson': return <AiLessonPage slug={route.slug} />;
+    case 'practice': return <PracticePage />;
+    case 'practice-lesson': return <PracticeLessonPage slug={route.slug} />;
+    case 'game-course': return <GameCoursePage />;
+    case 'case-study': return <CaseStudyPage />;
+    case 'parent': return <ParentPage />;
+    default: return <NotFoundPage />;
+  }
+};
+
+const PublicSite: React.FC<{ route: Route; pageKey: string }> = ({ route, pageKey }) => {
+  const { dialog, closeDialog } = useSiteActions();
+
+  // Chuyển trang (kể cả nút Quay lại) thì đóng hộp thoại của trang cũ
+  useEffect(() => closeDialog, [pageKey, closeDialog]);
+
   return (
     <>
-      <a href="#noi-dung" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-card focus:text-ink focus:px-4 focus:py-2 focus:font-bold">
-        Bỏ qua tới nội dung
-      </a>
-      <SiteHeader />
-      <main id="noi-dung">
-        <HeroSection />
-        <CoursesSection />
-        <ScheduleSection />
-        <HowItWorks />
-        <ThcsRoadmap />
-        <StudentProjects />
-        <TeacherSection />
-        <AiGuidesSection />
-        <FaqSection />
-        <FinalCta />
-      </main>
-      <SiteFooter onStudentArea={onStudentArea} onAdminArea={onAdminArea} />
+      <PublicShell page={route.page}>
+        <ErrorBoundary key={pageKey}>
+          <Suspense fallback={<Loading />}><PublicPage route={route} /></Suspense>
+        </ErrorBoundary>
+      </PublicShell>
       <SiteDialogs />
-      <FloatingZalo hidden={dialog.kind !== 'none' || overlayOpen} />
+      {/* Trang tài liệu, bài học thử: nút nổi che mất code và kết quả chấm; đã có lời mời ở cuối bài */}
+      <FloatingZalo hidden={dialog.kind !== 'none' || route.page === 'doc' || route.page === 'practice-lesson'} />
       <ZaloToast />
     </>
   );
 };
 
-/** Thanh trên cùng cho khu học viên/quản trị (giao diện tối cũ được giữ nguyên). */
-const AreaBar: React.FC<{ label: string; onBack: () => void; onLogout: () => void }> = ({ label, onBack, onLogout }) => (
-  <div className="sticky top-0 z-50 bg-slate-900 border-b border-slate-800 text-white">
-    <div className="mx-auto max-w-7xl px-4 h-14 flex items-center gap-3">
-      <button type="button" onClick={onBack} className="min-h-11 flex items-center gap-2 font-semibold hover:text-cyan-300 cursor-pointer">
-        <ArrowLeft className="w-5 h-5" /> Trang chủ
-      </button>
-      <span className="ml-2 text-slate-400">{label}</span>
-      <button type="button" onClick={onLogout} className="ml-auto min-h-11 flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer">
-        <LogOut className="w-5 h-5" /> Đăng xuất
-      </button>
-    </div>
-  </div>
-);
+const Site: React.FC = () => {
+  const { isLoginModalOpen, closeLoginModal } = useAuth();
+  const pathname = usePathname();
+  const route = parseRoute(pathname);
 
-const MainLayout: React.FC = () => {
-  const { user, logout, isLoginModalOpen, openLoginModal, closeLoginModal } = useAuth();
-  const [role, setRole] = useState<UserRole>('VISITOR');
-
-  // Đăng xuất → về trang công khai
+  // Mở thẳng "/#khoa-hoc": trang do React vẽ nên phải tự cuộn tới section
   useEffect(() => {
-    if (!user && role !== 'VISITOR') setRole('VISITOR');
-  }, [user, role]);
-
-  const goStudent = () => (user ? setRole('STUDENT') : openLoginModal('STUDENT'));
-  const goAdmin = () => (user?.role === 'ADMIN' ? setRole('ADMIN') : openLoginModal('ADMIN'));
-  const backHome = () => {
-    setRole('VISITOR');
-    window.scrollTo({ top: 0 });
-  };
-  const doLogout = () => {
-    logout();
-    backHome();
-  };
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, []);
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      {role === 'VISITOR' ? (
-        <SiteActionsProvider>
-          <PublicSite onStudentArea={goStudent} onAdminArea={goAdmin} overlayOpen={isLoginModalOpen} />
-        </SiteActionsProvider>
+      {route.page === 'student' || route.page === 'staff' ? (
+        <ErrorBoundary key={route.page}>
+          <AreaPage page={route.page} />
+        </ErrorBoundary>
       ) : (
-        <div className="min-h-screen bg-slate-950 text-slate-100">
-          <AreaBar label={role === 'ADMIN' ? 'Quản trị tuyển sinh' : 'Khu học viên'} onBack={backHome} onLogout={doLogout} />
-          {role === 'ADMIN' ? <AdminCrm /> : <LmsPortal />}
-        </div>
+        <SiteActionsProvider>
+          <PublicSite route={route} pageKey={pathname} />
+        </SiteActionsProvider>
       )}
-
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={closeLoginModal}
-        onLoginSuccess={(r: 'ADMIN' | 'STUDENT') => setRole(r)}
-      />
+      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
     </div>
   );
 };
 
 export const App: React.FC = () => (
   <AuthProvider>
-    <MainLayout />
+    <Site />
   </AuthProvider>
 );
 
