@@ -8,6 +8,12 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 27/12/2026 20:58 VN — Học cùng AI 05–10
+
+- Tiếp đợt resetsAt=1798396790, còn 71%. Đã xác nhận 90fddbc trên origin. Chuyển 05–10 từ so hai cách sang đổi ngày chuyển tin, xếp chu trình nước, ghép lời kể, kéo cạnh hình, chia 15 phút và thử máy đoán theo màu nền. Tổng 16 mô hình riêng, 32 bài so hai cách.
+- AiLab.tsx, AiExperiments.tsx, ai-learning.css, aiTrials.ts, ai-trials.test.mjs. Lint và build đạt, 33/33 test đạt khi tắt Gemini riêng tiến trình thử như ghi chú trước. Chrome 01, 05–10 đạt ở 360 px theme-dark giảm chuyển động và 1280 px sáng, dùng bàn phím, không tràn ngang. Đã sửa URL thử bài 10 và chạy lại. Chưa thử điện thoại thật.
+- Mốc tiếp theo 11–14, thử thao tác nộp giả lập, quyền đọc, xác minh tin thoại và lịch hạn nộp. Chưa rà bù nguồn, chưa deploy. Đối chiếu SHA sau push trên codex/ai-careers-article.
+
 ## 27/12/2026 20:50 VN — Học cùng AI 01–48
 
 - resetsAt=1798396790, mở lúc 20:39 ở 100%, còn 81% lúc kiểm tra. Đã chạy thử đủ 48 bài. Rà 7 mô hình 01/15/17/18/23/30/48, thêm bánh phân số 02, chọn dữ kiện 03, ghép yêu cầu 04 và 38 tình huống so hai cách. Bài 08/19/37/43/47 có thêm lưới đếm.

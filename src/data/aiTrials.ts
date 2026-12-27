@@ -1,48 +1,6 @@
 export type MarksData = [filled:number, total:number, columns:number, unit:string];
 type Path = [action: string, result: string, explanation: string, marks?: MarksData];
 export const trials: Partial<Record<number, { task: string; paths: [Path, Path] }>> = {
-  5: {
-    task: 'Ảnh “Ngày mai nghỉ” được chuyển tiếp tối nay. Em xem gì?',
-    paths: [
-      ['Phóng to logo', 'Logo trường → chưa rõ ngày', 'Logo vẫn còn trên ảnh cũ. Em chưa biết ngày mai là ngày nào.'],
-      ['Mở bản gốc giả lập', 'Đăng 03/10 → nghỉ 04/10', 'Em ghi ngày cụ thể rồi đối chiếu lịch lớp trước khi báo bạn.'],
-    ],
-  },
-  6: {
-    task: 'Em nối mây với biển bằng cách nào?',
-    paths: [
-      ['Thêm hai chặng', 'Mây → mưa → sông → biển', 'Em vẽ lại và đánh số ③, ④ dưới hai chặng vừa thêm để đối chiếu với vở.'],
-      ['Nối thẳng', 'Mây → biển', 'Em thử tìm xem dòng ③ đã được thể hiện ở đâu.'],
-    ],
-  },
-  7: {
-    task: 'Em thay câu “Em thích đọc sách” bằng chi tiết nào?',
-    paths: [
-      ['Thêm lời khen', 'Cuốn sách hay nhất thế giới!', 'Bạn chưa hề xếp hạng sách. Em gạch chân từ không có trong lời kể.'],
-      ['Dùng ký ức', 'Kệ cuối → sách sao Hỏa → hết giờ ra chơi', 'Em viết một câu từ ba chi tiết rồi nhờ người kể xác nhận.'],
-    ],
-  },
-  8: {
-    task: 'Hai hình có bốn góc vuông. Em thử đổi chiều dài một hình.',
-    paths: [
-      ['Kéo dài thêm 2', '5 × 3 → chu vi 16', 'Bốn góc vẫn vuông nhưng hai cạnh kề khác nhau. Em vẽ hai hình trên giấy ô ly để bác bỏ nhận xét.', [15, 15, 5, 'ô vuông']],
-      ['Giữ cạnh 3', '3 × 3 → chu vi 12', 'Một ví dụ đúng chưa chứng minh mọi hình đều là hình vuông.', [9, 9, 3, 'ô vuông']],
-    ],
-  },
-  9: {
-    task: 'Em có 15 phút phác ba trang về tiết kiệm điện.',
-    paths: [
-      ['Trang trí 12 phút', '12 phút → còn 1 phút/trang', 'Em thử bấm giờ xem một phút có đủ vẽ ví dụ và ghi ý chính không.'],
-      ['Chia đều thời gian', '5 phút → 5 phút → 5 phút', 'Em vẽ cảnh lớp trống, thao tác tắt đèn và cách kiểm tra cuối buổi. Che chữ rồi kể lại.'],
-    ],
-  },
-  10: {
-    task: 'Máy giả lập gọi mọi ảnh nền xanh là mèo. Em thử bằng ảnh nào?',
-    paths: [
-      ['Đổi nền sang đỏ', 'Nhãn thật “mèo” → máy đoán “khác”', 'Em giữ nguyên con mèo, chỉ đổi nền. Lập bảng dự đoán cho một ảnh chó nền xanh để thử quy tắc.'],
-      ['Mèo nền xanh', 'Nhãn thật “mèo” → máy đoán “mèo”', 'Đoán trúng lần này vẫn có thể do màu nền.'],
-    ],
-  },
   11: {
     task: 'Em theo dấu bài tập trong cổng lớp giả lập.',
     paths: [

@@ -127,6 +127,20 @@
 .lab-scale { text-align:center; margin:42px 0 20px; color:#ffcc75; }
 .lab-scale div { text-align:left; border-bottom:5px solid; }
 .lab-scale span { float:right; }
+.lab-demo mark { background:#d8f2ad; color:#143f39; }
+.lab-tiles { width:min(100%,280px); aspect-ratio:7/3; margin:auto; container-type:inline-size; }
+.lab-tiles div { height:100%; background-color:#d8f2ad; background-image:linear-gradient(#143f39 1px,transparent 1px),linear-gradient(90deg,#143f39 1px,transparent 1px); background-size:calc(100cqw / 7) calc(100% / 3); }
+.lab-budget { display:flex; margin:16px 0; }
+.lab-budget b { background:#d8f2ad; color:#143f39; text-align:center; overflow:hidden; line-height:36px; }
+.lab-budget b:first-child { background:#ffcc75; }
+.lab-budget b:nth-child(3) { background:#95d6ef; }
+.lab-animal { text-align:center; font-size:64px; line-height:1.8; border-radius:12px; margin-bottom:12px; }
+.lab-calendar { display:grid; grid-template-columns:repeat(7,1fr); grid-template-rows:repeat(4,2rem); text-align:center; gap:2px; font-size:.8rem; }
+.lab-calendar > * { display:grid; place-items:center; border-radius:5px; background:#ffffff1a; }
+.lab-calendar b { color:#143f39; background:#ffcc75; }
+.lab-calendar b:first-of-type { background:#d8f2ad; }
+.lab-stages { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ai-lab .lab-stages button { margin:0; }
 .lab-marks { display:grid; gap:2px; margin-block:8px; }
 .lab-marks b { display:grid; place-items:center; aspect-ratio:1; background:#ffffff14; color:#d8f2ad; line-height:1; }
 .lab-paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, MotionConfig } from 'motion/react';
 import { cases } from '../data/aiCases';
+import { AiExperiments } from './AiExperiments';
 import { trials, type MarksData } from '../data/aiTrials';
 
 // Each mark represents one response, company, or tile in the selected example.
@@ -11,8 +12,56 @@ function Marks({data}:{data:MarksData}) {
       {Array.from({length:total},(_,n)=><motion.b key={n} initial={{scale:0}} animate={{scale:1}}
         transition={{delay:n*.018}}>{n<filled?'●':'○'}</motion.b>)}
     </div>
-    <small>{unit==='ô vuông'?columns+' × 3 = '+total:filled+'/'+total} {unit}</small>
+    <small>{filled}/{total} {unit}</small>
   </div>;
+}
+
+function ForwardedNotice() {
+  const [day, setDay] = useState(5);
+  const [source, reveal] = useState(false);
+  return <>
+    <p>Nhóm lớp vừa chuyển ảnh “Ngày mai nghỉ học”. Em thử đổi ngày nhận ảnh. Lịch nghỉ có đổi theo không?</p>
+    <label>Ngày nhận ảnh · {day}/10
+      <input type="range" min={3} max={8} value={day} onChange={e=>setDay(Number(e.target.value))}/>
+    </label>
+    <button type="button" aria-pressed={source} onClick={()=>reveal(!source)}>
+      {source?'Che ngày đăng':'Xem ngày đăng trên bản gốc giả lập'}
+    </button>
+    <div className="lab-calendar" aria-hidden="true">
+      {[3,4,5,6,7,8,9].map(n=><div key={n}>{n}</div>)}
+      {source && <b style={{gridColumn:2}}>Nghỉ</b>}
+      <motion.b layout style={{gridColumn:day-2,gridRow:3}}>Nhận</motion.b>
+      <motion.b layout style={{gridColumn:day-1,gridRow:4}}>Mai</motion.b>
+    </div>
+    <p role="status">{source
+      ? 'Bản gốc đăng 3/10 nên ngày nghỉ là 4/10. '+(day===3?'Hai mốc trùng nhau. Em thử chuyển ảnh muộn một ngày.':
+        'Ngày mai theo người nhận là '+(day+1)+'/10, lệch '+(day-3)+' ngày. Ảnh này không xác nhận em được nghỉ hôm đó.')
+      : 'Nếu tính từ lúc nhận, em sẽ hiểu “ngày mai” là '+(day+1)+'/10. Em cần tìm thêm mốc nào?'}</p>
+    <p>Em viết lại tin bằng ngày cụ thể, rồi đối chiếu với thông báo của trường trước khi chia sẻ.</p>
+  </>;
+}
+
+function WaterCycle() {
+  const [path, setPath] = useState<number[]>([]);
+  const labels = ['Hơi nước','Mây','Mưa','Sông'];
+  const hints = ['Nắng làm nước từ biển bốc hơi.', 'Hơi nước gặp lạnh tạo thành những giọt nhỏ trong mây.',
+    'Giọt nước lớn dần rồi rơi xuống thành mưa.', 'Một phần nước mưa chảy vào sông rồi ra biển.'];
+  const error = path.findIndex((step,i)=>step!==i);
+  return <>
+    <p>Em chọn từng chặng để đưa một giọt nước từ biển lên mây rồi theo sông về biển. Thầy sẽ đối chiếu với bốn dòng vở mẫu.</p>
+    <div className="lab-route" aria-label="Đường đi của giọt nước">
+      <span>Biển</span>
+      {path.map(step=><motion.span key={step} initial={{y:-12}} animate={{y:0}}>→ {labels[step]}</motion.span>)}
+      {path.length===4 && <span>→ Biển</span>}
+    </div>
+    <div className="lab-stages">{[2,0,3,1].map(step=><button key={step} type="button"
+      aria-pressed={path.includes(step)} onClick={()=>setPath(path.includes(step)
+        ? path.filter(n=>n!==step) : [...path,step])}>{labels[step]}</button>)}</div>
+    <p role="status">{error>=0 ? 'Xem lại chặng '+(error+1)+'. '+hints[error]+' Chạm lại vào chặng đặt sai để bỏ nó.'
+      : path.length===4?'Đã khép vòng! Em vẽ lại và ghi số dòng trong vở dưới từng mũi tên.':
+      path.length ? hints[path.length-1]+' Em chọn tiếp nhé.' : 'Em bắt đầu từ mặt biển có nắng.'}</p>
+    <button type="button" onClick={()=>setPath([])}>Xếp lại từ đầu</button>
+  </>;
 }
 
 function ComparePaths({id}:{id:number}) {
@@ -115,7 +164,8 @@ export function AiLab({id}:{id:number}) {
       {(id===15?[['Thiết bị nhập chữ','Bàn phím'],['Hiển thị hình ảnh','Màn hình'],['Phát âm thanh','Loa']]:[['Lưu điểm hiện tại','Biến'],['Chọn thắng hay thua','Điều kiện'],['Lặp động tác mười lần','Vòng lặp']])[value][Number(flip)]} · Lật thẻ</motion.button>
     <p role="status">{flip?(id===15?['Em gõ chữ để đưa dữ liệu vào máy.','Màn hình đưa hình ảnh ra cho em xem.','Loa đưa âm thanh ra tai người nghe.']:['Điểm thay đổi khi em ghi bàn.','Kết quả phụ thuộc vào điều kiện thắng.','Một lệnh lặp giúp em tránh viết mười dòng giống nhau.'])[value]:'Em nói đáp án trước khi lật rồi đối chiếu với vở.'}</p>
     <button onClick={()=>{toggle(false);set((value+1)%3)}}>Thẻ tiếp theo →</button>
-  </> : <ComparePaths id={id}/>;
+  </> : id===5 ? <ForwardedNotice/> : id===6 ? <WaterCycle/>
+    : id>=7 && id<=10 ? <AiExperiments id={id}/> : <ComparePaths id={id}/>;
   return <MotionConfig reducedMotion="user"><section className="ai-lab">
     <small>THỬ TÀI BIÊN TẬP · {scene.title}</small>
     <h2>Chạm vào câu AI cần sửa</h2>
