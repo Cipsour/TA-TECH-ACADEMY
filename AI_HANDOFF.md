@@ -8,6 +8,13 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 27/12/2026 20:50 VN — Học cùng AI 01–48
+
+- resetsAt=1798396790, mở lúc 20:39 ở 100%, còn 81% lúc kiểm tra. Đã chạy thử đủ 48 bài. Rà 7 mô hình 01/15/17/18/23/30/48, thêm bánh phân số 02, chọn dữ kiện 03, ghép yêu cầu 04 và 38 tình huống so hai cách. Bài 08/19/37/43/47 có thêm lưới đếm.
+- Tệp src/components/AiLab.tsx, AiReader.tsx, ai-learning.css, src/data/aiTrials.ts và tests/ai-trials.test.mjs. Giữ bài, sản phẩm và lời giải trong aiLessons.ts, câu biên tập trong aiCases.ts.
+- Lint và build đạt. Test 33/33 khi tắt GEMINI_API_KEY riêng tiến trình thử. Với môi trường mặc định, tests/local-advisor.test.mjs:29 nhận 3 thay vì 2 lần gọi. Không sửa cấu hình. Chrome cục bộ không đăng nhập, bàn phím 360 px (ưu tiên tối, giảm chuyển động) và 1280 px (sáng), 01–48 thay đổi kết quả, không tràn ngang khối thực hành. Đếm lại lưới sau khi thêm. Chưa kiểm trên điện thoại thật hoặc xác nhận màu tối thủ công.
+- Chuẩn bị commit riêng trên codex/ai-careers-article. Kiểm tra SHA từ xa trước khi tiếp tục. Không triển khai. Lượt sau rà trực quan màu tối từ 01, nâng các lựa chọn chữ thành thao tác trực tiếp từ 05, rồi mới rà bù nguồn.
+
 ## 16/12/2026 — Đưa bản cập nhật lên Git và duy trì nhật ký
 
 - Người dùng đã duyệt đẩy nhánh `codex/ai-careers-article` lên [Cipsour/TA-TECH-ACADEMY](https://github.com/Cipsour/TA-TECH-ACADEMY). Giữ nguyên `main`. Chưa triển khai VPS.

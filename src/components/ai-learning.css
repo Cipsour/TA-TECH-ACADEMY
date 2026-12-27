@@ -127,3 +127,12 @@
 .lab-scale { text-align:center; margin:42px 0 20px; color:#ffcc75; }
 .lab-scale div { text-align:left; border-bottom:5px solid; }
 .lab-scale span { float:right; }
+.lab-marks { display:grid; gap:2px; margin-block:8px; }
+.lab-marks b { display:grid; place-items:center; aspect-ratio:1; background:#ffffff14; color:#d8f2ad; line-height:1; }
+.lab-paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; }
+.lab-paths > div { padding:14px; border-radius:14px; background:#001c1855; overflow-wrap:anywhere; }
+.lab-route { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.lab-route span { padding:5px 9px; border-radius:8px; background:#ffcc75; color:#143f39; font-weight:700; }
+.lab-cake { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; max-width:320px; margin:auto; }
+.lab-cake b { display:grid; place-items:center; aspect-ratio:1.5; border:1px solid #ffffff65; border-radius:8px; color:#143f39; }
+.ai-lab :focus-visible { outline:3px solid #ffcc75; outline-offset:3px; }

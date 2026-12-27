@@ -51,7 +51,7 @@ export default function AiReader({item, completed, temporary, complete}: ReaderP
       <p className="ai-lead">{hook}</p>
       <p>{article.story}</p>
     </header>
-    <AiLab id={id}/>
+    <div key={id}><AiLab id={id}/></div>
     <section className="ai-box" id="ai-quiz">
       <h2>Em chọn cách nào?</h2>
       <fieldset>
