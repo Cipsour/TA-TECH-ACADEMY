@@ -8,6 +8,14 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 28/12/2026 — Kiểm tra môi trường Claude Code (Giai đoạn 1/4)
+
+- **Thầy yêu cầu:** thiết lập Claude Code theo 4 giai đoạn, xác nhận từng giai đoạn. Mới xong phần kiểm tra; chưa cài plugin/skill, chưa sửa cấu hình.
+- **Kết quả (container cloud):** Node 22, pnpm 10, Git, Python 3.13, FFmpeg 6.1, Playwright 1.63 đều có, Chromium mở được. Không có `CLAUDE.md`; `AGENTS.md` 37 dòng.
+- **Lưu ý:** container là tạm thời, plugin cài ở đây mất khi phiên kết thúc. File nhật ký này dài hơn 550 dòng (60 KB) mà phiên nào cũng phải đọc; đề xuất tách mục cũ sang file lưu trữ, chờ thầy duyệt.
+- **Chưa kiểm tra:** máy Windows của thầy và cài đặt trong app Claude (phiên cloud không đọc được).
+- **Còn lại:** thầy xác nhận để sang Giai đoạn 2.
+
 ## 28/12/2026 — Gộp PR #5, PR #10, PR #4 vào `main`
 
 - **Thầy yêu cầu:** merge cả PR #4, theo thứ tự PR #5 → PR #10 → PR #4. **Chưa deploy.**
