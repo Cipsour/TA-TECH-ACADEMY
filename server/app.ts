@@ -1,0 +1,187 @@
+import { GoogleGenAI } from '@google/genai';
+import express, { type Express } from 'express';
+import rateLimit from 'express-rate-limit';
+import { z } from 'zod';
+import { leadSchema } from '../src/lib/leadSchema';
+import {
+  authenticate, createBooking, createLead, dataDir, generateLeadsCsv, getAllBookings, getAllLeads, updateBooking, updateLead, type User,
+} from './db';
+import { assertAuthConfig, currentUser, issueToken, requireAuth } from './lms/auth';
+import { HttpError, apiErrorHandler, isRealDate, parse, wrap } from './lms/http';
+import { notifyBooking, notifyLead, notifySubmission, type SubmissionNotice } from './lms/notify';
+import { createLmsRouter } from './lms/routes';
+import { createLmsStore } from './lms/store';
+
+const loginSchema = z.object({
+  email: z.string({ required_error: 'Nhập email.' }).trim().min(1, 'Nhập email.').max(200, 'Email quá dài.'),
+  password: z.string({ required_error: 'Nhập mật khẩu.' }).min(1, 'Nhập mật khẩu.').max(200, 'Mật khẩu quá dài.'),
+});
+
+/** Form trên web gửi leadSchema + notes/source; các trường khác giữ tùy chọn cho bản client cũ. */
+const contactSchema = leadSchema.extend({
+  grade: z.string().trim().max(60, 'Khối lớp quá dài.').default(''),
+  email: z.union([z.literal(''), z.string().trim().max(120).email('Email chưa đúng.')]).default(''),
+  notes: z.string().trim().max(1000, 'Ghi chú tối đa 1000 ký tự.').default(''),
+});
+const leadBodySchema = contactSchema.extend({ source: z.enum(['FORM', 'ZALO', 'LANDING']).default('FORM') });
+const bookingBodySchema = contactSchema.extend({
+  bookingDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày hẹn chưa đúng (YYYY-MM-DD).')
+    .refine(isRealDate, 'Ngày hẹn không có thật.'),
+  timeSlot: z.string().trim().min(1, 'Chọn khung giờ.').max(40, 'Khung giờ quá dài.'),
+  format: z.enum(['ONLINE', 'OFFLINE']).default('ONLINE'),
+});
+const adminNotes = z.string().max(5000, 'Ghi chú tối đa 5000 ký tự.').optional();
+const leadPatchSchema = z.object({ status: z.enum(['NEW', 'CONTACTED', 'CONVERTED']).optional(), notes: adminNotes });
+const bookingPatchSchema = z.object({ status: z.enum(['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']).optional(), notes: adminNotes });
+const chatSchema = z.object({
+  prompt: z.string().trim().min(1, 'Nhập câu hỏi.').max(2000, 'Câu hỏi tối đa 2000 ký tự.'),
+  studentAge: z.coerce.string().max(100).optional(),
+  goal: z.string().max(300).optional(),
+});
+
+const CHAT_FALLBACK =
+  'Gợi ý: IC3 Spark cho tiểu học, Lập trình THCS (Scratch → Python) cho lớp 6–9, HSG Tin cho bạn đã biết lập trình, Applied AI cho THPT và người đi làm. Làm test 3 phút hoặc nhắn Zalo để thầy tư vấn.';
+
+function publicUser({ id, email, name, role, avatarUrl, phone }: User) {
+  return { id, email, name, role, avatarUrl, phone };
+}
+
+function ipLimiter(minutes: number, limit: number, error: string, failuresOnly = false) {
+  return rateLimit({
+    windowMs: minutes * 60_000,
+    limit,
+    skipSuccessfulRequests: failuresOnly,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { success: false, error },
+  });
+}
+
+/** Toàn bộ API. Phần static/vite/SPA do server.ts gắn sau. */
+export function createApp(options: { onSubmission?: (notice: SubmissionNotice) => void } = {}): Express {
+  assertAuthConfig();
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1); // đứng sau đúng 1 lớp Nginx: rate-limit theo IP thật
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+  app.use('/api', express.json({ limit: '256kb' }));
+
+  const formLimiter = ipLimiter(15, 20, 'Quá nhiều yêu cầu, vui lòng thử lại sau 15 phút.');
+  const loginLimiter = ipLimiter(15, 20, 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút.', true);
+  const aiLimiter = ipLimiter(1, 5, 'Trợ lý AI đang bận, vui lòng thử lại sau 1 phút.');
+  const admin = requireAuth(['ADMIN']);
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', service: 'TA TECH Academy Backend', timestamp: new Date() });
+  });
+
+  /* Đăng nhập */
+
+  app.post('/api/auth/login', loginLimiter, wrap(async (req, res) => {
+    const { email, password } = parse(loginSchema, req.body);
+    const user = await authenticate(email, password);
+    if (!user) throw new HttpError(401, 'Email hoặc mật khẩu không chính xác.');
+    res.json({ success: true, message: 'Đăng nhập thành công!', token: issueToken(user), user: publicUser(user) });
+  }));
+
+  app.get('/api/auth/me', requireAuth(), (req, res) => {
+    res.json({ success: true, user: publicUser(currentUser(req)) });
+  });
+
+  /* Đăng ký học */
+
+  app.get('/api/leads', admin, wrap(async (_req, res) => {
+    const leads = await getAllLeads();
+    res.json({ success: true, count: leads.length, leads });
+  }));
+
+  // Mở bằng window.open nên không gửi được header: chỉ endpoint này nhận token qua query
+  app.get('/api/leads/export/csv', requireAuth(['ADMIN'], { allowQueryToken: true }), wrap(async (_req, res) => {
+    const csv = await generateLeadsCsv();
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename=leads-tuananhtinhoc-${new Date().toISOString().slice(0, 10)}.csv`);
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.send(csv);
+  }));
+
+  app.post('/api/leads', formLimiter, wrap(async (req, res) => {
+    const lead = await createLead(parse(leadBodySchema, req.body));
+    notifyLead(lead);
+    const text = `Xin chào Thầy Tuấn Anh, tôi vừa đăng ký khóa học ${lead.desiredCourse} cho học viên ${lead.name} (SĐT: ${lead.phone}).`;
+    res.status(201).json({
+      success: true,
+      message: 'Đã nhận đăng ký. Thầy sẽ liên hệ sớm.',
+      lead,
+      zaloRedirectUrl: `https://zalo.me/0901315275?text=${encodeURIComponent(text)}`,
+    });
+  }));
+
+  app.patch('/api/leads/:id', admin, wrap(async (req, res) => {
+    const lead = await updateLead(req.params.id, parse(leadPatchSchema, req.body));
+    if (!lead) throw new HttpError(404, 'Không tìm thấy đăng ký này.');
+    res.json({ success: true, lead });
+  }));
+
+  /* Lịch hẹn */
+
+  app.get('/api/bookings', admin, wrap(async (_req, res) => {
+    res.json({ success: true, bookings: await getAllBookings() });
+  }));
+
+  app.post('/api/bookings', formLimiter, wrap(async (req, res) => {
+    const booking = await createBooking(parse(bookingBodySchema, req.body));
+    notifyBooking(booking);
+    res.status(201).json({ success: true, message: 'Đã đặt lịch hẹn.', booking });
+  }));
+
+  app.patch('/api/bookings/:id', admin, wrap(async (req, res) => {
+    const booking = await updateBooking(req.params.id, parse(bookingPatchSchema, req.body));
+    if (!booking) throw new HttpError(404, 'Không tìm thấy lịch hẹn này.');
+    res.json({ success: true, booking });
+  }));
+
+  /* Tư vấn AI (Gemini) */
+
+  app.post('/api/ai/chat', aiLimiter, wrap(async (req, res) => {
+    const { prompt, studentAge, goal } = parse(chatSchema, req.body);
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') return res.json({ reply: CHAT_FALLBACK });
+    try {
+      const systemInstruction = `You are TA TECH Academy's AI Academic Consultant. Your goal is to provide concise, friendly, encouraging advice for parents and students choosing IT/AI courses (IC3 Spark, MOS, Middle-school programming with Scratch & Python, HSG Informatics olympiad training, Applied AI). All classes are online via Google Meet, max 5 students, free trial lesson. Never invent statistics, pass rates or student results. Reply in Vietnamese. Keep answers clear and actionable. Recommend specific courses based on student age/goals.`;
+      const response = await new GoogleGenAI({ apiKey }).models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: `${systemInstruction}\n\nUser Question: ${prompt}\nStudent Context: Age/Grade = ${studentAge || 'Not specified'}, Goal = ${goal || 'Learn IT/AI'}`,
+      });
+      res.json({ reply: response.text || CHAT_FALLBACK });
+    } catch (err) {
+      console.error('[AI] Gemini:', err);
+      res.json({ reply: CHAT_FALLBACK });
+    }
+  }));
+
+  /* LMS */
+
+  app.use('/api/lms/parent', ipLimiter(15, 10, 'Nhập sai mã quá nhiều lần, vui lòng thử lại sau 15 phút.', true));
+  app.use('/api/lms', createLmsRouter({
+    store: createLmsStore(dataDir()),
+    requireAuth,
+    currentUser,
+    issueToken,
+    onSubmission: options.onSubmission ?? notifySubmission,
+  }));
+
+  app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Không tìm thấy API này.')));
+  app.use('/api', apiErrorHandler);
+  return app;
+}

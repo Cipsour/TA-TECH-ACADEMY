@@ -26,9 +26,9 @@ describe('LeadFormDialog – form đăng ký học thử', () => {
     expect(screen.getByLabelText('Khóa quan tâm')).toHaveValue('MOS');
   });
 
-  it('khóa không có trong danh sách → mặc định "Chưa rõ"', () => {
-    renderWithSite(<OpenLead course="Khóa lạ" />);
-    expect(screen.getByLabelText('Khóa quan tâm')).toHaveValue('Chưa rõ – nhờ thầy tư vấn');
+  it('lộ trình theo yêu cầu (ngoài danh sách đang tuyển sinh) → vẫn giữ tên để thầy biết', () => {
+    renderWithSite(<OpenLead course="Python đại học" />);
+    expect(screen.getByLabelText('Khóa quan tâm')).toHaveValue('Python đại học');
   });
 
   it('bấm gửi khi trống → 3 lỗi tiếng Việt, không gọi API', async () => {

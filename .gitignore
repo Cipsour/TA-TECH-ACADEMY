@@ -10,3 +10,5 @@ coverage/
 
 # Dữ liệu cá nhân và tài khoản: không đưa vào git
 data/*.json
+data/lms/
+data/uploads/

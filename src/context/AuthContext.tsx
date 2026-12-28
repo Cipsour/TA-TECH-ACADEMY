@@ -9,6 +9,8 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
   logout: () => void;
+  /** Thay token của phiên hiện tại (máy chủ cấp token mới sau khi đổi mật khẩu) */
+  replaceToken: (token: string) => void;
   isLoginModalOpen: boolean;
   loginTargetRole: 'ADMIN' | 'STUDENT' | null;
   openLoginModal: (targetRole?: 'ADMIN' | 'STUDENT') => void;
@@ -21,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
   isLoading: true,
   login: async () => ({ success: false }),
   logout: () => {},
+  replaceToken: () => {},
   isLoginModalOpen: false,
   loginTargetRole: null,
   openLoginModal: () => {},
@@ -53,7 +56,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (data.success && data.user) {
           setUser(data.user);
           setToken(storedToken);
-        } else {
+        } else if (res.status === 401 || res.status === 404) {
+          // Chỉ bỏ phiên khi máy chủ nói phiên không còn hợp lệ; lỗi 5xx tạm thời thì giữ lại
           localStorage.removeItem('ta_auth_token');
           setUser(null);
           setToken(null);
@@ -98,6 +102,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
   };
 
+  const replaceToken = (next: string) => {
+    localStorage.setItem('ta_auth_token', next);
+    setToken(next);
+  };
+
   const openLoginModal = (targetRole?: 'ADMIN' | 'STUDENT') => {
     setLoginTargetRole(targetRole || null);
     setIsLoginModalOpen(true);
@@ -116,6 +125,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         logout,
+        replaceToken,
         isLoginModalOpen,
         loginTargetRole,
         openLoginModal,
