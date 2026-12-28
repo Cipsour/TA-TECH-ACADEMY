@@ -8,6 +8,13 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 28/12/2026 — Gộp PR #5, PR #10, PR #4 vào `main`
+
+- **Thầy yêu cầu:** merge cả PR #4, theo thứ tự PR #5 → PR #10 → PR #4. **Chưa deploy.**
+- **Xung đột đã gỡ (nhánh PR #4):** `public/llms.txt` và `AiLibraryPage.tsx`, giữ phần của PR #4 vì chứa đủ cả hai bên. Sửa "18 bài" thành "22 bài" trong `llms.txt`.
+- **Kiểm tra sau từng bước gộp:** lint, lint:strict, test, build đều đạt; bản cuối 368/368 test. Chạy thử máy chủ production: 11 đường dẫn chính trả 200.
+- **Còn lại:** thầy quyết định các phần chỉ có trên `vps-live` (tự mở lớp và giữ chỗ, chứng nhận PDF, trang Hướng nghiệp), rồi deploy theo `DEPLOYMENT_GUIDE.md`.
+
 ## 28/12/2026 — Sửa script deploy và runbook
 
 - **Thầy yêu cầu:** đồng ý sửa `deploy_vps.js`, `deploy-server.sh` và runbook trong nhánh PR #4. Chưa merge, chưa deploy.
