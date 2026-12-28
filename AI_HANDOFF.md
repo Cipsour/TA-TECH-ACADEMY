@@ -8,6 +8,15 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 28/12/2026 — Soát mã nguồn 3 mod Claude Code (Giai đoạn 2/4)
+
+- **Thầy yêu cầu:** soát 3 mod trước khi cài. Đã đọc hết mã; **chưa cài mod nào**.
+- **Bản đã soát:** `johnnyvizz/claude-kit` commit `c871c15` (`savvy-progress` 1.2.1); `nateherkai/claude-code-mods` commit `33a936f` (`collision-guard` 1.0.0, `goal-meter` 1.0.0).
+- **Kết quả:** không thấy mã gọi mạng, mã ẩn hay lệnh phá hoại. `collision-guard` chạy `git ls-files`; `goal-meter` chạy PowerShell/`tail` đọc 12 dòng cuối nhật ký phiên; `savvy-progress` không chạy lệnh, không ghi file.
+- **Lưu ý:** hai mod của nateherkai lưu tên phiên, đường dẫn file và mục tiêu dạng chữ thường trong `~/.claude/mods-data/`. `collision-guard` không thấy file sửa qua Bash/PowerShell hoặc ở máy khác.
+- **Chưa kiểm tra:** chạy thật trên Windows.
+- **Còn lại:** thầy cài trên Windows, đối chiếu commit trước khi cài, rồi sang Giai đoạn 3.
+
 ## 28/12/2026 — Kiểm tra môi trường Claude Code (Giai đoạn 1/4)
 
 - **Thầy yêu cầu:** thiết lập Claude Code theo 4 giai đoạn, xác nhận từng giai đoạn. Mới xong phần kiểm tra; chưa cài plugin/skill, chưa sửa cấu hình.
