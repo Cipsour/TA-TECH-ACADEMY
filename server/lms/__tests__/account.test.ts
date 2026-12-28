@@ -76,11 +76,12 @@ describe('API chung', () => {
     expect((await request(ctx.app).get('/api/khong-co')).status).toBe(404);
   });
 
-  it('token qua query chỉ dùng được cho CSV', async () => {
+  it('không nhận token qua URL (kể cả CSV); CSV tải bằng header Authorization', async () => {
     const token = await ctx.token(ADMIN);
     expect((await request(ctx.app).get(`/api/leads?token=${token}`)).status).toBe(401);
     expect((await request(ctx.app).get(`/api/lms/classes?token=${token}`)).status).toBe(401);
-    const csv = await request(ctx.app).get(`/api/leads/export/csv?token=${token}`);
+    expect((await request(ctx.app).get(`/api/leads/export/csv?token=${token}`)).status).toBe(401);
+    const csv = await request(ctx.app).get('/api/leads/export/csv').set('Authorization', `Bearer ${token}`);
     expect(csv.status).toBe(200);
     expect(csv.headers['content-type']).toContain('text/csv');
   });
