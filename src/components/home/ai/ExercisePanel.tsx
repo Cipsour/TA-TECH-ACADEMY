@@ -54,7 +54,7 @@ export const ExercisePanel: React.FC<Props> = ({ exercise: ex, saved, onSave }) 
           {ex.title}
         </h4>
       </header>
-      <p className="text-ink">{ex.task}</p>
+      <p className="whitespace-pre-line text-ink">{ex.task}</p>
       <blockquote className="rounded-[10px] bg-paper-sunken p-3 text-ink">{ex.prompt}</blockquote>
       <div>
         <CopyButton text={ex.prompt} label="Chép prompt mẫu" />

@@ -37,6 +37,16 @@ describe('AiGuidesSection', () => {
     expect(saved.lessons['kiem-chung-thong-tin'].exercises['t02-phan-tram-lop-7a']).toEqual({ score: 4, max: 4 });
   });
 
+  it('thư viện xem thêm: lọc theo chủ đề, link mở tab mới', async () => {
+    const user = userEvent.setup();
+    render(<AiGuidesSection />);
+    await user.click(screen.getByText(/^Xem thêm từ kênh/));
+    expect(screen.getByRole('link', { name: /Bài viết: AI agent khác gì chatbot/ })).toHaveAttribute('rel', 'noopener noreferrer');
+    await user.selectOptions(screen.getByLabelText('Chủ đề'), 'tren-may');
+    expect(screen.queryByRole('link', { name: /AI agent khác gì chatbot/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Video: Tập 4/ })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=ZEDIS52VwHo');
+  });
+
   it('mở bằng hash tự mở đúng bài', () => {
     window.history.replaceState(null, '', '/#hoc-cung-ai/thcs/hoi-dung-cach');
     render(<AiGuidesSection />);

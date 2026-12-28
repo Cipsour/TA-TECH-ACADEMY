@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { AI_LIBRARY, LIBRARY_TOPICS } from '../../data/ai/library';
 import { AI_LESSONS } from '../../data/ai/lessons';
 import { AI_SOURCES } from '../../data/ai/sources';
 import type { AiLesson, Rubric } from '../../data/ai/types';
-import { buildAiHash, lessonStatus, lessonsForLevel, parseAiHash, scoreRubric, validateCatalog } from '../aiCatalog';
+import { buildAiHash, lessonStatus, lessonsForLevel, parseAiHash, scoreRubric, validateCatalog, validateLibrary } from '../aiCatalog';
 import { EMPTY_PROGRESS, parseProgress, recordExercise, setRead } from '../aiProgress';
 
 const rubric: Rubric = {
@@ -18,6 +19,20 @@ describe('dữ liệu thật', () => {
       const n = AI_LESSONS.flatMap((l) => l.exercises).filter((e) => e.kind === 'bat-loi' && e.levels.includes(lv)).length;
       expect(n).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('thư viện xem thêm', () => {
+  it('dữ liệu thật hợp lệ và chủ đề nào cũng có mục', () => {
+    expect(validateLibrary(AI_LIBRARY)).toEqual([]);
+    for (const t of LIBRARY_TOPICS) expect(AI_LIBRARY.some((i) => i.topic === t.id)).toBe(true);
+  });
+  it('bắt thiếu link, link lạ và trùng id', () => {
+    const base = { id: 'a', topic: 'agent', title: 't', summary: 's' } as const;
+    expect(validateLibrary([base]).join()).toMatch(/ít nhất 1 link/);
+    expect(validateLibrary([{ ...base, videoUrl: 'https://evil.example/watch?v=abcdefghijk' }]).join()).toMatch(/link video sai dạng/);
+    const ok = { ...base, articleUrl: 'https://ai5phut.com/blog/x' };
+    expect(validateLibrary([ok, ok]).join()).toMatch(/trùng id.*trùng link/);
   });
 });
 

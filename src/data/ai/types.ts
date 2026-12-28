@@ -52,6 +52,20 @@ export interface AiSource {
   readonly note?: string;
 }
 
+export type LibraryTopic = 'dung-dung' | 'cham-ai' | 'claude' | 'tren-may' | 'agent' | 'di-lam';
+
+/** Mục giới thiệu tài liệu ngoài; phải có ít nhất một trong hai link */
+export interface AiLibraryItem {
+  readonly id: string;
+  readonly topic: LibraryTopic;
+  readonly title: string;
+  readonly summary: string;
+  readonly articleUrl?: string;
+  readonly videoUrl?: string;
+  /** Tài trợ, độ khó, hoặc điều cần kiểm tra lại */
+  readonly note?: string;
+}
+
 export interface AiLesson {
   readonly id: string;
   readonly title: string;

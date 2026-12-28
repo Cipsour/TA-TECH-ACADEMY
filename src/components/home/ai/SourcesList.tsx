@@ -10,7 +10,7 @@ const KIND_LABEL: Readonly<Record<SourceKind, string>> = {
 const KIND_ORDER: readonly SourceKind[] = ['chinh-thuc', 'giao-duc', 'bao-chi'];
 
 export const SourcesList: React.FC<{ sources: readonly AiSource[] }> = ({ sources }) => (
-  <details className="mt-8 max-w-[900px] rounded-[14px] border border-rule bg-card">
+  <details className="mt-3 max-w-[900px] rounded-[14px] border border-rule bg-card">
     <summary className="flex min-h-14 cursor-pointer items-center px-5 py-3 text-lg font-semibold text-ink">Nguồn tham khảo ({sources.length})</summary>
     <div className="px-5 pb-5 grid gap-4">
       <p className="text-ink-soft">Nội dung được viết lại bằng lời riêng và dẫn nguồn để bạn tự kiểm chứng. Hãy mở trang gốc trước khi trích số liệu.</p>
