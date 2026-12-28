@@ -14,6 +14,7 @@ const LINKS = [
   { href: PATHS.learnOnline, label: 'Học online thế nào' },
   { href: '/#ve-thay', label: 'Về thầy' },
   { href: PATHS.aiLibrary, label: 'Học cùng AI' },
+  { href: PATHS.practice, label: 'Học thử miễn phí' },
   { href: '/#hoi-dap', label: 'Hỏi đáp' },
   { href: PATHS.parent, label: 'Dành cho phụ huynh' },
 ] as const;

@@ -21,6 +21,10 @@ const LearnOnlinePage = lazyPage(() => import('./components/learn/LearnOnlinePag
 
 const AiLibraryPage = lazyPage(() => import('./components/ai/AiLibraryPage').then((m) => m.AiLibraryPage));
 const AiLessonPage = lazyPage(() => import('./components/ai/AiLessonPage').then((m) => m.AiLessonPage));
+const PracticePage = lazyPage(() => import('./components/practice/PracticePage').then((m) => m.PracticePage));
+const PracticeLessonPage = lazyPage(() => import('./components/practice/PracticeLessonPage').then((m) => m.PracticeLessonPage));
+const GameCoursePage = lazyPage(() => import('./components/course/GameCoursePage').then((m) => m.GameCoursePage));
+const CaseStudyPage = lazyPage(() => import('./components/case-study/CaseStudyPage').then((m) => m.CaseStudyPage));
 const ParentPage = lazyPage(() => import('./components/lms/ParentPage').then((m) => m.ParentPage));
 
 /** Nạp sẵn mã và nội dung của trang đầu tiên TRƯỚC khi React thay HTML tĩnh của máy chủ (xem main.tsx). */
@@ -32,6 +36,10 @@ export async function preloadRoute(route: Route): Promise<void> {
     case 'learn-online': return LearnOnlinePage.preload();
     case 'ai-library': return AiLibraryPage.preload();
     case 'ai-lesson': return AiLessonPage.preload();
+    case 'practice': return PracticePage.preload();
+    case 'practice-lesson': return PracticeLessonPage.preload();
+    case 'game-course': return GameCoursePage.preload();
+    case 'case-study': return CaseStudyPage.preload();
     case 'parent': return ParentPage.preload();
     case 'doc':
       await Promise.all([DocPage.preload(), import('./components/learn/DocPage').then((m) => m.preload(route.slug))]);
@@ -48,6 +56,10 @@ const PublicPage: React.FC<{ route: Route }> = ({ route }) => {
     case 'learn-online': return <LearnOnlinePage />;
     case 'ai-library': return <AiLibraryPage />;
     case 'ai-lesson': return <AiLessonPage slug={route.slug} />;
+    case 'practice': return <PracticePage />;
+    case 'practice-lesson': return <PracticeLessonPage slug={route.slug} />;
+    case 'game-course': return <GameCoursePage />;
+    case 'case-study': return <CaseStudyPage />;
     case 'parent': return <ParentPage />;
     default: return <NotFoundPage />;
   }
@@ -67,8 +79,8 @@ const PublicSite: React.FC<{ route: Route; pageKey: string }> = ({ route, pageKe
         </ErrorBoundary>
       </PublicShell>
       <SiteDialogs />
-      {/* Trang tài liệu: nút nổi che mất code, đã có lời mời ở cuối bài */}
-      <FloatingZalo hidden={dialog.kind !== 'none' || route.page === 'doc'} />
+      {/* Trang tài liệu, bài học thử: nút nổi che mất code và kết quả chấm; đã có lời mời ở cuối bài */}
+      <FloatingZalo hidden={dialog.kind !== 'none' || route.page === 'doc' || route.page === 'practice-lesson'} />
       <ZaloToast />
     </>
   );

@@ -1,4 +1,5 @@
 /** Client có kiểu cho /api/lms. Mọi lỗi đều thành LmsApiError với câu tiếng Việt hiển thị được ngay. */
+import type { TrialRange, TrialSummary } from '../trialStats';
 import type {
   Assignment, AssignmentInput, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
   GradeInput, LmsClass, LmsStudent, ParentReport, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext,
@@ -96,6 +97,8 @@ export function createLmsApi({ token, onExpired }: LmsApiOptions) {
   const id = encodeURIComponent;
 
   return {
+    trialStats: (range: TrialRange) =>
+      request<{ summary: TrialSummary }>('GET', `/trial-stats?days=${encodeURIComponent(range)}`).then((r) => r.summary),
     overview: () => request<{ overview: StudentOverview }>('GET', '/me/overview').then((r) => r.overview),
     /** Đổi xong token cũ hết hiệu lực; máy chủ trả token mới. */
     changePassword: (input: ChangePasswordInput) => request<{ token?: string }>('POST', '/me/password', input),

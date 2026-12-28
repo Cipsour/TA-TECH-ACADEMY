@@ -16,6 +16,12 @@ import { TEACHER } from '../src/data/teacher';
 import { AiLessonPage } from '../src/components/ai/AiLessonPage';
 import { AiLibraryPage } from '../src/components/ai/AiLibraryPage';
 import { ParentPage } from '../src/components/lms/ParentPage';
+import { PracticePage } from '../src/components/practice/PracticePage';
+import { GameCoursePage } from '../src/components/course/GameCoursePage';
+import { CaseStudyPage } from '../src/components/case-study/CaseStudyPage';
+import { FAQS as GAME_FAQS } from '../src/content/game-course';
+import { PracticeLessonPage } from '../src/components/practice/PracticeLessonPage';
+import { playableLessons, practiceLessonById } from '../src/lib/practice';
 import { buildFaqs } from '../src/components/home/FaqSection';
 import { HomePage } from '../src/components/home/HomePage';
 import { PublicShell } from '../src/components/layout/PublicShell';
@@ -28,10 +34,11 @@ import { TrackPage } from '../src/components/learn/TrackPage';
 import { TracksPage } from '../src/components/learn/TracksPage';
 import { MarkdownBase, extractToc } from '../src/components/learn/markdownParts';
 import {
-  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
-  aiLessonMeta, docMeta, trackMeta, type PageMeta,
+  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
+  aiLessonMeta, docMeta, trackMeta, type PageMeta, GAME_COURSE_META, CASE_STUDY_META,
 } from '../src/components/learn/meta';
 import { PATHS, parseRoute, type Route } from '../src/lib/router';
+import { legacyRedirect } from '../src/lib/legacyRedirects';
 import { ZALO_PHONE, ZALO_URL } from '../src/lib/zalo';
 
 type JsonLd = Record<string, unknown>;
@@ -193,6 +200,40 @@ async function buildPage(route: Route, contentDir: string): Promise<Page> {
         body: shell('ai-lesson', h(AiLessonPage, { slug: route.slug })),
       };
     }
+    case 'practice':
+      return {
+        status: 200, meta: PRACTICE_META,
+        jsonLd: [breadcrumb([{ name: 'Học thử', path: PATHS.practice }]), itemList(playableLessons().map((l) => ({ name: l.title, path: PATHS.practiceLesson(l.id) })))],
+        body: shell('practice', h(PracticePage)),
+      };
+    case 'practice-lesson': {
+      const l = practiceLessonById(route.slug);
+      if (!l) return notFound();
+      return {
+        status: 200, meta: practiceLessonMeta(l),
+        jsonLd: [
+          {
+            '@type': 'LearningResource', name: l.title, description: l.goal, url: SITE_URL + PATHS.practiceLesson(l.id), inLanguage: 'vi',
+            learningResourceType: 'Bài thực hành', interactivityType: 'active', isAccessibleForFree: true, author: TEACHER_LD, publisher: ORG_REF, image: `${SITE_URL}/og.png`,
+          },
+          breadcrumb([{ name: 'Học thử', path: PATHS.practice }, { name: l.title, path: PATHS.practiceLesson(l.id) }]),
+        ],
+        body: shell('practice-lesson', h(PracticeLessonPage, { slug: route.slug })),
+      };
+    }
+    case 'game-course':
+      return {
+        status: 200, meta: GAME_COURSE_META,
+        jsonLd: [
+          { '@type': 'Course', name: 'Lập trình game 2D cho học sinh', description: GAME_COURSE_META.description, url: SITE_URL + PATHS.gameCourse, inLanguage: 'vi', provider: ORG_REF,
+            hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online' } },
+          faqPage(GAME_FAQS.map((f) => ({ q: f.q, a: f.a }))),
+          breadcrumb([{ name: 'Lập trình game 2D', path: PATHS.gameCourse }]),
+        ],
+        body: shell('game-course', h(GameCoursePage)),
+      };
+    case 'case-study':
+      return { status: 200, meta: CASE_STUDY_META, jsonLd: [], body: shell('case-study', h(CaseStudyPage)) };
     case 'parent': return { status: 200, meta: PARENT_META, jsonLd: [], body: shell('parent', h(ParentPage)) };
     case 'student': return { status: 200, meta: STUDENT_META, jsonLd: [], body: '' };
     case 'staff': return { status: 200, meta: STAFF_META, jsonLd: [], body: '' };
@@ -244,6 +285,10 @@ export function buildSitemap(): string {
     { path: PATHS.learnOnline },
     { path: PATHS.aiLibrary },
     ...library.map((l) => ({ path: PATHS.aiLesson(l.id) })),
+    { path: PATHS.practice },
+    ...playableLessons().map((l) => ({ path: PATHS.practiceLesson(l.id) })),
+    { path: PATHS.gameCourse },
+    ...(CASE_STUDY_META.path ? [{ path: CASE_STUDY_META.path }] : []),
   ];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -288,6 +333,13 @@ export function registerSeo(app: Express, distPath: string, contentDir = path.jo
     res.type('application/xml').send(buildSitemap());
   });
   app.get('/index.html', (_req, res) => res.redirect(301, '/'));
+  // Đường dẫn của bản cũ (vps-live) → trang v2
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const q = req.url.indexOf('?');
+    const target = legacyRedirect(req.path, q >= 0 ? req.url.slice(q) : '');
+    return target ? res.redirect(301, target) : next();
+  });
 
   // dist cũng chứa bản đóng gói của máy chủ: không cho tải về
   app.use((req, res, next) => {

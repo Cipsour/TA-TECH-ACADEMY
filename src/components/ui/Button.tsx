@@ -7,7 +7,7 @@ import React from 'react';
  * zaloOutline – giữ chỗ qua Zalo trong card (không tranh nút chính).
  * ghost    – nút chữ.
  */
-type Variant = 'primary' | 'outline' | 'zalo' | 'zaloOutline' | 'ghost';
+export type Variant = 'primary' | 'outline' | 'zalo' | 'zaloOutline' | 'ghost';
 type Size = 'md' | 'lg';
 
 const VARIANT: Record<Variant, string> = {

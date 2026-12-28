@@ -7,6 +7,7 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 |---|---|---|---|
 | A1 | Đổi mật khẩu root VPS, chuyển sang SSH key, tắt đăng nhập bằng mật khẩu | Thầy | `ssh` bằng mật khẩu bị từ chối |
 | A2 | Cập nhật Nginx (`client_max_body_size`, gzip) theo `nginx.conf.example` | Thầy | Nộp được file 8 MB |
+| A2a | Deploy v2: theo "Runbook deploy" trong `AI_HANDOFF.md` (25/12/2026), gồm chạy `scripts/migrate-codex-sqlite.ts` chuyển dữ liệu từ `academy.sqlite` | Thầy | Học viên cũ đăng nhập được bằng mật khẩu cũ, `/admin` chuyển sang `/quan-tri` |
 | A2b | Nâng cấp VPS theo mục "Nâng cấp lên bản có LMS" trong `DEPLOYMENT_GUIDE.md`, đặt lại mật khẩu admin | Thầy | Đăng nhập được `/quan-tri`, dữ liệu cũ còn đủ |
 | A3 | Sao lưu tự động `data/` mỗi ngày ra ngoài VPS, thử khôi phục 1 lần | Thầy + Code | Có bản sao hôm qua và khôi phục được |
 | A4 | Đọc duyệt 13 lộ trình, đặc biệt các lộ trình "nhận dạy theo yêu cầu" | Thầy | Bỏ lộ trình không muốn nhận |
@@ -39,4 +40,8 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 
 - PR 4: 48 bài Học cùng AI (`/hoc-cung-ai`), bài "Nghề nào khó bị AI thay thế?" (`/tai-lieu/ai-nghe-nao-kho-bi-thay-the`), tra cứu cho phụ huynh (`/phu-huynh`, viết lại theo LMS mới, chỉ cần mã thầy cấp).
 - PR 1: bài làm game 2D từ tranh vẽ tay (`/tai-lieu/godot-game-2d-tu-tranh-ve-tay`).
-- Chưa chuyển từ PR 4: bài học tương tác và trình chạy Python trong trình duyệt, giấy chứng nhận PDF, thống kê học thử, trợ lý AI chạy tại máy, lưu trữ SQLite. 43 kịch bản video đã có sẵn trên `main`.
+- Đã chuyển từ PR 4 (24/12): trình chạy Python trong trình duyệt + trang `/hoc-thu` (đủ 12/12 bài tương tác: Python, HSG, MOS, IC3, Scratch, dữ liệu).
+- Đợt 6 (nhánh `claude/dot-6-chia-se-ket-qua`, chưa push): ảnh kết quả PNG + QR và giấy chứng nhận cụm (PNG A4 ngang).
+- Đợt 7 (25/12): game Phi thuyền (bài học thử 13/13), thống kê học thử ẩn danh + tab "Học thử" trong khu thầy, che SĐT/email trước khi gửi Gemini.
+- Không chuyển (thầy quyết 25/12): trợ lý AI chạy tại máy (Ollama) và chuỗi Gemini → Groq → Ollama.
+- Lưu trữ SQLite của Codex: chưa chuyển, v2 đang lưu file JSON trong `DATA_DIR`. Chỉ làm nếu thầy yêu cầu. 43 kịch bản video đã có sẵn trên `main`.

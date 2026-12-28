@@ -5,7 +5,7 @@
  * Bật GA4: đặt VITE_GA4_ID=G-XXXXXXX trong .env lúc build. Không có ID → chỉ log khi dev.
  */
 
-export type FunnelEvent = 'test_start' | 'test_complete' | 'zalo_click' | 'lead_submit';
+export type FunnelEvent = 'test_start' | 'test_complete' | 'zalo_click' | 'lead_submit' | 'case_study_open' | 'faq_open' | 'scroll_depth';
 
 export type EventParams = Record<string, string | number | boolean | undefined>;
 
@@ -34,7 +34,7 @@ let initialized = false;
 export function initAnalytics(): void {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
-  const id = import.meta.env.VITE_GA4_ID;
+  const id = import.meta.env?.VITE_GA4_ID;
   if (!id || !/^G-[A-Z0-9]+$/.test(id)) return;
 
   window.dataLayer = window.dataLayer ?? [];
@@ -53,6 +53,6 @@ export function initAnalytics(): void {
 export function track(event: FunnelEvent, params?: EventParams): void {
   const clean = sanitizeParams(params);
   if (typeof window === 'undefined') return;
-  if (import.meta.env.DEV) console.info('[track]', event, clean);
+  if (import.meta.env?.DEV) console.info('[track]', event, clean);
   window.gtag?.('event', event, clean);
 }

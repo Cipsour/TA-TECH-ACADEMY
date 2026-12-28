@@ -35,13 +35,28 @@ async function sendTelegram(text: string): Promise<void> {
   if (!res.ok) throw new Error(`Telegram trả về HTTP ${res.status}`);
 }
 
+/** Email cần đủ cả 3 biến (giống bản live sau PR #9): không đoán địa chỉ nhận. Trả tên biến còn thiếu, không bao giờ trả giá trị. */
+export function emailConfigProblems(env: NodeJS.ProcessEnv = process.env): string[] {
+  return (['GMAIL_USER', 'GMAIL_APP_PASSWORD', 'NOTIFICATION_RECEIVER_EMAIL'] as const).filter((k) => !configured(env[k]));
+}
+
+/** Gọi 1 lần lúc khởi động để thầy xem `pm2 logs` là biết email có bật không. */
+export function logNotifyStatus(): void {
+  const problems = emailConfigProblems();
+  console.log(problems.length === 0
+    ? '[EMAIL] Đã đủ cấu hình thông báo đăng ký (chưa kiểm tra đăng nhập Gmail).'
+    : `[EMAIL] Thông báo đăng ký đang TẮT, thiếu: ${problems.join(', ')}.`);
+  const telegram = configured(process.env.TELEGRAM_BOT_TOKEN) && configured(process.env.TELEGRAM_CHAT_ID);
+  console.log(telegram ? '[TELEGRAM] Đã đủ cấu hình.' : '[TELEGRAM] Đang TẮT (thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID).');
+}
+
 async function sendGmail(subject: string, html: string): Promise<void> {
+  if (emailConfigProblems().length > 0) return;
   const user = configured(process.env.GMAIL_USER);
   const pass = configured(process.env.GMAIL_APP_PASSWORD);
-  if (!user || !pass) return;
-  await nodemailer.createTransport({ service: 'gmail', auth: { user, pass } }).sendMail({
+  await nodemailer.createTransport({ service: 'gmail', auth: { user, pass }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 }).sendMail({
     from: `"TA TECH ACADEMY" <${user}>`,
-    to: process.env.NOTIFICATION_RECEIVER_EMAIL || user,
+    to: configured(process.env.NOTIFICATION_RECEIVER_EMAIL),
     subject: subject.replace(/\s+/g, ' '),
     html,
   });

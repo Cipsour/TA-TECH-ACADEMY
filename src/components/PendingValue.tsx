@@ -9,7 +9,7 @@ interface PendingValueProps {
 
 /** Dev: nhãn đỏ [CẦN XÁC NHẬN]. Production: câu dự phòng trung thực hoặc ẩn. */
 export const PendingValue: React.FC<PendingValueProps> = ({ field, fallback }) => {
-  if (import.meta.env.DEV) {
+  if (import.meta.env?.DEV === true) {
     return (
       <span className="inline-block rounded bg-warn-soft border border-warn px-1.5 py-0.5 text-sm font-bold text-warn">
         [CẦN XÁC NHẬN: {field}]
