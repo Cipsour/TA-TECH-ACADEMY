@@ -8,11 +8,24 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 28/12/2026 — Sửa script deploy và runbook
+
+- **Thầy yêu cầu:** đồng ý sửa `deploy_vps.js`, `deploy-server.sh` và runbook trong nhánh PR #4. Chưa merge, chưa deploy.
+- **Lỗi đã sửa:**
+  - Sai thư mục trên VPS, bỏ qua `VPS_DEPLOY_BRANCH`, dùng `ssh2` nhưng `package.json` không khai báo. Nay dùng lệnh `ssh` của hệ điều hành.
+  - `git pull --ff-only` từ `vps-live` sang `main` luôn hỏng vì hai nhánh đã tách.
+  - `vps-live` lưu `data/*.json` trong git, `main` thì không: chuyển nhánh xóa dữ liệu, quay lại thì ghi đè dữ liệu mới.
+  - Chép đè `academy.sqlite` khi máy chủ còn mở file.
+- **Cách làm mới:** xem "Triển khai từ máy của thầy" trong `DEPLOYMENT_GUIDE.md`. Runbook duy nhất nằm ở file đó.
+- **Kiểm tra:** VPS giả lập với hai nhánh thật, `ssh` và `pm2` giả: 12 tình huống (dữ liệu chưa sửa, đã sửa, quay về `vps-live`, deploy lại, file mã sửa tay, thiếu `.env`, build hỏng, web không sống, git lỗi giữa chừng, `DATA_DIR` ngoài...), dữ liệu đều giữ nguyên. Thêm một lượt chạy thật npm install, build và máy chủ trên dữ liệu giả: `vps-live` → `main` → chuyển SQLite → quay lại `vps-live`; học viên cũ đăng nhập được ở cả hai bản.
+- **Chưa kiểm tra:** VPS thật, PM2 thật, `ssh` từ Windows.
+- **Còn lại:** thầy merge và deploy theo runbook.
+
 ## 26/12/2026 — Thầy tự merge PR #4 và deploy
 
 - Thầy trả lời "Tôi sẽ merge và deploy". Phiên này không merge, không deploy, không có quyền vào VPS.
 - Lúc ghi: PR #4 đang mở, trạng thái `clean`. Nhánh `claude/keen-sagan-8yqthf` đã khớp với remote ở commit `d7db62a`.
-- Thầy làm theo "Runbook deploy" trong mục 25/12/2026 bên dưới: sao lưu → merge → sửa `.env` → `VPS_DEPLOY_BRANCH=main node deploy_vps.js` → chạy thử script chuyển dữ liệu rồi `--apply` → kiểm tra.
+- (Đã thay bằng `DEPLOYMENT_GUIDE.md`, xem mục 28/12/2026.) Kế hoạch lúc đó, theo "Runbook deploy" mục 25/12/2026: sao lưu → merge → sửa `.env` → `VPS_DEPLOY_BRANCH=main node deploy_vps.js` → chạy thử script chuyển dữ liệu rồi `--apply` → kiểm tra.
 - **Phiên sau:** hỏi thầy kết quả deploy, gồm số liệu lần chạy thử script, học viên cũ có đăng nhập được không, và dòng `[EMAIL]` trong `pm2 logs`.
   - Nếu deploy xong: nhánh mặc định là `main`. PR #8 và nhánh `vps-live` chỉ giữ để quay lại bản cũ.
   - Nếu PR #4 đã merge: làm tiếp trên nhánh mới tách từ `main`.
@@ -59,7 +72,7 @@ Nhánh `claude/keen-sagan-8yqthf` (PR #4). Đã commit và push. **Chưa merge, 
 - Chạy bản production trên máy: `/`, trang game 2D, case study trả 200. `/admin`, `/kham-pha?try=python`, `/luyen-thi` trả 301 đúng đích. File video trả 200. Log khởi động có dòng `[EMAIL]`/`[TELEGRAM]`.
 - Playwright trên iPhone 13 và 1280px: 1 thẻ h1, không tràn ngang, không lỗi console.
 
-**Runbook deploy cho thầy (chạy theo thứ tự)**
+**Runbook deploy cũ — ĐỪNG DÙNG.** Thay bằng mục "Nâng cấp lên bản có LMS" trong `DEPLOYMENT_GUIDE.md` (xem mục 28/12/2026).
 1. Trên VPS, sao lưu:
    ```bash
    cd /var/www/TA-TECH-ACADEMY

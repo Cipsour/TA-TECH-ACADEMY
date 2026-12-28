@@ -159,22 +159,73 @@ Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.inf
 - Chỉ chạy 1 tiến trình PM2 (`instances: 1`), vì dữ liệu lưu bằng file.
 - Sau lần cập nhật có LMS, mọi người phải đăng nhập lại một lần.
 
-### Nâng cấp lên bản có LMS (làm 1 lần, cho VPS đang chạy bản cũ)
+### Triển khai từ máy của thầy
 
-Script deploy cũ trên VPS chưa biết sao lưu `data/`, nên lần đầu hãy lấy script mới rồi chạy. Đứng trong thư mục dự án:
+`deploy_vps.js` dùng lệnh `ssh` có sẵn trong Windows 10/11, gửi `deploy-server.sh` của bản đang mở lên VPS rồi chạy. Mở PowerShell trong thư mục dự án:
 
-```bash
-cp -a data ~/data-truoc-nang-cap
+```powershell
+$env:VPS_HOST="<IP_VPS>"; $env:VPS_USER="<user_ssh>"
+node deploy_vps.js
 ```
 
-```bash
-git fetch origin main && git show origin/main:deploy-server.sh > /tmp/deploy-ta.sh && bash /tmp/deploy-ta.sh
+| Biến | Mặc định | Ghi chú |
+|---|---|---|
+| `VPS_HOST`, `VPS_USER` | (bắt buộc) | |
+| `VPS_SSH_KEY_PATH` | trống | Trống thì `ssh` dùng key mặc định hoặc hỏi mật khẩu trên màn hình |
+| `VPS_SSH_PORT` | `22` | |
+| `VPS_APP_DIR` | `/var/www/TA-TECH-ACADEMY` | Thư mục dự án trên VPS |
+| `VPS_DEPLOY_BRANCH` | `main` | `vps-live` để quay lại bản cũ |
+
+Script tự làm theo thứ tự:
+
+1. Kiểm tra trước, chưa đổi gì: Node từ 22.5, `.env` đủ `JWT_SECRET` và `AUTH_SALT`, không có file mã nguồn bị sửa tay. Thiếu thì dừng, web vẫn chạy.
+2. Dừng web vài giây, sao lưu `data/`, `.env`, `dist/` vào `~/ta-academy-backups/<thời gian>/`.
+3. Chuyển nhánh và giữ nguyên `data/`, kể cả khi nhánh cũ có lưu `data/*.json` trong git.
+4. Cài thư viện, build. Lỗi thì trả lại `dist/` cũ.
+5. Khởi động lại PM2 và kiểm tra `/api/health`.
+
+Bản sao lưu nằm cùng VPS và chứa mật khẩu trong `.env`. Thỉnh thoảng chép một bản ra ngoài rồi xóa bản cũ cho đỡ đầy đĩa.
+
+### Nâng cấp lên bản có LMS (làm 1 lần, cho VPS đang chạy nhánh `vps-live`)
+
+1. Trên VPS, thêm vào `.env` nếu chưa có: `JWT_SECRET` (từ 32 ký tự) và `AUTH_SALT` (từ 16 ký tự). **Đã có `AUTH_SALT` thì giữ nguyên.** Nên đặt `ADMIN_PASSWORD`: nếu chưa có tài khoản admin nào, bản mới chỉ tạo admin khi có biến này. Muốn nhận email thì điền đủ `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFICATION_RECEIVER_EMAIL`.
+2. Trên GitHub, merge pull request vào `main`.
+3. Trên máy của thầy, lấy `main` mới rồi deploy (đặt `VPS_HOST`, `VPS_USER` như mục trên):
+
+```powershell
+git switch main; git pull
 ```
 
-Nếu sau đó **admin không đăng nhập được** (bản cũ có thể đã băm mật khẩu bằng salt mặc định), đặt lại mật khẩu:
+```powershell
+node deploy_vps.js
+```
+
+4. Trên VPS, trong thư mục dự án, chạy thử việc chuyển dữ liệu từ `academy.sqlite`. Lệnh này chỉ in số liệu:
+
+```bash
+npx tsx scripts/migrate-codex-sqlite.ts
+```
+
+5. Số liệu đúng thì chuyển thật:
+
+```bash
+pm2 stop tuananhtinhoc-academy && npx tsx scripts/migrate-codex-sqlite.ts --apply; pm2 start tuananhtinhoc-academy
+```
+
+6. Đăng nhập thử `/quan-tri`, rồi một học viên cũ ở `/hoc-vien` bằng mật khẩu cũ. Nếu **admin không đăng nhập được** (bản cũ có thể đã băm mật khẩu bằng salt mặc định), đặt lại mật khẩu:
 
 ```bash
 pm2 stop tuananhtinhoc-academy; npx tsx scripts/reset-admin-password.ts; pm2 start tuananhtinhoc-academy
 ```
+
+7. Gửi thử một đăng ký, xem `pm2 logs tuananhtinhoc-academy --lines 30` có dòng `[EMAIL]` không.
+
+### Quay lại bản cũ
+
+```powershell
+$env:VPS_DEPLOY_BRANCH="vps-live"; node deploy_vps.js; Remove-Item Env:VPS_DEPLOY_BRANCH
+```
+
+`academy.sqlite` không bị sửa nên học viên cũ vẫn đăng nhập được. Lớp, bài nộp tạo trên bản mới không hiện ở bản cũ nhưng vẫn còn trong `data/lms/`. Nếu admin không vào được bản cũ, chép lại `users.json` từ bản sao lưu làm trước khi nâng cấp.
 
 Production giờ chỉ nghe ở `127.0.0.1` sau Nginx. Cần mở ra ngoài (ví dụ chạy trong Docker) thì đặt `HOST=0.0.0.0` trong `.env`.
