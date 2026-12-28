@@ -8,6 +8,19 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 28/12/2026 — Mở lớp trên web, đếm chỗ, giữ chỗ, danh sách chờ
+
+- **Thầy yêu cầu:** làm tiếp phần còn dở. Nhánh `claude/wizardly-wozniak-4y97tr` tách từ `main` (`904ed22`). **Chưa merge, chưa deploy.**
+- **Nguồn:** chuyển tính năng từ `server/academy.ts` trên `vps-live`, viết lại theo v2.
+- **Tệp chính:** `src/lib/openings.ts` (kiểu dữ liệu, kiểm tra đầu vào, lịch hiện hành), `server/openings.ts` (API, `data/lms/openings.json`), `src/components/dialogs/HoldSeatForm.tsx`, `src/components/lms/staff/StaffOpenings.tsx`.
+- **Quyết định:**
+  - Lần đầu lấy các đợt sắp tới trong `src/data/offerings.ts`, sau đó lịch trong trang quản trị là nguồn duy nhất. API lỗi thì trang chủ dùng lịch trong mã và giữ chỗ qua Zalo như cũ.
+  - Còn người chờ thì người mới phải xếp sau. Mỗi SĐT giữ tối đa 3 chỗ trong một lớp. Gửi lại không giữ thêm chỗ.
+  - Chỉ ADMIN xem được, vì danh sách có số điện thoại khách. Mỗi lượt giữ chỗ cũng tạo một đăng ký trong mục Tuyển sinh và báo Telegram/email.
+- **Khác bản cũ:** không nhập giáo viên, địa điểm, học phí riêng cho từng lớp (v2 dạy online, học phí theo khóa); không có bộ lọc lịch; "Đã xếp lớp" chưa tự tạo tài khoản học viên.
+- **Kiểm tra:** lint, lint:strict, build đạt; 391/391 test, có 23 test mới. Chạy trọn luồng trên Chromium 1280px và 390px, không tràn ngang, không lỗi console.
+- **Còn lại:** thầy duyệt và merge. Chứng nhận PDF, trang Hướng nghiệp chưa chuyển.
+
 ## 28/12/2026 — Gộp PR #5, PR #10, PR #4 vào `main`
 
 - **Thầy yêu cầu:** merge cả PR #4, theo thứ tự PR #5 → PR #10 → PR #4. **Chưa deploy.**

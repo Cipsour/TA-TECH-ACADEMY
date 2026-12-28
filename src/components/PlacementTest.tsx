@@ -17,7 +17,8 @@ import {
   type ComputerSkill,
 } from '../lib/placement';
 import { PLACEMENT_QUESTIONS, CHALLENGE_COUNT, type PlacementQuestion, type ProfileQuestion, type ChallengeQuestion } from '../data/placementChallenges';
-import { getOffering, nextIntake, formatShortDate } from '../data/offerings';
+import { nextIntake, formatShortDate } from '../data/offerings';
+import { useOffering } from '../lib/openings';
 import { TEST_RESULT_CTA } from '../content/copy';
 import { FeeBlock } from './FeeBlock';
 import { Modal } from './ui/Modal';
@@ -207,7 +208,7 @@ interface TestResultProps {
 
 const TestResult: React.FC<TestResultProps> = ({ result, onRequestCallback, onRetry }) => {
   const { rec, placement, correctCount, scores } = result;
-  const offering = getOffering(rec.courseId);
+  const offering = useOffering(rec.courseId);
   const intake = offering ? nextIntake(offering) : undefined;
   const courseName = offering?.shortName ?? 'khóa phù hợp';
   const summary = `Gợi ý: ${courseName}${rec.startPoint ? ` – bắt đầu từ ${rec.startPoint}` : ''}.`;

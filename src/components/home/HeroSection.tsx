@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { HERO_VARIANTS, ACTIVE_HERO } from '../../content/copy';
 import { LEARNING_MODE, OFFERINGS, formatDayMonth, formatMillions, minFee, upcomingSchedule, formatShortDate } from '../../data/offerings';
+import { useOfferings } from '../../lib/openings';
 import { openZalo } from '../../lib/zalo';
 import { useSiteActions, scrollToId } from '../../context/SiteActions';
 import { buttonClass, TextLink } from '../ui/Button';
@@ -20,7 +21,7 @@ function heroStats(): { value: string; label: string }[] {
 export const HeroSection: React.FC = () => {
   const { startTest, holdSeat } = useSiteActions();
   const copy = HERO_VARIANTS[ACTIVE_HERO];
-  const schedule = upcomingSchedule().slice(0, 3);
+  const schedule = upcomingSchedule(useOfferings()).slice(0, 3);
 
   return (
     <section id="top" className="bg-paper">
@@ -61,8 +62,8 @@ export const HeroSection: React.FC = () => {
                 <li key={intake.id}>
                   <button
                     type="button"
-                    onClick={() => holdSeat(offering.courseId)}
-                    aria-label={`Giữ chỗ ${offering.shortName}, khai giảng ${formatShortDate(intake.startDate)}`}
+                    onClick={() => holdSeat(offering.courseId, intake.id)}
+                    aria-label={`${intake.seatsLeft === 0 ? 'Vào danh sách chờ' : 'Giữ chỗ'} ${offering.shortName}, khai giảng ${formatShortDate(intake.startDate)}`}
                     className="group w-full min-h-16 py-3.5 flex items-center gap-4 text-left cursor-pointer"
                   >
                     <span className="w-16 shrink-0 font-mono text-xl font-medium text-accent-ink tabular-nums">{formatDayMonth(intake.startDate)}</span>
@@ -71,7 +72,7 @@ export const HeroSection: React.FC = () => {
                       <span className="block text-[15px] text-ink-muted truncate">{offering.forWhom}</span>
                     </span>
                     <span className="shrink-0 text-[15px] font-semibold text-accent-ink group-hover:underline underline-offset-4">
-                      Giữ chỗ <span aria-hidden="true">→</span>
+                      {intake.seatsLeft === 0 ? 'Chờ chỗ' : 'Giữ chỗ'} <span aria-hidden="true">→</span>
                     </span>
                   </button>
                 </li>

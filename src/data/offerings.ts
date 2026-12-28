@@ -22,6 +22,8 @@ export interface Intake {
   /** Ví dụ "T7 & CN · 14:00–15:30" */
   schedule: string;
   note?: string;
+  /** Số chỗ còn lại, chỉ có khi lịch lấy từ máy chủ (src/lib/openings.ts) */
+  seatsLeft?: number;
 }
 
 export type Audience = 'primary' | 'thcs' | 'thpt' | 'adult';
@@ -74,6 +76,10 @@ const GRADES_PRIMARY = ['Lớp 3', 'Lớp 4', 'Lớp 5'];
 const GRADES_THCS = ['Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9'];
 const GRADES_THPT = ['Lớp 10', 'Lớp 11', 'Lớp 12'];
 
+/**
+ * `intakes` ở đây chỉ dùng cho lần chạy đầu và khi máy chủ lỗi.
+ * Sau đó thầy đổi lịch ở /quan-tri, mục "Lớp mở"; sửa ở đây không còn tác dụng.
+ */
 export const OFFERINGS: Offering[] = [
   {
     courseId: 'course-ic3-spark',

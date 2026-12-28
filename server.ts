@@ -4,7 +4,9 @@ import { registerSeo } from "./server/seo";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { createApp } from "./server/app";
+import { dataDir } from "./server/db";
 import { logNotifyStatus } from "./server/lms/notify";
+import { createOpeningStore } from "./server/openings";
 
 dotenv.config();
 
@@ -31,6 +33,8 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    // Nạp lịch lớp mở trước để HTML gửi Google có đúng lịch ngay từ lượt xem đầu
+    await createOpeningStore(dataDir()).publicList().catch((err: unknown) => console.error('[LỚP MỞ]', err));
     registerSeo(app, distPath);
   }
 

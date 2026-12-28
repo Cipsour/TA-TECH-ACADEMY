@@ -159,6 +159,14 @@ Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.inf
 - Chỉ chạy 1 tiến trình PM2 (`instances: 1`), vì dữ liệu lưu bằng file.
 - Sau lần cập nhật có LMS, mọi người phải đăng nhập lại một lần.
 
+### Mở lớp và giữ chỗ
+
+- Vào `/quan-tri` → **Lớp mở** để mở, sửa, đóng lớp và xem người giữ chỗ. Chỉ tài khoản quản trị thấy mục này.
+- **Ngay sau khi deploy, vào mục này kiểm tra số chỗ.** Lần đầu web lấy các đợt sắp tới ghi sẵn trong mã, mỗi lớp 5 chỗ trống. Ai đã đăng ký qua Zalo thì thêm vào lớp để số chỗ trên trang chủ đúng.
+- Có người đang chờ thì chỗ trống dành cho họ: bấm "Cho giữ chỗ" để chuyển lên.
+- "Đã xếp lớp" chỉ đánh dấu. Tài khoản học viên và lớp học vẫn tạo ở mục "Học viên" và "Lớp học".
+- Dữ liệu nằm ở `data/lms/openings.json`, có sẵn trong bản sao lưu `data/`.
+
 ### Triển khai từ máy của thầy
 
 `deploy_vps.js` dùng lệnh `ssh` có sẵn trong Windows 10/11, gửi `deploy-server.sh` của bản đang mở lên VPS rồi chạy. Mở PowerShell trong thư mục dự án:

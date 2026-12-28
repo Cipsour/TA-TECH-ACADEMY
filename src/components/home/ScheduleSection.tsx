@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
 import { ChevronDown, MessageCircle } from 'lucide-react';
 import { arrangingOfferings, formatDayMonth, formatShortDate, upcomingSchedule } from '../../data/offerings';
+import { useOfferings } from '../../lib/openings';
 import { useSiteActions } from '../../context/SiteActions';
 import { openZalo } from '../../lib/zalo';
 import { Section } from '../ui/Section';
 import { buttonClass } from '../ui/Button';
+import { SeatsLeft } from '../SeatsLeft';
 
 const INITIAL_ROWS = 4;
 
 /** Danh sách đợt khai giảng dạng dòng: ngày – khóa – lịch – giữ chỗ. */
 export const ScheduleSection: React.FC = () => {
   const { holdSeat } = useSiteActions();
-  const rows = upcomingSchedule();
-  const arranging = arrangingOfferings();
+  const offerings = useOfferings();
+  const rows = upcomingSchedule(offerings);
+  const arranging = arrangingOfferings(offerings);
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? rows : rows.slice(0, INITIAL_ROWS);
   const hidden = rows.length - visible.length;
@@ -49,14 +52,15 @@ export const ScheduleSection: React.FC = () => {
                     {intake.schedule} · {offering.totalSessions} buổi · Online
                     {intake.note ? ` · ${intake.note}` : ''}
                   </p>
+                  <SeatsLeft intake={intake} />
                 </div>
                 <button
                   type="button"
-                  onClick={() => holdSeat(offering.courseId)}
-                  aria-label={`Giữ chỗ ${offering.shortName}, khai giảng ${formatShortDate(intake.startDate)}`}
+                  onClick={() => holdSeat(offering.courseId, intake.id)}
+                  aria-label={`${intake.seatsLeft === 0 ? 'Vào danh sách chờ' : 'Giữ chỗ'} ${offering.shortName}, khai giảng ${formatShortDate(intake.startDate)}`}
                   className={`${buttonClass('zaloOutline', 'md')} col-start-2 sm:col-start-auto justify-self-start sm:justify-self-end`}
                 >
-                  <MessageCircle className="w-5 h-5 text-zalo-500" /> Giữ chỗ
+                  <MessageCircle className="w-5 h-5 text-zalo-500" /> {intake.seatsLeft === 0 ? 'Vào danh sách chờ' : 'Giữ chỗ'}
                 </button>
               </div>
             </li>

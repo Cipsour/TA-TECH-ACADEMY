@@ -12,16 +12,18 @@ import {
   type Audience,
   type Offering,
 } from '../../data/offerings';
+import { useOfferings } from '../../lib/openings';
 import { useSiteActions } from '../../context/SiteActions';
 import { Section } from '../ui/Section';
 import { buttonClass, TextLink } from '../ui/Button';
+import { SeatsLeft, holdLabel } from '../SeatsLeft';
 
 const FILTERS: (Audience | 'all')[] = ['all', 'primary', 'thcs', 'thpt', 'adult'];
 const AUDIENCE_SHORT: Record<Audience, string> = { primary: 'Tiểu học', thcs: 'THCS', thpt: 'THPT', adult: 'Người đi làm' };
 
 export const CoursesSection: React.FC = () => {
   const { audience, pickAudience } = useSiteActions();
-  const list = offeringsFor(audience);
+  const list = offeringsFor(audience, useOfferings());
 
   return (
     <Section
@@ -29,7 +31,7 @@ export const CoursesSection: React.FC = () => {
       eyebrow="Khóa học & học phí"
       title="Chọn khóa theo tuổi của con"
       highlight="theo tuổi của con"
-      intro={`Mọi lớp học online qua ${LEARNING_MODE.platform}, tối đa ${LEARNING_MODE.maxClassSize} bạn. Giữ chỗ qua Zalo, thầy xác nhận và hẹn buổi học thử miễn phí.`}
+      intro={`Mọi lớp học online qua ${LEARNING_MODE.platform}, tối đa ${LEARNING_MODE.maxClassSize} bạn. Giữ chỗ trước, thầy nhắn Zalo xác nhận và hẹn buổi học thử miễn phí.`}
     >
       <div role="radiogroup" aria-label="Lọc theo đối tượng" className="-mx-4 px-4 sm:mx-0 sm:px-0 mb-8 flex gap-2 overflow-x-auto pb-1">
         {FILTERS.map((f) => {
@@ -107,6 +109,7 @@ const CourseCard: React.FC<{ offering: Offering }> = ({ offering: o }) => {
             <dd className="meta">
               {intake.schedule}
               {intake.note ? ` · ${intake.note}` : ''}
+              {upcoming && <SeatsLeft intake={intake} />}
             </dd>
           </div>
         )}
@@ -114,7 +117,7 @@ const CourseCard: React.FC<{ offering: Offering }> = ({ offering: o }) => {
 
       <div className="mt-auto pt-6 flex flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={() => holdSeat(o.courseId)} className={buttonClass('zaloOutline', 'md')}>
-          <MessageCircle className="w-5 h-5 text-zalo-500" /> Giữ chỗ qua Zalo
+          <MessageCircle className="w-5 h-5 text-zalo-500" /> {holdLabel(upcoming ? intake : undefined)}
         </button>
         <TextLink onClick={() => openCourse(o.courseId)} aria-label={`Xem chi tiết khóa ${o.shortName}`}>
           Chi tiết

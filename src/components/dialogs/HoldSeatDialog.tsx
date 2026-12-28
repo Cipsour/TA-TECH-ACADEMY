@@ -1,19 +1,31 @@
 import React, { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
-import { getOffering, nextIntake, formatShortDate, type CourseId } from '../../data/offerings';
+import { nextIntake, formatShortDate, type CourseId } from '../../data/offerings';
+import { useOffering } from '../../lib/openings';
 import { useSiteActions } from '../../context/SiteActions';
 import { openZalo } from '../../lib/zalo';
 import { Modal } from '../ui/Modal';
 import { buttonClass } from '../ui/Button';
+import { HoldSeatForm } from './HoldSeatForm';
 
-/** Giữ chỗ: chỉ hỏi khối lớp, rồi mở Zalo với tin nhắn soạn sẵn (khóa + đợt + khối lớp). */
-export const HoldSeatDialog: React.FC<{ courseId: CourseId }> = ({ courseId }) => {
+/** Giữ chỗ: có số chỗ thật từ máy chủ thì điền form ngay trên web. Không có thì chỉ hỏi khối lớp, rồi mở Zalo với tin nhắn soạn sẵn (khóa + đợt + khối lớp). */
+export const HoldSeatDialog: React.FC<{ courseId: CourseId; intakeId?: string }> = ({ courseId, intakeId }) => {
   const { closeDialog, openLeadForm } = useSiteActions();
-  const offering = getOffering(courseId);
+  const offering = useOffering(courseId);
   const [grade, setGrade] = useState('');
   const [error, setError] = useState('');
+  // Nhớ đợt khách đã bấm: lớp vừa đóng thì báo lỗi ở đúng lớp đó, không âm thầm đổi sang lớp khác
+  const [chosen] = useState(() => offering && (offering.intakes.find((i) => i.id === intakeId) ?? nextIntake(offering)));
   if (!offering) return null;
-  const intake = nextIntake(offering);
+  const intake = offering.intakes.find((i) => i.id === chosen?.id) ?? chosen;
+
+  if (intake?.seatsLeft !== undefined) {
+    return (
+      <Modal open onClose={closeDialog} title={`Giữ chỗ khóa ${offering.shortName}`}>
+        <HoldSeatForm offering={offering} intake={intake} onClose={closeDialog} />
+      </Modal>
+    );
+  }
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

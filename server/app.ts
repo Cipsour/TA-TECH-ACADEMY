@@ -11,6 +11,7 @@ import { HttpError, apiErrorHandler, isRealDate, parse, wrap } from './lms/http'
 import { notifyBooking, notifyLead, notifySubmission, type SubmissionNotice } from './lms/notify';
 import { createLmsRouter } from './lms/routes';
 import { createLmsStore } from './lms/store';
+import { createOpeningsRouters } from './openings';
 import { appendTrialEvent, readTrialEvents } from './trialEvents';
 import { maskContacts } from './maskContacts';
 import { TRIAL_RANGES, summarizeTrialEvents, trialEventSchema, type TrialRange } from '../src/lib/trialStats';
@@ -135,6 +136,12 @@ export function createApp(options: { onSubmission?: (notice: SubmissionNotice) =
     if (!lead) throw new HttpError(404, 'Không tìm thấy đăng ký này.');
     res.json({ success: true, lead });
   }));
+
+  /* Lớp mở và giữ chỗ */
+
+  const openings = createOpeningsRouters({ dataDir: dataDir(), admin, formLimiter });
+  app.use('/api/openings', openings.site);
+  app.use('/api/lms/openings', openings.staff);
 
   /* Lịch hẹn */
 
