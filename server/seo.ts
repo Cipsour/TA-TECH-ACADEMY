@@ -26,6 +26,7 @@ import { playableLessons, practiceLessonById } from '../src/lib/practice';
 import { buildFaqs } from '../src/components/home/FaqSection';
 import { HomePage } from '../src/components/home/HomePage';
 import { PublicShell } from '../src/components/layout/PublicShell';
+import { CareersPage } from '../src/components/learn/CareersPage';
 import { DocView } from '../src/components/learn/DocView';
 import { DocsPage } from '../src/components/learn/DocsPage';
 import { LEARN_ONLINE_FAQ, LearnOnlinePage } from '../src/components/learn/LearnOnlinePage';
@@ -35,7 +36,7 @@ import { TrackPage } from '../src/components/learn/TrackPage';
 import { TracksPage } from '../src/components/learn/TracksPage';
 import { MarkdownBase, extractToc } from '../src/components/learn/markdownParts';
 import {
-  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
+  AI_LIBRARY_META, CAREERS_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
   aiLessonMeta, docMeta, trackMeta, type PageMeta, GAME_COURSE_META, CASE_STUDY_META,
 } from '../src/components/learn/meta';
 import { PATHS, parseRoute, type Route } from '../src/lib/router';
@@ -180,6 +181,12 @@ async function buildPage(route: Route, contentDir: string): Promise<Page> {
         jsonLd: [breadcrumb([{ name: 'Học online', path: PATHS.learnOnline }]), faqPage(LEARN_ONLINE_FAQ)],
         body: shell('learn-online', h(LearnOnlinePage)),
       };
+    case 'careers':
+      return {
+        status: 200, meta: CAREERS_META,
+        jsonLd: [breadcrumb([{ name: 'Hướng nghiệp', path: PATHS.careers }])],
+        body: shell('careers', h(CareersPage)),
+      };
     case 'ai-library':
       return {
         status: 200, meta: AI_LIBRARY_META,
@@ -284,6 +291,7 @@ export function buildSitemap(): string {
     { path: PATHS.docs, lastmod: latest },
     ...DOCS.map((d) => ({ path: PATHS.doc(d.slug), lastmod: d.updated })),
     { path: PATHS.learnOnline },
+    { path: PATHS.careers },
     { path: PATHS.aiLibrary },
     ...library.map((l) => ({ path: PATHS.aiLesson(l.id) })),
     { path: PATHS.practice },

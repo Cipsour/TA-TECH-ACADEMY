@@ -159,6 +159,12 @@ Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.inf
 - Chỉ chạy 1 tiến trình PM2 (`instances: 1`), vì dữ liệu lưu bằng file.
 - Sau lần cập nhật có LMS, mọi người phải đăng nhập lại một lần.
 
+### Chứng nhận PDF
+
+- Vào `/quan-tri` → **Lớp học** → chọn lớp → **Chứng nhận**, chọn file PDF cho từng học viên (tối đa 5 MB). Học viên tải trong lớp của mình.
+- File nằm ở `data/uploads/`, danh sách ở `data/lms/certificates.json`, có sẵn trong bản sao lưu `data/`.
+- `scripts/migrate-codex-sqlite.ts --apply` chép luôn chứng nhận đã cấp ở bản cũ.
+
 ### Mở lớp và giữ chỗ
 
 - Vào `/quan-tri` → **Lớp mở** để mở, sửa, đóng lớp và xem người giữ chỗ. Chỉ tài khoản quản trị thấy mục này.

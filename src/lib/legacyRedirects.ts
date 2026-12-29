@@ -13,7 +13,6 @@ const MAP: Record<string, string> = {
   'luyen-thi': PATHS.track('hsg-tin-hoc'),
   'lop-dang-mo': '/#lich-khai-giang',
   courses: PATHS.tracks,
-  'huong-nghiep': PATHS.tracks,
   roadmap: PATHS.tracks,
   workflow: PATHS.learnOnline,
   about: '/#ve-thay',

@@ -15,7 +15,7 @@ describe('đường dẫn bản cũ (vps-live) → v2', () => {
     expect(legacyRedirect('/kham-pha', '?try=khong-co')).toBe('/hoc-thu');
   });
   it('không đụng trang v2 và trang game 2D', () => {
-    for (const p of ['/', '/hoc-thu', '/khoa-hoc/lap-trinh-game-2d', '/case-study/worse-and-worse', '/quan-tri', '/toString', '/__proto__']) {
+    for (const p of ['/', '/hoc-thu', '/huong-nghiep', '/khoa-hoc/lap-trinh-game-2d', '/case-study/worse-and-worse', '/quan-tri', '/toString', '/__proto__']) {
       expect(legacyRedirect(p), p).toBeNull();
     }
   });

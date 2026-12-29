@@ -39,6 +39,12 @@ export const LEARN_ONLINE_META: PageMeta = {
     'Các bước học online: trao đổi đầu vào, chọn lộ trình, nhận tài khoản, vào lớp qua Google Meet, nộp bài trên khu học viên, thầy chấm và nhận xét từng bài.',
   path: PATHS.learnOnline,
 };
+export const CAREERS_META: PageMeta = {
+  title: `Hướng nghiệp công nghệ cho học sinh | ${SITE_NAME}`,
+  description:
+    'Em thích giải đố, làm game, xây ứng dụng hay đọc số liệu? Xem hướng ngành phù hợp, làm thử một việc nhỏ và biết nên học gì trước. Miễn phí, không cần tài khoản.',
+  path: PATHS.careers,
+};
 export const AI_LIBRARY_META: PageMeta = {
   title: `Học cùng AI: 48 bài miễn phí cho học sinh, sinh viên | ${SITE_NAME}`,
   description:

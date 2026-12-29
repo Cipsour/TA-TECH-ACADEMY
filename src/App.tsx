@@ -18,6 +18,7 @@ const TrackPage = lazyPage(() => import('./components/learn/TrackPage').then((m)
 const DocsPage = lazyPage(() => import('./components/learn/DocsPage').then((m) => m.DocsPage));
 const DocPage = lazyPage(() => import('./components/learn/DocPage').then((m) => m.DocPage));
 const LearnOnlinePage = lazyPage(() => import('./components/learn/LearnOnlinePage').then((m) => m.LearnOnlinePage));
+const CareersPage = lazyPage(() => import('./components/learn/CareersPage').then((m) => m.CareersPage));
 
 const AiLibraryPage = lazyPage(() => import('./components/ai/AiLibraryPage').then((m) => m.AiLibraryPage));
 const AiLessonPage = lazyPage(() => import('./components/ai/AiLessonPage').then((m) => m.AiLessonPage));
@@ -34,6 +35,7 @@ export async function preloadRoute(route: Route): Promise<void> {
     case 'track': return TrackPage.preload();
     case 'docs': return DocsPage.preload();
     case 'learn-online': return LearnOnlinePage.preload();
+    case 'careers': return CareersPage.preload();
     case 'ai-library': return AiLibraryPage.preload();
     case 'ai-lesson': return AiLessonPage.preload();
     case 'practice': return PracticePage.preload();
@@ -54,6 +56,7 @@ const PublicPage: React.FC<{ route: Route }> = ({ route }) => {
     case 'docs': return <DocsPage />;
     case 'doc': return <DocPage slug={route.slug} />;
     case 'learn-online': return <LearnOnlinePage />;
+    case 'careers': return <CareersPage />;
     case 'ai-library': return <AiLibraryPage />;
     case 'ai-lesson': return <AiLessonPage slug={route.slug} />;
     case 'practice': return <PracticePage />;

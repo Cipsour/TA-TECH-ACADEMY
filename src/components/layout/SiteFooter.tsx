@@ -12,6 +12,7 @@ const LINKS = [
   { href: PATHS.tracks, label: 'Lộ trình học' },
   { href: PATHS.docs, label: 'Tài liệu miễn phí' },
   { href: PATHS.learnOnline, label: 'Học online thế nào' },
+  { href: PATHS.careers, label: 'Hướng nghiệp' },
   { href: '/#ve-thay', label: 'Về thầy' },
   { href: PATHS.aiLibrary, label: 'Học cùng AI' },
   { href: PATHS.practice, label: 'Học thử miễn phí' },

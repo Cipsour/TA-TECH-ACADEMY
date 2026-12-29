@@ -8,6 +8,15 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 29/12/2026 — Chứng nhận PDF và trang Hướng nghiệp
+
+- **Thầy yêu cầu:** làm tiếp các đầu việc LMS còn dở, đưa lên GitHub. Cùng nhánh `claude/wizardly-wozniak-4y97tr`, mỗi phần một commit. **Chưa merge, chưa deploy.**
+- **Chứng nhận:** thầy tải PDF lên cho từng học viên (tab Chứng nhận trong lớp, `CertificatesTab.tsx`); học viên tải trong lớp (`CertificateCard.tsx`). API `PUT/DELETE /api/lms/classes/:id/certificates/:studentId`, tải qua `/api/lms/files/:fileId`. Máy chủ kiểm tra nội dung là PDF thật, tối đa 5 MB; chỉ thầy và đúng học viên tải được.
+- **Chuyển dữ liệu:** `migrate-codex-sqlite.ts` giờ chép cả chứng nhận trong `academy.sqlite` (thay ghi chú "không chuyển" ở mục cũ bên dưới).
+- **Hướng nghiệp:** `/huong-nghiep` là trang thật, không còn chuyển hướng sang `/lo-trinh`. Nội dung ở `src/content/careers.ts`: 4 hướng ngành, mỗi hướng có câu làm thử, lộ trình theo cấp học, tài liệu miễn phí.
+- **Kiểm tra:** lint, lint:strict, build đạt; 401/401 test. Chạy trên Chromium 390px (cả hai phần) và 1280px (Hướng nghiệp): cấp, từ chối file giả, tải về đúng nội dung, không tràn ngang.
+- **Còn lại:** thầy duyệt, merge, deploy.
+
 ## 28/12/2026 — Mở lớp trên web, đếm chỗ, giữ chỗ, danh sách chờ
 
 - **Thầy yêu cầu:** làm tiếp phần còn dở. Nhánh `claude/wizardly-wozniak-4y97tr` tách từ `main` (`904ed22`). **Chưa merge, chưa deploy.**
@@ -19,7 +28,7 @@ git log -4 --oneline --decorate
   - Chỉ ADMIN xem được, vì danh sách có số điện thoại khách. Mỗi lượt giữ chỗ cũng tạo một đăng ký trong mục Tuyển sinh và báo Telegram/email.
 - **Khác bản cũ:** không nhập giáo viên, địa điểm, học phí riêng cho từng lớp (v2 dạy online, học phí theo khóa); không có bộ lọc lịch; "Đã xếp lớp" chưa tự tạo tài khoản học viên.
 - **Kiểm tra:** lint, lint:strict, build đạt; 391/391 test, có 23 test mới. Chạy trọn luồng trên Chromium 1280px và 390px, không tràn ngang, không lỗi console.
-- **Còn lại:** thầy duyệt và merge. Chứng nhận PDF, trang Hướng nghiệp chưa chuyển.
+- **Còn lại:** thầy duyệt và merge. Chứng nhận PDF và trang Hướng nghiệp: xem mục 29/12 phía trên.
 
 ## 28/12/2026 — Gộp PR #5, PR #10, PR #4 vào `main`
 

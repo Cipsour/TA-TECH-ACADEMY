@@ -8,6 +8,7 @@ export type Route =
   | { page: 'docs' }
   | { page: 'doc'; slug: string }
   | { page: 'learn-online' }
+  | { page: 'careers' }
   | { page: 'ai-library' }
   | { page: 'ai-lesson'; slug: string }
   | { page: 'practice' }
@@ -29,6 +30,7 @@ export const PATHS = {
   docs: '/tai-lieu',
   doc: (slug: string) => `/tai-lieu/${slug}`,
   learnOnline: '/hoc-online',
+  careers: '/huong-nghiep',
   aiLibrary: '/hoc-cung-ai',
   aiLesson: (id: number) => `/hoc-cung-ai/${aiLessonSlug(id)}`,
   practice: '/hoc-thu',
@@ -48,6 +50,7 @@ export function parseRoute(pathname: string): Route {
     if (head === 'lo-trinh') return { page: 'tracks' };
     if (head === 'tai-lieu') return { page: 'docs' };
     if (head === 'hoc-online') return { page: 'learn-online' };
+    if (head === 'huong-nghiep') return { page: 'careers' };
     if (head === 'hoc-cung-ai') return { page: 'ai-library' };
     if (head === 'hoc-thu') return { page: 'practice' };
     if (head === 'phu-huynh') return { page: 'parent' };
