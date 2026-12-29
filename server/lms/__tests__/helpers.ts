@@ -40,6 +40,7 @@ export function setupApp() {
         get: (url: string) => request(ctx.app).get(url).set(auth),
         post: (url: string, body?: object) => request(ctx.app).post(url).set(auth).send(body),
         patch: (url: string, body: object) => request(ctx.app).patch(url).set(auth).send(body),
+        put: (url: string) => request(ctx.app).put(url).set(auth),
         del: (url: string) => request(ctx.app).delete(url).set(auth),
         upload: (url: string) => request(ctx.app).post(url).set(auth),
       };

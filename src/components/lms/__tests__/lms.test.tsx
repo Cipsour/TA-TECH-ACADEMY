@@ -29,7 +29,7 @@ const submission: Submission = {
 };
 const detail = (patch: Partial<ClassDetail> = {}): ClassDetail => ({
   class: { id: 'c1', name: 'Python K1', schedule: 'T3, T6 19:30', meetUrl: 'https://meet.google.com/abc', status: 'active', studentIds: ['u1'], createdAt: '' },
-  students: [], sessions: [], assignments: [assignment], submissions: [], ...patch,
+  students: [], sessions: [], assignments: [assignment], submissions: [], certificates: [], ...patch,
 });
 const overview = (classes: ClassDetail[]) => () => json({ overview: { student, classes } });
 const DRAFT_KEY = 'ta_lms_draft:u1:a1';
@@ -303,5 +303,39 @@ describe('Đổi mật khẩu', () => {
     await user.click(screen.getByRole('button', { name: 'Đổi mật khẩu', description: '' , current: false }));
     expect(await screen.findByText(/Đã đổi mật khẩu/)).toBeInTheDocument();
     expect(localStorage.getItem('ta_auth_token')).toBe('tok-moi');
+  });
+});
+
+describe('Chứng nhận', () => {
+  const certificate = { id: 'k1', classId: 'c1', studentId: 'u1', file: { id: 'f1', name: 'Chứng nhận.pdf', size: 2048 }, issuedAt: '2026-12-28T20:00:00Z' };
+
+  it('học viên thấy nút tải trong lớp khi đã được cấp', async () => {
+    go('/hoc-vien?lop=c1');
+    fakeApi('STUDENT', { 'GET /me/overview': overview([detail({ certificates: [certificate] })]) });
+    renderStudent();
+    const card = await screen.findByRole('region', { name: 'Chứng nhận hoàn thành' });
+    expect(card).toHaveTextContent('29/12/2026'); // giờ Việt Nam
+    expect(within(card).getByRole('button', { name: 'Tải chứng nhận (PDF)' })).toBeEnabled();
+  });
+
+  it('thầy chọn sai loại file → báo ngay, không gửi; chọn PDF → cấp', async () => {
+    go('/quan-tri?muc=lop&lop=c1&tab=chung-nhan');
+    let certificates: ClassDetail['certificates'] = [];
+    const fetchSpy = fakeApi('ADMIN', {
+      'GET /submissions?status=submitted': () => json({ submissions: [] }),
+      'GET /classes/c1': () => json({ detail: detail({ students: [student], certificates }) }),
+      'PUT /classes/c1/certificates/u1': () => {
+        certificates = [certificate];
+        return json({ certificate });
+      },
+    });
+    renderStaff();
+    const input = await screen.findByLabelText('Chọn file PDF cho Nguyễn Văn An');
+    fireEvent.change(input, { target: { files: [new File(['x'], 'anh.png')] } });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ nhận file PDF');
+    expect(fetchSpy.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
+    fireEvent.change(input, { target: { files: [new File(['%PDF-'], 'an.pdf')] } });
+    expect(await screen.findByText('Đã cấp chứng nhận cho Nguyễn Văn An.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Thu hồi chứng nhận của Nguyễn Văn An' })).toBeInTheDocument();
   });
 });

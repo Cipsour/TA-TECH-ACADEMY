@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { HoldInput, HoldState, Opening, openingSchema } from '../openings';
 import type { TrialRange, TrialSummary } from '../trialStats';
 import type {
-  Assignment, AssignmentInput, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
+  Assignment, AssignmentInput, Certificate, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
   GradeInput, LmsClass, LmsStudent, ParentReport, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext,
 } from './contract';
 
@@ -153,6 +153,14 @@ export function createLmsApi({ token, onExpired }: LmsApiOptions) {
       const res = await send(`/assignments/${id(assignmentId)}/submission`, { method: 'POST', body: form }, UPLOAD_TIMEOUT_MS);
       return (await parse<{ submission: Submission }>(res)).submission;
     },
+    async issueCertificate(classId: string, studentId: string, file: File): Promise<Certificate> {
+      const form = new FormData();
+      form.append('file', file, file.name);
+      const res = await send(`/classes/${id(classId)}/certificates/${id(studentId)}`, { method: 'PUT', body: form }, UPLOAD_TIMEOUT_MS);
+      return (await parse<{ certificate: Certificate }>(res)).certificate;
+    },
+    revokeCertificate: (classId: string, studentId: string) =>
+      request<unknown>('DELETE', `/classes/${id(classId)}/certificates/${id(studentId)}`),
     pendingSubmissions: () =>
       request<{ submissions: SubmissionWithContext[] }>('GET', '/submissions?status=submitted').then((r) => r.submissions),
     grade: (submissionId: string, input: GradeInput) =>

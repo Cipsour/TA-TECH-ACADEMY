@@ -28,13 +28,16 @@
  *                                          nộp lại được khi chưa chấm hoặc khi status = 'returned'; 'graded' → 409
  * GET    /submissions?status=submitted     STAFF → { submissions: SubmissionWithContext[] }
  * PATCH  /submissions/:id/grade            STAFF, GradeInput → { submission }
- * GET    /files/:fileId                    STAFF hoặc chủ bài nộp → tải file (Content-Disposition: attachment, nosniff)
+ * PUT    /classes/:id/certificates/:studentId   STAFF, multipart: file (PDF) → { certificate }; cấp lại thì thay file cũ
+ * DELETE /classes/:id/certificates/:studentId   STAFF → {} thu hồi
+ * GET    /files/:fileId                    STAFF hoặc chủ bài nộp, chủ chứng nhận → tải file (Content-Disposition: attachment, nosniff)
  */
 import { z } from 'zod';
 
 export const LMS_LIMITS = {
   maxFiles: 5,
   maxFileBytes: 10 * 1024 * 1024,
+  maxCertificateBytes: 5 * 1024 * 1024,
   maxTextLength: 20_000,
   extensions: ['.py', '.ipynb', '.cpp', '.c', '.h', '.js', '.ts', '.tsx', '.html', '.css', '.sb3', '.ino', '.gd', '.txt', '.md', '.csv', '.json', '.pdf', '.docx', '.xlsx', '.pptx', '.png', '.jpg', '.jpeg', '.webp', '.zip'],
 } as const;
@@ -140,8 +143,12 @@ export interface Submission {
   status: 'submitted' | 'graded' | 'returned'; score: number | null; feedback: string; gradedAt: string | null;
 }
 export interface SubmissionWithContext extends Submission { studentName: string; assignmentTitle: string; classId: string; className: string; maxScore: number }
+/** Chứng nhận hoàn thành thầy cấp cho một học viên của lớp, mỗi học viên tối đa 1 file PDF. */
+export interface Certificate { id: string; classId: string; studentId: string; file: SubmissionFile; issuedAt: string }
 export interface ClassDetail {
   class: LmsClass; students: LmsStudent[]; sessions: ClassSession[]; assignments: Assignment[]; submissions: Submission[];
+  /** STUDENT: chỉ chứng nhận của chính mình */
+  certificates: Certificate[];
 }
 export interface StudentOverview { student: LmsStudent; classes: ClassDetail[] }
 

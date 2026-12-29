@@ -9,6 +9,7 @@ import { BackButton, LiveMessage, LoadError, Loading, PageTitle, Panel, StateBad
 import { SubmissionView } from '../SubmissionView';
 import { TrackRoadmap } from '../TrackRoadmap';
 import { AssignmentsTab } from './AssignmentsTab';
+import { CertificatesTab } from './CertificatesTab';
 import { ClassForm } from './ClassForm';
 import { GradeForm } from './GradeForm';
 import { GradeTable } from './GradeTable';
@@ -33,6 +34,7 @@ export const StaffClass: React.FC<{ classId: string; onGraded: () => void }> = (
     { id: 'buoi-hoc', label: 'Buổi học', count: detail.sessions.length },
     { id: 'bai-tap', label: 'Bài tập', count: detail.assignments.length },
     ...(track ? [{ id: 'lo-trinh', label: 'Lộ trình' }] : []),
+    { id: 'chung-nhan', label: 'Chứng nhận', count: detail.certificates.length },
     { id: 'thong-tin', label: 'Thông tin lớp' },
   ];
   const tab = tabs.some((t) => t.id === place.get('tab')) ? place.get('tab') : '';
@@ -68,6 +70,7 @@ export const StaffClass: React.FC<{ classId: string; onGraded: () => void }> = (
       {tab === 'buoi-hoc' && <SessionsTab detail={detail} track={track} onSaved={saved} />}
       {tab === 'bai-tap' && <AssignmentsTab detail={detail} track={track} onSaved={saved} />}
       {tab === 'lo-trinh' && track && <TrackRoadmap track={track} sessions={detail.sessions} />}
+      {tab === 'chung-nhan' && <CertificatesTab detail={detail} onSaved={saved} />}
       {tab === 'thong-tin' && (
         <Panel className="max-w-2xl">
           <ClassForm initial={c} onSaved={() => saved('Đã lưu thông tin lớp.')} onCancel={() => place.go({ muc: 'lop', lop: c.id })} />

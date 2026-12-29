@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import type { Assignment, ClassSession, LmsClass, Submission } from '../../src/lib/lms/contract';
+import type { Assignment, Certificate, ClassSession, LmsClass, Submission } from '../../src/lib/lms/contract';
 import { createQueue, readRecords, writeRecords } from './jsonFile';
 
 /** Mã phụ huynh: chỉ lưu hash, mỗi học viên tối đa 1 mã. */
@@ -12,6 +12,7 @@ export interface LmsData {
   assignments: Assignment[];
   submissions: Submission[];
   parentAccess: ParentAccess[];
+  certificates: Certificate[];
 }
 
 export interface LmsStore {
@@ -23,7 +24,7 @@ export interface LmsStore {
   removeUploads(fileIds: readonly string[]): Promise<void>;
 }
 
-const COLLECTIONS = ['classes', 'sessions', 'assignments', 'submissions', 'parentAccess'] as const;
+const COLLECTIONS = ['classes', 'sessions', 'assignments', 'submissions', 'parentAccess', 'certificates'] as const;
 
 export function createLmsStore(dataDir: string): LmsStore {
   const root = path.resolve(dataDir);
@@ -32,14 +33,15 @@ export function createLmsStore(dataDir: string): LmsStore {
   const enqueue = createQueue();
 
   const read = async (): Promise<LmsData> => {
-    const [classes, sessions, assignments, submissions, parentAccess] = await Promise.all([
+    const [classes, sessions, assignments, submissions, parentAccess, certificates] = await Promise.all([
       readRecords<LmsClass>(fileOf('classes')),
       readRecords<ClassSession>(fileOf('sessions')),
       readRecords<Assignment>(fileOf('assignments')),
       readRecords<Submission>(fileOf('submissions')),
       readRecords<ParentAccess>(fileOf('parentAccess')),
+      readRecords<Certificate>(fileOf('certificates')),
     ]);
-    return { classes: classes ?? [], sessions: sessions ?? [], assignments: assignments ?? [], submissions: submissions ?? [], parentAccess: parentAccess ?? [] };
+    return { classes: classes ?? [], sessions: sessions ?? [], assignments: assignments ?? [], submissions: submissions ?? [], parentAccess: parentAccess ?? [], certificates: certificates ?? [] };
   };
 
   const uploadPath = (fileId: string) => path.join(uploadsDir, path.basename(fileId));
@@ -60,7 +62,7 @@ export function createLmsStore(dataDir: string): LmsStore {
       }),
     async removeUploads(fileIds) {
       const results = await Promise.allSettled(fileIds.map((id) => fs.rm(uploadPath(id), { force: true })));
-      for (const r of results) if (r.status === 'rejected') console.error('[LMS] Không xóa được file bài nộp:', r.reason);
+      for (const r of results) if (r.status === 'rejected') console.error('[LMS] Không xóa được file đã tải lên:', r.reason);
     },
   };
 }

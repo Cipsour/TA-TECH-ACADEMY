@@ -60,7 +60,10 @@ const vnDateTime = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' });
 };
 
-export function migrateCodex(codex: CodexData, current: V2Data, now = new Date().toISOString()): { data: V2Data; extra: CodexExtra; report: MigrationReport } {
+/** Chứng nhận PDF cần chép từ SQLite: script đọc nội dung file theo enrollmentId. */
+export interface CertificateCopy { enrollmentId: string; classId: string; className: string; studentId: string }
+
+export function migrateCodex(codex: CodexData, current: V2Data, now = new Date().toISOString()): { data: V2Data; extra: CodexExtra; report: MigrationReport; certificates: CertificateCopy[] } {
   const report: MigrationReport = { added: { users: 0, leads: 0, classes: 0, assignments: 0, submissions: 0 }, skipped: [], warnings: [] };
   const data: V2Data = {
     users: [...current.users], leads: [...current.leads], bookings: [...current.bookings],
@@ -124,6 +127,7 @@ export function migrateCodex(codex: CodexData, current: V2Data, now = new Date()
   const taskClasses = new Set(codex.tasks.map((t) => t.classId));
   const classIds = new Set(data.classes.map((c) => c.id));
   const enrollmentUser = new Map<string, string>();
+  const certificates: CertificateCopy[] = [];
   const extra: CodexExtra = { enrollments: [], scheduleOnlyClasses: [] };
   const progressBy = new Map<string, string[]>();
   for (const p of codex.progress) progressBy.set(p.enrollmentId, [...(progressBy.get(p.enrollmentId) ?? []), p.lessonId]);
@@ -143,6 +147,7 @@ export function migrateCodex(codex: CodexData, current: V2Data, now = new Date()
       }
       enrollmentUser.set(e.id, uid);
       if (!studentIds.includes(uid)) studentIds.push(uid);
+      if (e.hasCertificate) certificates.push({ enrollmentId: e.id, classId: c.id, className: c.title, studentId: uid });
       extra.enrollments.push({
         className: c.title,
         studentName: e.studentName,
@@ -196,6 +201,5 @@ export function migrateCodex(codex: CodexData, current: V2Data, now = new Date()
     report.added.submissions++;
   }
 
-  if (extra.enrollments.some((e) => e.hasCertificate)) report.warnings.push('Có giấy chứng nhận PDF lưu trong SQLite: v2 không chuyển, file academy.sqlite vẫn giữ nguyên để tra cứu.');
-  return { data, extra, report };
+  return { data, extra, report, certificates };
 }

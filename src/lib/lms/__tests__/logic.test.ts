@@ -14,7 +14,7 @@ const submission = (assignmentId: string, patch: Partial<Submission> = {}): Subm
 });
 const session = (number: number, date: string): ClassSession => ({ id: `b${number}`, classId: 'c1', number, date, title: `Buổi ${number}`, summary: '', attendance: {} });
 const detail = (patch: Partial<ClassDetail> = {}): ClassDetail => ({
-  class: { id: 'c1', name: 'Lớp A', schedule: '', status: 'active', studentIds: ['u1'], createdAt: '' }, students: [], sessions: [], assignments: [], submissions: [], ...patch,
+  class: { id: 'c1', name: 'Lớp A', schedule: '', status: 'active', studentIds: ['u1'], createdAt: '' }, students: [], sessions: [], assignments: [], submissions: [], certificates: [], ...patch,
 });
 
 describe('ngày giờ Việt Nam', () => {

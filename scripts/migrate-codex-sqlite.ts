@@ -9,13 +9,14 @@
  * Không sửa academy.sqlite (mở chỉ đọc). Không in mật khẩu hay mã băm.
  */
 import 'dotenv/config';
+import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Booking, Lead, User } from '../server/db';
 import { readRecords, writeRecords } from '../server/lms/jsonFile';
 import { migrateCodex, type CodexData, type V2Data } from '../server/migrate/codexToV2';
-import type { Assignment, LmsClass, Submission } from '../src/lib/lms/contract';
+import type { Assignment, Certificate, LmsClass, Submission } from '../src/lib/lms/contract';
 
 const args = process.argv.slice(2);
 const option = (name: string) => {
@@ -33,6 +34,7 @@ const FILES = {
   classes: path.join(dataDir, 'lms', 'classes.json'),
   assignments: path.join(dataDir, 'lms', 'assignments.json'),
   submissions: path.join(dataDir, 'lms', 'submissions.json'),
+  certificates: path.join(dataDir, 'lms', 'certificates.json'),
 } as const;
 
 function readCodex(file: string): CodexData {
@@ -49,6 +51,20 @@ function readCodex(file: string): CodexData {
       answers: all('answers', 'SELECT * FROM answers'),
       progress: all('lesson_progress', 'SELECT * FROM lesson_progress'),
     };
+  } finally {
+    db.close();
+  }
+}
+
+/** Nội dung PDF theo mã ghi danh; chỉ mở khi ghi thật. */
+function readCertificates(file: string, enrollmentIds: readonly string[]): Map<string, Uint8Array> {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const query = db.prepare('SELECT certificate FROM enrollments WHERE id=?');
+    return new Map(enrollmentIds.flatMap((id) => {
+      const bytes = (query.get(id) as { certificate?: unknown } | undefined)?.certificate;
+      return bytes instanceof Uint8Array ? [[id, bytes] as const] : [];
+    }));
   } finally {
     db.close();
   }
@@ -71,11 +87,13 @@ async function main(): Promise<void> {
   });
   const codex = readCodex(sqlitePath);
   const current = await readV2();
-  const { data, extra, report } = migrateCodex(codex, current);
+  const { data, extra, report, certificates } = migrateCodex(codex, current);
+  const issued = (await readRecords<Certificate>(FILES.certificates)) ?? [];
+  const toCopy = certificates.filter((c) => !issued.some((x) => x.classId === c.classId && x.studentId === c.studentId));
 
   console.log(`Nguồn: ${sqlitePath}\nĐích: ${dataDir}\n`);
   console.log(`Bản cũ có: ${codex.students.length} tài khoản, ${codex.requests.length} đăng ký, ${codex.classes.length} lớp, ${codex.enrollments.length} ghi danh, ${codex.tasks.length} bài tập, ${codex.answers.length} bài làm.`);
-  console.log('Sẽ thêm:', report.added);
+  console.log('Sẽ thêm:', { ...report.added, certificates: toCopy.length });
   console.log(`Lớp chỉ là lịch mở (không có học viên, không chuyển): ${extra.scheduleOnlyClasses.length}`);
   for (const s of report.skipped) console.log(`  · bỏ qua: ${s}`);
   for (const w of report.warnings) console.log(`  ! cảnh báo: ${w}`);
@@ -96,6 +114,20 @@ async function main(): Promise<void> {
   await writeRecords(FILES.classes, data.classes);
   await writeRecords(FILES.assignments, data.assignments);
   await writeRecords(FILES.submissions, data.submissions);
+  if (toCopy.length > 0) {
+    const pdfs = readCertificates(sqlitePath, toCopy.map((c) => c.enrollmentId));
+    const uploads = path.join(dataDir, 'uploads');
+    await fs.mkdir(uploads, { recursive: true });
+    for (const c of toCopy) {
+      const bytes = pdfs.get(c.enrollmentId);
+      if (!bytes) continue;
+      const fileId = crypto.randomUUID();
+      await fs.writeFile(path.join(uploads, fileId), bytes, { mode: 0o600 });
+      const name = `Chứng nhận - ${c.className.replace(/[\\/:*?"<>|]/g, '-').slice(0, 100)}.pdf`;
+      issued.push({ id: `cdx-${c.enrollmentId}`, classId: c.classId, studentId: c.studentId, file: { id: fileId, name, size: bytes.byteLength }, issuedAt: new Date().toISOString() });
+    }
+    await writeRecords(FILES.certificates, issued);
+  }
   await fs.mkdir(path.join(dataDir, 'migration'), { recursive: true });
   await fs.writeFile(path.join(dataDir, 'migration', 'codex-extra.json'), JSON.stringify(extra, null, 2), 'utf-8');
   console.log(`\nĐã ghi. Bản sao lưu JSON cũ: ${backup}\nThông tin bản cũ v2 không có chỗ chứa (điểm danh, nhận xét, lịch mở): data/migration/codex-extra.json`);

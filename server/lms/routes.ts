@@ -7,7 +7,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import {
   LMS_LIMITS, assignmentSchema, changePasswordSchema, classSchema, createStudentSchema, gradeSchema, parentLookupSchema, sessionSchema, submissionSchema,
-  type Assignment, type ClassDetail, type ClassSession, type LmsClass, type LmsStudent, type ParentReport, type StudentOverview, type Submission,
+  type Assignment, type Certificate, type ClassDetail, type ClassSession, type LmsClass, type LmsStudent, type ParentReport, type StudentOverview, type Submission,
   type SubmissionFile, type SubmissionWithContext,
 } from '../../src/lib/lms/contract';
 import { createUser, findUserById, getAllUsers, updatePassword, type User, type UserRole } from '../db';
@@ -49,6 +49,16 @@ function cleanFileName(raw: string): string {
   return `${Array.from(path.basename(base, ext)).slice(0, 120).join('')}${ext}`;
 }
 
+async function isPdf(file: string): Promise<boolean> {
+  const handle = await fs.promises.open(file, 'r');
+  try {
+    const { bytesRead, buffer } = await handle.read(Buffer.alloc(5), 0, 5, 0);
+    return bytesRead === 5 && buffer.toString('latin1') === '%PDF-';
+  } finally {
+    await handle.close();
+  }
+}
+
 /* ---------------------------- Dữ liệu trả về client ---------------------------- */
 
 type SafeUser = Omit<User, 'passwordHash'>;
@@ -72,6 +82,7 @@ function classDetail(data: LmsData, cls: LmsClass): Omit<ClassDetail, 'students'
     sessions: data.sessions.filter((s) => s.classId === cls.id).sort((a, b) => a.number - b.number || a.date.localeCompare(b.date)),
     assignments,
     submissions: data.submissions.filter((s) => ids.has(s.assignmentId)).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
+    certificates: data.certificates.filter((c) => c.classId === cls.id),
   };
 }
 
@@ -87,6 +98,7 @@ function studentClassDetail(data: LmsData, cls: LmsClass, studentId: string): Cl
       return { ...s, attendance: own ? { [studentId]: own } : {} };
     }),
     submissions: detail.submissions.filter((s) => s.studentId === studentId),
+    certificates: detail.certificates.filter((c) => c.studentId === studentId),
   };
 }
 
@@ -355,11 +367,12 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
   /* Nộp bài và chấm bài */
 
   const allowedExtensions: readonly string[] = LMS_LIMITS.extensions;
+  const storage = multer.diskStorage({
+    destination: (_req, _file, cb) => fs.mkdir(store.uploadsDir, { recursive: true }, (err) => cb(err, store.uploadsDir)),
+    filename: (_req, _file, cb) => cb(null, crypto.randomUUID()),
+  });
   const upload = multer({
-    storage: multer.diskStorage({
-      destination: (_req, _file, cb) => fs.mkdir(store.uploadsDir, { recursive: true }, (err) => cb(err, store.uploadsDir)),
-      filename: (_req, _file, cb) => cb(null, crypto.randomUUID()),
-    }),
+    storage,
     // Mặc định multer đọc tên file theo latin1, làm hỏng dấu tiếng Việt
     defParamCharset: 'utf8',
     limits: {
@@ -468,10 +481,76 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
     res.json({ success: true, submission });
   }));
 
+  /* Chứng nhận hoàn thành (PDF) */
+
+  const receivePdf = multer({
+    storage,
+    defParamCharset: 'utf8',
+    limits: { files: 1, fileSize: LMS_LIMITS.maxCertificateBytes, fields: 0 },
+  }).single('file');
+  const uploadCertificate: RequestHandler = (req, res, next) =>
+    receivePdf(req, res, (err: unknown) => {
+      const tooBig = err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE';
+      next(tooBig ? new HttpError(413, `File chứng nhận tối đa ${LMS_LIMITS.maxCertificateBytes / 1024 / 1024} MB.`) : err);
+    });
+
+  const enrolled = (data: LmsData, classId: string, studentId: string): LmsClass => {
+    const cls = must(data.classes.find((c) => c.id === classId), 'lớp học');
+    if (!cls.studentIds.includes(studentId)) throw new HttpError(404, 'Học viên không thuộc lớp này.');
+    return cls;
+  };
+  const certificateOf = (data: LmsData, classId: string, studentId: string) =>
+    data.certificates.find((c) => c.classId === classId && c.studentId === studentId);
+  // Từ chối sớm, trước khi ghi file xuống đĩa
+  const precheckCertificate = wrap(async (req, _res, next) => {
+    enrolled(await store.read(), req.params.id, req.params.studentId);
+    next();
+  });
+
+  router.put('/classes/:id/certificates/:studentId', staff, precheckCertificate, uploadCertificate, wrap(async (req, res) => {
+    const { id: classId, studentId } = req.params;
+    const file = req.file;
+    if (!file) throw new HttpError(400, 'Chọn file PDF chứng nhận.');
+    let result: { certificate: Certificate; replaced: string | undefined };
+    try {
+      // Xem nội dung thật, không tin đuôi file
+      if (!(await isPdf(file.path))) throw new HttpError(400, 'File này không phải PDF. Xuất chứng nhận ra PDF rồi chọn lại.');
+      result = await store.mutate((data) => {
+        const cls = enrolled(data, classId, studentId);
+        const previous = certificateOf(data, classId, studentId);
+        const certificate: Certificate = {
+          id: previous?.id ?? newId('certificate'),
+          classId,
+          studentId,
+          file: { id: file.filename, name: cleanFileName(`Chứng nhận - ${cls.name.replace(/[\\/]/g, '-')}.pdf`), size: file.size },
+          issuedAt: now(),
+        };
+        data.certificates = [...data.certificates.filter((c) => c !== previous), certificate];
+        return { certificate, replaced: previous?.file.id };
+      });
+    } catch (err) {
+      await store.removeUploads([file.filename]);
+      throw err;
+    }
+    if (result.replaced) await store.removeUploads([result.replaced]);
+    res.json({ success: true, certificate: result.certificate });
+  }));
+
+  router.delete('/classes/:id/certificates/:studentId', staff, wrap(async (req, res) => {
+    const removed = await store.mutate((data) => {
+      const certificate = must(certificateOf(data, req.params.id, req.params.studentId), 'chứng nhận');
+      data.certificates = data.certificates.filter((c) => c !== certificate);
+      return certificate.file.id;
+    });
+    await store.removeUploads([removed]);
+    res.json({ success: true });
+  }));
+
   router.get('/files/:fileId', anyone, wrap(async (req, res, next) => {
     const user = currentUser(req);
-    const { submissions } = await store.read();
-    const owner = submissions.find((s) => s.files.some((f) => f.id === req.params.fileId));
+    const { submissions, certificates } = await store.read();
+    const owned = [...submissions, ...certificates.map((c) => ({ studentId: c.studentId, files: [c.file] }))];
+    const owner = owned.find((s) => s.files.some((f) => f.id === req.params.fileId));
     const file = owner?.files.find((f) => f.id === req.params.fileId);
     if (!owner || !file || (!isStaff(user) && owner.studentId !== user.id)) throw notFound('file');
     res.attachment(file.name); // tự mã hóa tên tiếng Việt (filename*)

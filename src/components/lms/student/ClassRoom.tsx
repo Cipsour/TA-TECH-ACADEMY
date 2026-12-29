@@ -4,6 +4,7 @@ import type { ClassDetail, ClassSession } from '../../../lib/lms/contract';
 import { ATTENDANCE_LABEL, classWork, formatDate, safeUrl, sortClassWork, sortSessions, vnToday } from '../../../lib/lms/logic';
 import { useLms, usePlace } from '../context';
 import { Badge, Empty, Md, PageTitle, Panel, Tabs } from '../parts';
+import { CertificateCard } from './CertificateCard';
 import { TrackRoadmap } from '../TrackRoadmap';
 import { JoinButton } from './StudentHome';
 import { WorkRow } from './WorkRow';
@@ -48,6 +49,7 @@ export const ClassRoom: React.FC<{ detail: ClassDetail }> = ({ detail }) => {
         </div>
         {c.status === 'active' && <div className="shrink-0"><JoinButton url={c.meetUrl} /></div>}
       </div>
+      {detail.certificates.map((x) => <CertificateCard key={x.id} certificate={x} />)}
       <Tabs
         label="Nội dung lớp"
         items={[
