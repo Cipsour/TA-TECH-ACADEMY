@@ -16,7 +16,7 @@ export const SiteDialogs: React.FC = () => {
     case 'course':
       return <CourseDetailDialog courseId={dialog.courseId} />;
     case 'hold':
-      return <HoldSeatDialog key={dialog.courseId} courseId={dialog.courseId} />;
+      return <HoldSeatDialog key={dialog.courseId} courseId={dialog.courseId} intakeId={dialog.intakeId} />;
     default:
       return null;
   }

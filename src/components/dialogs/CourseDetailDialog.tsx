@@ -1,15 +1,17 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
-import { getOffering, nextIntake, formatShortDate, type CourseId } from '../../data/offerings';
+import { nextIntake, formatShortDate, type CourseId } from '../../data/offerings';
 import { COURSES_DATA } from '../../data/coursesData';
+import { useOffering } from '../../lib/openings';
 import { useSiteActions } from '../../context/SiteActions';
 import { Modal } from '../ui/Modal';
 import { buttonClass } from '../ui/Button';
 import { FeeBlock } from '../FeeBlock';
+import { SeatsLeft, holdLabel } from '../SeatsLeft';
 
 export const CourseDetailDialog: React.FC<{ courseId: CourseId }> = ({ courseId }) => {
   const { closeDialog, holdSeat, openLeadForm } = useSiteActions();
-  const offering = getOffering(courseId);
+  const offering = useOffering(courseId);
   const course = COURSES_DATA.find((c) => c.id === courseId);
   if (!offering || !course) return null;
   const intake = nextIntake(offering);
@@ -22,6 +24,7 @@ export const CourseDetailDialog: React.FC<{ courseId: CourseId }> = ({ courseId 
           <p className="rounded-2xl bg-brand-50 p-4 text-ink">
             Khai giảng <strong>{formatShortDate(intake.startDate)}</strong> · {intake.schedule}
             {intake.note ? ` · ${intake.note}` : ''}
+            <SeatsLeft intake={intake} />
           </p>
         )}
         <FeeBlock offering={offering} />
@@ -44,7 +47,7 @@ export const CourseDetailDialog: React.FC<{ courseId: CourseId }> = ({ courseId 
 
         <div className="sticky bottom-0 -mx-5 sm:-mx-7 px-5 sm:px-7 pt-3 pb-1 bg-card border-t border-line grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => holdSeat(courseId)} className={buttonClass('zalo', 'md', true)}>
-            <MessageCircle className="w-5 h-5" /> Giữ chỗ qua Zalo
+            <MessageCircle className="w-5 h-5" /> {holdLabel(intake)}
           </button>
           <button type="button" onClick={() => openLeadForm('course_detail', offering.shortName)} className={buttonClass('outline', 'md', true)}>
             Để lại SĐT, thầy gọi lại

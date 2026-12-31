@@ -3,9 +3,11 @@ import {createRoot} from 'react-dom/client';
 import App, { preloadRoute } from './App.tsx';
 import './index.css';
 import { initAnalytics } from './lib/analytics';
+import { loadOpenings } from './lib/openings';
 import { parseRoute } from './lib/router';
 
 initAnalytics();
+void loadOpenings();
 
 const render = () =>
   createRoot(document.getElementById('root')!).render(

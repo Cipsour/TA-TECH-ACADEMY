@@ -11,7 +11,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { lessonBySlug, library } from '../src/content/ai/library';
 import { DOCS, DOC_GROUP_LABEL, TRACKS, getDoc, getTrack, type DocMeta, type Track } from '../src/content/learn';
 import { SiteActionsProvider } from '../src/context/SiteActions';
-import { OFFERINGS, getOffering, todayVN } from '../src/data/offerings';
+import { OFFERINGS, todayVN } from '../src/data/offerings';
+import { currentOfferings, offeringsSignature } from '../src/lib/openings';
 import { TEACHER } from '../src/data/teacher';
 import { AiLessonPage } from '../src/components/ai/AiLessonPage';
 import { AiLibraryPage } from '../src/components/ai/AiLibraryPage';
@@ -25,6 +26,7 @@ import { playableLessons, practiceLessonById } from '../src/lib/practice';
 import { buildFaqs } from '../src/components/home/FaqSection';
 import { HomePage } from '../src/components/home/HomePage';
 import { PublicShell } from '../src/components/layout/PublicShell';
+import { CareersPage } from '../src/components/learn/CareersPage';
 import { DocView } from '../src/components/learn/DocView';
 import { DocsPage } from '../src/components/learn/DocsPage';
 import { LEARN_ONLINE_FAQ, LearnOnlinePage } from '../src/components/learn/LearnOnlinePage';
@@ -34,7 +36,7 @@ import { TrackPage } from '../src/components/learn/TrackPage';
 import { TracksPage } from '../src/components/learn/TracksPage';
 import { MarkdownBase, extractToc } from '../src/components/learn/markdownParts';
 import {
-  AI_LIBRARY_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
+  AI_LIBRARY_META, CAREERS_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
   aiLessonMeta, docMeta, trackMeta, type PageMeta, GAME_COURSE_META, CASE_STUDY_META,
 } from '../src/components/learn/meta';
 import { PATHS, parseRoute, type Route } from '../src/lib/router';
@@ -73,7 +75,7 @@ const itemList = (items: { name: string; path: string }[]): JsonLd => ({
 });
 
 function courseLd(t: Track): JsonLd {
-  const o = t.status === 'open' && t.courseId ? getOffering(t.courseId) : undefined;
+  const o = t.status === 'open' && t.courseId ? currentOfferings().find((x) => x.courseId === t.courseId) : undefined;
   const upcoming = o?.intakes.filter((i) => i.startDate > todayVN()) ?? [];
   const minutes = t.totalSessions * t.sessionMinutes;
   const workload = `PT${Math.floor(minutes / 60)}H${minutes % 60 ? `${minutes % 60}M` : ''}`;
@@ -179,6 +181,12 @@ async function buildPage(route: Route, contentDir: string): Promise<Page> {
         jsonLd: [breadcrumb([{ name: 'Học online', path: PATHS.learnOnline }]), faqPage(LEARN_ONLINE_FAQ)],
         body: shell('learn-online', h(LearnOnlinePage)),
       };
+    case 'careers':
+      return {
+        status: 200, meta: CAREERS_META,
+        jsonLd: [breadcrumb([{ name: 'Hướng nghiệp', path: PATHS.careers }])],
+        body: shell('careers', h(CareersPage)),
+      };
     case 'ai-library':
       return {
         status: 200, meta: AI_LIBRARY_META,
@@ -283,6 +291,7 @@ export function buildSitemap(): string {
     { path: PATHS.docs, lastmod: latest },
     ...DOCS.map((d) => ({ path: PATHS.doc(d.slug), lastmod: d.updated })),
     { path: PATHS.learnOnline },
+    { path: PATHS.careers },
     { path: PATHS.aiLibrary },
     ...library.map((l) => ({ path: PATHS.aiLesson(l.id) })),
     { path: PATHS.practice },
@@ -305,15 +314,15 @@ export const ROBOTS_TXT = ['User-agent: *', `Disallow: ${PATHS.student}`, `Disal
 export function registerSeo(app: Express, distPath: string, contentDir = path.join(process.cwd(), 'content/tai-lieu')): void {
   let template: string | null = null;
   const cache = new Map<string, { status: number; html: string }>();
-  let cacheDay = '';
+  let cacheVersion = '';
 
   const getPage = async (route: Route): Promise<{ status: number; html: string }> => {
     template ??= await fs.promises.readFile(path.join(distPath, 'index.html'), 'utf8');
-    // Lịch khai giảng phụ thuộc ngày (giờ Việt Nam) nên qua ngày mới thì dựng lại
-    const day = todayVN();
-    if (day !== cacheDay) {
+    // Lịch khai giảng phụ thuộc ngày (giờ Việt Nam) và lớp thầy mở: đổi thì dựng lại
+    const version = todayVN() + offeringsSignature();
+    if (version !== cacheVersion) {
       cache.clear();
-      cacheDay = day;
+      cacheVersion = version;
     }
     // Slug lạ dùng chung 1 mục cache để không ai làm đầy bộ nhớ bằng URL ngẫu nhiên
     const known = route.page === 'track' ? getTrack(route.slug) : route.page === 'doc' ? getDoc(route.slug) : route.page === 'ai-lesson' ? lessonBySlug(route.slug) : true;
@@ -322,7 +331,7 @@ export function registerSeo(app: Express, distPath: string, contentDir = path.jo
     if (hit) return hit;
     const page = await buildPage(known ? route : { page: 'not-found' }, contentDir);
     const result = { status: page.status, html: injectPage(template, renderHead(page.meta, page.jsonLd, (route.page === 'doc' || route.page === 'ai-lesson') && known ? 'article' : 'website'), page.body) };
-    cache.set(key, result);
+    if (version === cacheVersion) cache.set(key, result);
     return result;
   };
 

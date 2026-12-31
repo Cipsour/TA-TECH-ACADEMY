@@ -128,12 +128,19 @@ describe('registerSeo', () => {
     expect((await request(app).get('/kham-pha?try=python').expect(301)).headers.location).toBe('/hoc-thu/python');
   });
 
+  it('trang Hướng nghiệp là trang thật, không còn chuyển hướng', async () => {
+    const html = (await request(app).get('/huong-nghiep').expect(200)).text;
+    expect(html).toContain('<link rel="canonical" href="https://www.tuananhtinhoc.info.vn/huong-nghiep" />');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    for (const name of ['Khoa học máy tính', 'Phát triển game', 'Kỹ thuật phần mềm', 'Khoa học dữ liệu']) expect(html).toContain(name);
+  });
+
   it('robots và sitemap', async () => {
     const robots = (await request(app).get('/robots.txt').expect(200)).text;
     for (const p of ['/hoc-vien', '/quan-tri', '/api']) expect(robots).toContain(`Disallow: ${p}`);
     const xml = (await request(app).get('/sitemap.xml').expect(200)).text;
     expect(xml).toBe(buildSitemap());
-    expect(xml.match(/<url>/g)).toHaveLength(7 + TRACKS.length + DOCS.length + 48 + playableLessons().length);
+    expect(xml.match(/<url>/g)).toHaveLength(8 + TRACKS.length + DOCS.length + 48 + playableLessons().length);
     expect(xml).not.toMatch(/hoc-vien|quan-tri|phu-huynh/);
   });
 

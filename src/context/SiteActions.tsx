@@ -7,7 +7,7 @@ export type Dialog =
   | { kind: 'test'; source: string }
   | { kind: 'lead'; course?: string; source: string }
   | { kind: 'course'; courseId: CourseId }
-  | { kind: 'hold'; courseId: CourseId };
+  | { kind: 'hold'; courseId: CourseId; intakeId?: string };
 
 interface SiteActionsValue {
   dialog: Dialog;
@@ -15,7 +15,8 @@ interface SiteActionsValue {
   startTest: (source: string) => void;
   openLeadForm: (source: string, course?: string) => void;
   openCourse: (courseId: CourseId) => void;
-  holdSeat: (courseId: CourseId) => void;
+  /** `intakeId`: đợt khách bấm chọn; bỏ trống = đợt gần nhất */
+  holdSeat: (courseId: CourseId, intakeId?: string) => void;
   audience: Audience | 'all';
   /** Chọn nhóm đối tượng rồi cuộn tới danh sách khóa học */
   pickAudience: (a: Audience | 'all', scroll?: boolean) => void;
@@ -35,7 +36,7 @@ export const SiteActionsProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const startTest = useCallback((source: string) => setDialog({ kind: 'test', source }), []);
   const openLeadForm = useCallback((source: string, course?: string) => setDialog({ kind: 'lead', source, course }), []);
   const openCourse = useCallback((courseId: CourseId) => setDialog({ kind: 'course', courseId }), []);
-  const holdSeat = useCallback((courseId: CourseId) => setDialog({ kind: 'hold', courseId }), []);
+  const holdSeat = useCallback((courseId: CourseId, intakeId?: string) => setDialog({ kind: 'hold', courseId, intakeId }), []);
   const pickAudience = useCallback((a: Audience | 'all', scroll = false) => {
     setAudience(a);
     if (scroll) window.setTimeout(() => scrollToId('khoa-hoc'), 0);

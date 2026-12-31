@@ -1,9 +1,13 @@
 /** Client có kiểu cho /api/lms. Mọi lỗi đều thành LmsApiError với câu tiếng Việt hiển thị được ngay. */
+import type { z } from 'zod';
+import type { HoldInput, HoldState, Opening, openingSchema } from '../openings';
 import type { TrialRange, TrialSummary } from '../trialStats';
 import type {
-  Assignment, AssignmentInput, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
+  Assignment, AssignmentInput, Certificate, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
   GradeInput, LmsClass, LmsStudent, ParentReport, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext,
 } from './contract';
+
+type OpeningInput = z.input<typeof openingSchema>;
 
 export type LmsErrorKind = 'network' | 'expired' | 'http';
 
@@ -120,6 +124,14 @@ export function createLmsApi({ token, onExpired }: LmsApiOptions) {
     updateClass: (classId: string, input: Partial<ClassInput>) =>
       request<{ class: LmsClass }>('PATCH', `/classes/${id(classId)}`, input).then((r) => r.class),
 
+    openings: () => request<{ openings: Opening[] }>('GET', '/openings').then((r) => r.openings),
+    createOpening: (input: OpeningInput) => request<{ opening: Opening }>('POST', '/openings', input),
+    updateOpening: (openingId: string, input: Partial<OpeningInput>) => request<{ opening: Opening }>('PATCH', `/openings/${id(openingId)}`, input),
+    deleteOpening: (openingId: string) => request<unknown>('DELETE', `/openings/${id(openingId)}`),
+    addHold: (openingId: string, input: HoldInput) => request<{ opening: Opening }>('POST', `/openings/${id(openingId)}/holds`, input),
+    setHold: (openingId: string, holdId: string, state: HoldState) =>
+      request<{ opening: Opening }>('PATCH', `/openings/${id(openingId)}/holds/${id(holdId)}`, { state }),
+
     createSession: (classId: string, input: SessionInput) =>
       request<{ session: ClassSession }>('POST', `/classes/${id(classId)}/sessions`, input).then((r) => r.session),
     updateSession: (sessionId: string, input: Partial<SessionInput>) =>
@@ -141,6 +153,14 @@ export function createLmsApi({ token, onExpired }: LmsApiOptions) {
       const res = await send(`/assignments/${id(assignmentId)}/submission`, { method: 'POST', body: form }, UPLOAD_TIMEOUT_MS);
       return (await parse<{ submission: Submission }>(res)).submission;
     },
+    async issueCertificate(classId: string, studentId: string, file: File): Promise<Certificate> {
+      const form = new FormData();
+      form.append('file', file, file.name);
+      const res = await send(`/classes/${id(classId)}/certificates/${id(studentId)}`, { method: 'PUT', body: form }, UPLOAD_TIMEOUT_MS);
+      return (await parse<{ certificate: Certificate }>(res)).certificate;
+    },
+    revokeCertificate: (classId: string, studentId: string) =>
+      request<unknown>('DELETE', `/classes/${id(classId)}/certificates/${id(studentId)}`),
     pendingSubmissions: () =>
       request<{ submissions: SubmissionWithContext[] }>('GET', '/submissions?status=submitted').then((r) => r.submissions),
     grade: (submissionId: string, input: GradeInput) =>

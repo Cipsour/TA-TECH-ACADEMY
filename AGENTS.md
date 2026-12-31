@@ -5,12 +5,13 @@
 - **Kiến trúc nền duy nhất là v2** (giao diện `src/components/home|layout|learn|lms|ai`, Vitest). Người dùng chốt ngày 24/12/2026. Kiến trúc Codex cũ (`School.tsx`, `Admissions.tsx`, `Discovery.tsx`, `server/academy.ts`) chỉ còn trong lịch sử Git; không dựng lại, chỉ chuyển từng tính năng sang v2.
 - Trước khi chuyển nội dung giữa các nhánh, xem có phiên khác đang làm cùng việc không (PR đang mở, commit mới trên nhánh khác), để không chuyển hai chiều.
 - Với mỗi việc được giao, ghi tiến độ vào `AI_HANDOFF.md` (mục mới ở trên cùng), kể cả khi chỉ kiểm tra hoặc bị chặn. Ghi việc đã làm, tệp, quyết định, kết quả kiểm tra, việc còn lại; phân biệt thay đổi trên máy, commit, push, triển khai. Không ghi bí mật hay nội dung `.env`.
+- Nhật ký cũ (đến 24/12/2026) ở [docs/AI_HANDOFF_ARCHIVE.md](docs/AI_HANDOFF_ARCHIVE.md), chỉ mở khi cần tra cứu.
 - Khi đưa thay đổi lên Git, đưa cả ghi chú bàn giao vào cùng đợt.
 
 ## Mục tiêu & người dùng
 - Website tuyển sinh, tài liệu miễn phí, lộ trình học, Học cùng AI (48 bài) và LMS giao/nộp/chấm bài cho trung tâm Tin học của thầy Tuấn Anh.
 - Người dùng: phụ huynh và học sinh lớp 3–12 (mobile), sinh viên/người đi làm, thầy (quản trị).
-- Deploy: Ubuntu VPS, Nginx → PM2 → `dist/server.cjs` (127.0.0.1:3000). Xem `DEPLOYMENT_GUIDE.md`.
+- Deploy: Ubuntu VPS, Nginx → PM2 → `dist/server.cjs` (127.0.0.1:3000). Xem `DEPLOYMENT_GUIDE.md`. VPS chạy chung LMS trường học (`lms-tuananhtinhoc`, port 3005): API mới của website phải thêm vào `deploy/nginx/ta-academy-api.conf`.
 
 ## Cấu trúc chính
 - `src/App.tsx`, `src/lib/router.ts`: định tuyến phía client (`/`, `/lo-trinh`, `/tai-lieu`, `/hoc-online`, `/hoc-cung-ai`, `/phu-huynh`, `/hoc-vien`, `/quan-tri`).

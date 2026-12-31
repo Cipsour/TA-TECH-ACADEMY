@@ -1,7 +1,8 @@
 import React from 'react';
 import { ChevronDown, FileText, Printer } from 'lucide-react';
 import { TRACK_GROUP_LABEL, getDoc, getTrack, type Track, type TrackPhase, type TrackSession } from '../../content/learn';
-import { LEARNING_MODE, formatShortDate, formatVnd, getOffering, nextIntake, perSessionFee } from '../../data/offerings';
+import { LEARNING_MODE, formatShortDate, formatVnd, nextIntake, perSessionFee } from '../../data/offerings';
+import { useOffering } from '../../lib/openings';
 import { PATHS } from '../../lib/router';
 import { buttonClass } from '../ui/Button';
 import { Link } from '../ui/Link';
@@ -24,7 +25,8 @@ const Fact: React.FC<{ label: string; children: React.ReactNode; wide?: boolean 
 );
 
 const Fee: React.FC<{ track: Track }> = ({ track: t }) => {
-  const o = t.status === 'open' && t.courseId ? getOffering(t.courseId) : undefined;
+  const offering = useOffering(t.courseId ?? '');
+  const o = t.status === 'open' ? offering : undefined;
   if (!o) return <>Báo học phí sau buổi trao đổi đầu</>;
   const intake = nextIntake(o);
   return (
