@@ -56,11 +56,11 @@ function verifyToken(token: string): TokenPayload | null {
 }
 
 /** Vai trò lấy từ dữ liệu hiện tại, không tin vai trò ghi trong token. */
-export function requireAuth(allowedRoles?: readonly UserRole[], options: { allowQueryToken?: boolean } = {}): RequestHandler {
+/** Token chỉ nhận qua header Authorization: token trên URL dễ lọt vào log Nginx và lịch sử trình duyệt. */
+export function requireAuth(allowedRoles?: readonly UserRole[]): RequestHandler {
   return wrap(async (req, _res, next) => {
     const header = req.headers.authorization;
-    const query = options.allowQueryToken && typeof req.query.token === 'string' ? req.query.token : '';
-    const token = header?.startsWith('Bearer ') ? header.slice(7) : query;
+    const token = header?.startsWith('Bearer ') ? header.slice(7) : '';
     if (!token) throw new HttpError(401, 'Vui lòng đăng nhập để tiếp tục.');
 
     const payload = verifyToken(token);
