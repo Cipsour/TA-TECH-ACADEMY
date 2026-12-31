@@ -61,7 +61,7 @@ const LoginPrompt: React.FC<{ target: 'STUDENT' | 'ADMIN' }> = ({ target }) => {
   return (
     <Notice
       title="Đăng nhập để tiếp tục"
-      text={target === 'STUDENT' ? 'Thầy cấp tài khoản sau khi em vào lớp. Quên mật khẩu thì nhắn Zalo cho thầy để đặt lại.' : 'Khu này dành cho giáo viên.'}
+      text={target === 'STUDENT' ? 'Thầy cấp tài khoản sau khi em vào lớp. Quên mật khẩu thì bấm "Quên mật khẩu" trong hộp đăng nhập.' : 'Khu này dành cho giáo viên.'}
     >
       <Button onClick={() => openLoginModal(target)}>Mở hộp đăng nhập</Button>
       <Link href={PATHS.home} className={buttonClass('outline')}>Về trang chủ</Link>

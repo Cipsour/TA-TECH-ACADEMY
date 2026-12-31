@@ -19,9 +19,9 @@ vi.mock('@prisma/client', () => ({
         rows.push(row);
         return row;
       },
-      updateMany: async ({ where, data }: { where: { id: string; passwordHash?: string }; data: { passwordHash: string } }) => {
+      updateMany: async ({ where, data }: { where: { id: string; passwordHash?: string }; data: Partial<Row> }) => {
         const hit = rows.filter((u) => u.id === where.id && (!where.passwordHash || u.passwordHash === where.passwordHash));
-        for (const u of hit) u.passwordHash = data.passwordHash;
+        for (const u of hit) Object.assign(u, data);
         return { count: hit.length };
       },
     };
@@ -46,4 +46,12 @@ it('có Prisma: tài khoản mới vào database, admin trong file vẫn dùng �
   const reset = await teacher.post(`/api/lms/students/${res.body.student.id}/reset-password`);
   expect((await ctx.as(old).get('/api/auth/me')).status).toBe(401);
   expect((await ctx.login('an@example.com', reset.body.temporaryPassword)).status).toBe(200);
+
+  // Sửa thì ghi vào database; khóa nằm ở file riêng, không cần thêm cột
+  const id = res.body.student.id as string;
+  const edited = await teacher.patch(`/api/lms/students/${id}`, { name: 'Trần Văn Anh', phone: '0912345678', locked: true });
+  expect(edited.body.student).toMatchObject({ name: 'Trần Văn Anh', phone: '0912345678' });
+  expect(rows[0]).toMatchObject({ name: 'Trần Văn Anh', phone: '0912345678' });
+  expect(rows[0]).not.toHaveProperty('lockedAt');
+  expect((await ctx.login('an@example.com', reset.body.temporaryPassword)).status).toBe(403);
 });

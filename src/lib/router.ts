@@ -16,6 +16,8 @@ export type Route =
   | { page: 'game-course' }
   | { page: 'case-study' }
   | { page: 'parent' }
+  | { page: 'reset-password' }
+  | { page: 'privacy' }
   | { page: 'student' }
   | { page: 'staff' }
   | { page: 'not-found' };
@@ -38,6 +40,8 @@ export const PATHS = {
   gameCourse: '/khoa-hoc/lap-trinh-game-2d',
   caseStudy: '/case-study/worse-and-worse',
   parent: '/phu-huynh',
+  resetPassword: '/dat-lai-mat-khau',
+  privacy: '/quyen-rieng-tu',
   student: '/hoc-vien',
   staff: '/quan-tri',
 } as const;
@@ -54,6 +58,8 @@ export function parseRoute(pathname: string): Route {
     if (head === 'hoc-cung-ai') return { page: 'ai-library' };
     if (head === 'hoc-thu') return { page: 'practice' };
     if (head === 'phu-huynh') return { page: 'parent' };
+    if (head === 'dat-lai-mat-khau') return { page: 'reset-password' };
+    if (head === 'quyen-rieng-tu') return { page: 'privacy' };
     if (head === 'hoc-vien') return { page: 'student' };
     if (head === 'quan-tri') return { page: 'staff' };
   }

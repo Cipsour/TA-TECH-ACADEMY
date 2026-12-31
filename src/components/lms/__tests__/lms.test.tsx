@@ -239,6 +239,34 @@ describe('Khu thầy', () => {
     expect(screen.queryByText(/Tam-4821-xyz/)).not.toBeInTheDocument();
   });
 
+  it('sửa thông tin và khóa học viên', async () => {
+    go('/quan-tri?muc=hoc-vien');
+    let current: LmsStudent = student;
+    const bodies: unknown[] = [];
+    fakeApi('ADMIN', {
+      'GET /students': () => json({ students: [current] }),
+      'GET /classes': () => json({ classes: [] }),
+      'GET /submissions?status=submitted': () => json({ submissions: [] }),
+      'PATCH /students/u1': (init) => {
+        const body = JSON.parse(String(init.body)) as { locked?: boolean; name?: string };
+        bodies.push(body);
+        current = { ...current, ...(body.name ? { name: body.name } : {}), ...(body.locked ? { lockedAt: '2026-12-31T02:00:00Z' } : {}) };
+        return json({ student: current });
+      },
+    });
+    const user = userEvent.setup();
+    renderStaff();
+    await user.click(await screen.findByRole('button', { name: 'Sửa Nguyễn Văn An' }));
+    const name = screen.getByLabelText('Họ tên học viên');
+    await user.clear(name);
+    await user.type(name, 'Nguyễn Văn Bình');
+    await user.click(screen.getByRole('button', { name: 'Lưu thông tin' }));
+    await user.click(await screen.findByRole('button', { name: 'Sửa Nguyễn Văn Bình' }));
+    await user.click(screen.getByRole('button', { name: 'Khóa tài khoản' }));
+    expect(await screen.findByText('Đã khóa')).toBeInTheDocument();
+    expect(bodies).toEqual([{ name: 'Nguyễn Văn Bình', email: 'u1@x.vn', phone: '' }, { locked: true }]);
+  });
+
   it('đặt lại mật khẩu và xóa buổi học đều phải xác nhận', async () => {
     go('/quan-tri?muc=lop&lop=c1&tab=buoi-hoc');
     const session = { id: 'b1', classId: 'c1', number: 1, date: '2026-12-10', title: 'Biến', summary: '', attendance: { u1: 'late' as const } };

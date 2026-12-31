@@ -6,6 +6,7 @@ import { track } from '../../lib/analytics';
 import { openZalo } from '../../lib/zalo';
 import { useSiteActions } from '../../context/SiteActions';
 import { Modal } from '../ui/Modal';
+import { PrivacyNote } from '../PrivacyNote';
 import { buttonClass } from '../ui/Button';
 
 const UNSURE = 'Chưa rõ – nhờ thầy tư vấn';
@@ -121,7 +122,7 @@ export const LeadFormDialog: React.FC<{ course?: string; source: string }> = ({ 
         <button type="submit" disabled={status === 'sending'} className={buttonClass('primary', 'lg', true)}>
           {status === 'sending' ? 'Đang gửi…' : 'Gửi đăng ký học thử'}
         </button>
-        <p className="text-sm text-ink-muted text-center">Thông tin chỉ dùng để thầy liên hệ tư vấn.</p>
+        <PrivacyNote />
       </form>
     </Modal>
   );

@@ -8,6 +8,21 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 31/12/2026 — B1 quên mật khẩu, B2 sửa và khóa học viên, B5 quyền riêng tư
+
+- **Thầy yêu cầu:** làm B1, B2, B5 trong `docs/BACKLOG.md`. Nhánh `claude/busy-turing-qb9wy3`, tách lại từ `main` sau khi PR 11 đã merge (`e54b845`). **Đã mở PR vào `main`, chưa merge, chưa deploy.**
+- **B1:** "Quên mật khẩu?" trong hộp đăng nhập học viên → email có link `/dat-lai-mat-khau#token` → đặt mật khẩu mới. API `POST /api/auth/forgot-password`, `/api/auth/reset-password`.
+  - Link dùng một lần, trong 30 phút. Token ký HMAC kèm hash mật khẩu và email nên không lưu gì; đổi mật khẩu, đổi email hoặc bị khóa là link hỏng.
+  - Phản hồi giống nhau dù email có tài khoản hay không. Tối đa 3 email mỗi giờ cho một tài khoản, 10 lượt/15 phút cho một IP. Chỉ dùng cho học viên, không cho admin và giáo viên.
+  - Cần `GMAIL_USER`, `GMAIL_APP_PASSWORD` (không cần biến email nhận). Thiếu thì báo nhắn Zalo cho thầy.
+- **B2:** nút "Sửa" ở Quản trị → Học viên: đổi tên, email, SĐT, khóa/mở khóa. API `PATCH /api/lms/students/:id`. Khóa thì phiên đang mở mất hiệu lực ngay; bài nộp và điểm giữ nguyên; mã phụ huynh vẫn xem được cho tới khi thầy thu hồi.
+  - Trạng thái khóa ở `data/account-locks.json`, không thêm cột PostgreSQL, để không ai mất đăng nhập vì quên `prisma db push`.
+- **B5:** trang `/quyen-rieng-tu`, nội dung ở `src/content/privacy.ts`. Link ở cuối trang, form học thử và form giữ chỗ. Nội dung chỉ mô tả cách web đang chạy, không viện dẫn điều luật; **thầy cần đọc duyệt**, nhất là mục trẻ em và thời gian lưu. Thêm dữ liệu mới hoặc dịch vụ ngoài mới (ví dụ nối giao diện vào `/api/ai/chat`, đang gửi câu hỏi tới Gemini) thì phải sửa trang này.
+- **Nginx:** `deploy/nginx/ta-academy-api.conf` thêm hai đường dẫn quên mật khẩu. VPS đã dán bản cũ thì dán lại.
+- **Kiểm tra:** lint, lint:strict, check-content, build đạt; 419/419 test, có 16 test mới. Chạy bản production trên Chromium 375px và 1280px: đặt lại mật khẩu, đăng nhập bằng mật khẩu mới, khóa khi học viên đang mở phiên; không tràn ngang; token không xuất hiện trong URL gửi đi.
+- **Chưa kiểm tra:** gửi email thật qua Gmail (chưa có tài khoản để thử), PostgreSQL thật (chỉ test với Prisma giả).
+- **Còn lại:** thầy duyệt nội dung B5, merge, deploy.
+
 ## 29/12/2026 — Chứng nhận PDF và trang Hướng nghiệp
 
 - **Thầy yêu cầu:** làm tiếp các đầu việc LMS còn dở, đưa lên GitHub. Cùng nhánh `claude/wizardly-wozniak-4y97tr`, mỗi phần một commit. **Chưa merge, chưa deploy.**

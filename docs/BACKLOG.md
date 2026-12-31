@@ -14,15 +14,14 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 | A4 | Đọc duyệt 13 lộ trình, đặc biệt các lộ trình "nhận dạy theo yêu cầu" | Thầy | Bỏ lộ trình không muốn nhận |
 | A5 | Đối chiếu dữ kiện AP CSP, IGCSE 0478 với PDF đề cương gốc | Thầy | Đúng năm thi |
 | A6 | Chốt học phí kèm 1-1 và nhóm nhỏ cho lộ trình theo yêu cầu | Thầy | Có giá để ghi lên trang |
+| A7 | Điền `GMAIL_USER`, `GMAIL_APP_PASSWORD` vào `.env` trên VPS rồi thử "Quên mật khẩu" bằng một email học viên thật | Thầy | Nhận được email và đặt lại được mật khẩu |
 
 ## B. Trong 2 tuần đầu có học viên dùng LMS
 | # | Việc | Người làm | Xong khi |
 |---|---|---|---|
-| B1 | Quên mật khẩu qua email | Code | Học viên tự đặt lại được |
-| B2 | Sửa, khóa tài khoản học viên | Code | Khóa xong không đăng nhập được |
 | B3 | Email/Zalo nhắc bài sắp hết hạn và khi có điểm | Code | Nhận nhắc trước hạn 24 giờ |
 | B4 | Ảnh thầy, sản phẩm học viên thật (phụ huynh đồng ý) | Thầy | Hiện trên trang chủ |
-| B5 | Trang chính sách quyền riêng tư (có dữ liệu trẻ em) | Thầy + Code | Link ở footer và form |
+| B5 | Đọc duyệt nội dung `/quyen-rieng-tu` (`src/content/privacy.ts`), nhất là mục trẻ em và thời gian lưu | Thầy | Nội dung đúng cách thầy đang làm |
 | B6 | Khai báo Google Search Console, gửi sitemap, thử xem trước link trên Zalo | Thầy | Google lập chỉ mục trang lộ trình |
 
 ## C. Nâng cấp tiếp
@@ -48,3 +47,7 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 - Đợt 7 (25/12): game Phi thuyền (bài học thử 13/13), thống kê học thử ẩn danh + tab "Học thử" trong khu thầy, che SĐT/email trước khi gửi Gemini.
 - Không chuyển (thầy quyết 25/12): trợ lý AI chạy tại máy (Ollama) và chuỗi Gemini → Groq → Ollama.
 - Lưu trữ SQLite của Codex: chưa chuyển, v2 đang lưu file JSON trong `DATA_DIR`. Chỉ làm nếu thầy yêu cầu. 43 kịch bản video đã có sẵn trên `main`.
+
+## Đã làm (31/12/2026)
+
+- B1 quên mật khẩu qua email, B2 sửa và khóa tài khoản học viên, B5 trang quyền riêng tư. Chi tiết trong `AI_HANDOFF.md`.

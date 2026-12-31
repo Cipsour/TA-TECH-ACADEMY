@@ -26,7 +26,7 @@ export const LEARN_ONLINE_FAQ: readonly { q: string; a: string }[] = [
   { q: 'Nộp bài trễ hạn thì sao?', a: 'Vẫn nộp được, bài sẽ được ghi là nộp muộn để thầy biết.' },
   { q: 'Nộp nhầm có nộp lại được không?', a: 'Được, khi thầy chưa chấm hoặc khi thầy trả bài để làm lại. Bài đã chấm xong thì không đổi được.' },
   { q: 'Ai xem được bài và điểm của em?', a: 'Chỉ thầy và chính em. Bạn cùng lớp không thấy bài, điểm hay nhận xét của em.' },
-  { q: 'Quên mật khẩu thì làm gì?', a: 'Nhắn Zalo cho thầy. Thầy đặt lại và gửi em một mật khẩu tạm.' },
+  { q: 'Quên mật khẩu thì làm gì?', a: 'Bấm "Quên mật khẩu" ở hộp đăng nhập để nhận liên kết qua email. Không nhận được email thì nhắn Zalo cho thầy, thầy gửi em một mật khẩu tạm.' },
 ];
 
 const EXT_GROUPS: readonly { label: string; ext: readonly string[] }[] = [

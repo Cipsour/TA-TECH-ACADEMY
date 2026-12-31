@@ -71,6 +71,12 @@ export const CASE_STUDY_META: PageMeta = WORSE_AND_WORSE.published
     }
   : { title: `Case study đang tạm ẩn | ${SITE_NAME}`, description: 'Case study đang được cập nhật. Xem khóa học lập trình game 2D.', path: null };
 export const PARENT_META: PageMeta = { title: `Phụ huynh xem kết quả học | ${SITE_NAME}`, description: 'Nhập mã thầy gửi để xem điểm danh, bài tập và nhận xét của con.', path: null };
+export const PRIVACY_META: PageMeta = {
+  title: `Quyền riêng tư của học viên và phụ huynh | ${SITE_NAME}`,
+  description: 'TA Tech Academy lưu thông tin gì khi đăng ký và học, dùng làm gì, ai xem được, và cách phụ huynh yêu cầu xem, sửa hoặc xóa thông tin của con.',
+  path: PATHS.privacy,
+};
+export const RESET_PASSWORD_META: PageMeta = { title: `Đặt mật khẩu mới | ${SITE_NAME}`, description: 'Đặt mật khẩu mới cho tài khoản học viên bằng liên kết trong email.', path: null };
 export const NOT_FOUND_META: PageMeta = {
   title: `Không tìm thấy trang | ${SITE_NAME}`,
   description: 'Đường dẫn này không có trên trang. Xem các lộ trình học hoặc tài liệu miễn phí của TA Tech Academy.',

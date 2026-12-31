@@ -135,12 +135,20 @@ describe('registerSeo', () => {
     for (const name of ['Khoa học máy tính', 'Phát triển game', 'Kỹ thuật phần mềm', 'Khoa học dữ liệu']) expect(html).toContain(name);
   });
 
+  it('trang Quyền riêng tư được dựng sẵn; trang đặt mật khẩu thì noindex', async () => {
+    const html = (await request(app).get('/quyen-rieng-tu').expect(200)).text;
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain('Ai xem được');
+    const reset = await request(app).get('/dat-lai-mat-khau').expect(200);
+    expect(reset.headers['x-robots-tag']).toBe('noindex');
+  });
+
   it('robots và sitemap', async () => {
     const robots = (await request(app).get('/robots.txt').expect(200)).text;
     for (const p of ['/hoc-vien', '/quan-tri', '/api']) expect(robots).toContain(`Disallow: ${p}`);
     const xml = (await request(app).get('/sitemap.xml').expect(200)).text;
     expect(xml).toBe(buildSitemap());
-    expect(xml.match(/<url>/g)).toHaveLength(8 + TRACKS.length + DOCS.length + 48 + playableLessons().length);
+    expect(xml.match(/<url>/g)).toHaveLength(9 + TRACKS.length + DOCS.length + 48 + playableLessons().length);
     expect(xml).not.toMatch(/hoc-vien|quan-tri|phu-huynh/);
   });
 

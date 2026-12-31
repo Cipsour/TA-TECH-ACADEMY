@@ -2,11 +2,10 @@ import React from 'react';
 import { MessageCircle, Mail, LogIn } from 'lucide-react';
 import { ZALO_PHONE_DISPLAY, openZalo } from '../../lib/zalo';
 import { LEARNING_MODE } from '../../data/offerings';
+import { CONTACT_EMAIL } from '../../data/teacher';
 import { PATHS } from '../../lib/router';
 import { Link } from '../ui/Link';
 import { BrandMark } from './BrandMark';
-
-const CONTACT_EMAIL = 'nguyentuananh.career@gmail.com';
 
 const LINKS = [
   { href: PATHS.tracks, label: 'Lộ trình học' },
@@ -18,6 +17,7 @@ const LINKS = [
   { href: PATHS.practice, label: 'Học thử miễn phí' },
   { href: '/#hoi-dap', label: 'Hỏi đáp' },
   { href: PATHS.parent, label: 'Dành cho phụ huynh' },
+  { href: PATHS.privacy, label: 'Quyền riêng tư' },
 ] as const;
 
 export const SiteFooter: React.FC = () => (
