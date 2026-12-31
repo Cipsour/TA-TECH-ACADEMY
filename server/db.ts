@@ -16,6 +16,8 @@ export interface User {
   phone?: string;
   createdAt: string;
   updatedAt?: string;
+  /** Thầy đã khóa. Lưu ở account-locks.json, gắn vào khi đọc; không nằm trong users.json hay PostgreSQL. */
+  lockedAt?: string;
 }
 
 export interface Lead {
@@ -160,6 +162,13 @@ async function seedUsers(): Promise<User[]> {
 
 const leadFile = recordFile<Lead>('leads.json', () => (isProduction() ? [] : demoLeads()));
 const userFile = recordFile<User>('users.json', seedUsers, true);
+/**
+ * Tài khoản bị khóa. Tách file riêng để dùng chung cho cả users.json lẫn PostgreSQL mà không phải thêm cột:
+ * thêm cột rồi quên "prisma db push" thì mọi truy vấn tài khoản đều lỗi, không ai đăng nhập được.
+ */
+interface AccountLock { id: string; lockedAt: string }
+const lockFile = recordFile<AccountLock>('account-locks.json', () => []);
+
 const bookingFile = recordFile<Booking>('bookings.json', () => []);
 
 /* ----------------------------- Prisma (tùy chọn) ----------------------------- */
@@ -179,7 +188,7 @@ interface PrismaLike {
     findUnique(args: { where: { id: string } | { email: string } }): Promise<DbUser | null>;
     findMany(): Promise<DbUser[]>;
     create(args: { data: Omit<DbUser, 'createdAt' | 'avatarUrl'> }): Promise<DbUser>;
-    updateMany(args: { where: { id: string; passwordHash?: string }; data: { passwordHash: string } }): Promise<{ count: number }>;
+    updateMany(args: { where: { id: string; passwordHash?: string }; data: { passwordHash?: string; name?: string; email?: string; phone?: string | null } }): Promise<{ count: number }>;
   };
   lead: {
     findMany(args: { orderBy: { createdAt: 'desc' } }): Promise<DbLead[]>;
@@ -344,6 +353,13 @@ const toUser = (u: DbUser): User => ({
 });
 
 async function findUser(where: { id: string } | { email: string }): Promise<User | null> {
+  const user = await findStoredUser(where);
+  if (!user) return null;
+  const lock = (await lockFile.read()).find((l) => l.id === user.id);
+  return lock ? { ...user, lockedAt: lock.lockedAt } : user;
+}
+
+async function findStoredUser(where: { id: string } | { email: string }): Promise<User | null> {
   const prisma = await getPrismaClient();
   let dbError: unknown = !prisma && databaseConfigured() ? databaseDown() : null;
   if (prisma) {
@@ -382,7 +398,11 @@ export async function getAllUsers(): Promise<Omit<User, 'passwordHash'>[]> {
   }
   const emails = new Set(dbUsers.map((u) => u.email.toLowerCase()));
   const fileUsers = (await userFile.read()).filter((u) => !emails.has(u.email.toLowerCase()));
-  return [...dbUsers, ...fileUsers].map(({ passwordHash: _hash, ...safe }) => safe);
+  const locks = new Map((await lockFile.read()).map((l) => [l.id, l.lockedAt]));
+  return [...dbUsers, ...fileUsers].map(({ passwordHash: _hash, ...safe }) => {
+    const lockedAt = locks.get(safe.id);
+    return lockedAt ? { ...safe, lockedAt } : safe;
+  });
 }
 
 const emailTaken = () => new HttpError(409, 'Email này đã có tài khoản.');
@@ -410,6 +430,50 @@ export async function createUser(input: { name: string; email: string; phone?: s
     users.push(user);
   });
   return { user, temporaryPassword };
+}
+
+/** Sửa tên, email, SĐT. phone rỗng = xóa số. */
+export async function updateUser(id: string, patch: { name?: string; email?: string; phone?: string }): Promise<User> {
+  const email = patch.email?.trim().toLowerCase();
+  if (email) {
+    const owner = await findUserByEmail(email);
+    if (owner && owner.id !== id) throw emailTaken();
+  }
+  const fields = { ...(patch.name ? { name: patch.name } : {}), ...(email ? { email } : {}) };
+  let inDatabase = false;
+  const prisma = await getPrismaClient();
+  if (prisma) {
+    try {
+      const { count } = await prisma.user.updateMany({ where: { id }, data: { ...fields, ...(patch.phone === undefined ? {} : { phone: patch.phone || null }) } });
+      inDatabase = count > 0;
+    } catch (err) {
+      if (prismaCode(err) === DUPLICATE) throw emailTaken();
+      if (prismaCode(err) !== TABLE_MISSING) throw err;
+    }
+  }
+  if (!inDatabase) {
+    await userFile.mutate((users) => {
+      const user = users.find((u) => u.id === id);
+      if (!user) return;
+      // Kiểm tra lại trong hàng đợi, như khi tạo tài khoản
+      if (email && users.some((u) => u.id !== id && u.email.toLowerCase() === email)) throw emailTaken();
+      Object.assign(user, fields, { updatedAt: new Date().toISOString() });
+      if (patch.phone) user.phone = patch.phone;
+      else if (patch.phone === '') delete user.phone;
+    });
+  }
+  const user = await findUserById(id);
+  if (!user) throw new HttpError(404, 'Không tìm thấy tài khoản.');
+  return user;
+}
+
+/** Khóa có hiệu lực ngay với cả phiên đang mở, vì requireAuth đọc lại tài khoản ở mỗi request. */
+export async function setUserLocked(id: string, locked: boolean): Promise<void> {
+  await lockFile.mutate((locks) => {
+    const index = locks.findIndex((l) => l.id === id);
+    if (locked && index < 0) locks.push({ id, lockedAt: new Date().toISOString() });
+    if (!locked && index >= 0) locks.splice(index, 1);
+  });
 }
 
 /** Ghi hash mới. expectedHash: chỉ ghi khi hash hiện tại chưa bị ai đổi. */

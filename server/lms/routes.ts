@@ -6,11 +6,11 @@ import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import { z } from 'zod';
 import {
-  LMS_LIMITS, assignmentSchema, changePasswordSchema, classSchema, createStudentSchema, gradeSchema, parentLookupSchema, sessionSchema, submissionSchema,
+  LMS_LIMITS, assignmentSchema, changePasswordSchema, classSchema, createStudentSchema, gradeSchema, parentLookupSchema, sessionSchema, submissionSchema, updateStudentSchema,
   type Assignment, type Certificate, type ClassDetail, type ClassSession, type LmsClass, type LmsStudent, type ParentReport, type StudentOverview, type Submission,
   type SubmissionFile, type SubmissionWithContext,
 } from '../../src/lib/lms/contract';
-import { createUser, findUserById, getAllUsers, updatePassword, type User, type UserRole } from '../db';
+import { createUser, findUserById, getAllUsers, setUserLocked, updatePassword, updateUser, type User, type UserRole } from '../db';
 import { HttpError, isRealDate, parse, wrap } from './http';
 import { isNotFound } from './jsonFile';
 import type { SubmissionNotice } from './notify';
@@ -69,6 +69,7 @@ function toStudent(user: SafeUser, classes: readonly LmsClass[]): LmsStudent {
     name: user.name,
     email: user.email,
     ...(user.phone ? { phone: user.phone } : {}),
+    ...(user.lockedAt ? { lockedAt: user.lockedAt } : {}),
     classIds: classes.filter((c) => c.studentIds.includes(user.id)).map((c) => c.id),
     createdAt: user.createdAt,
   };
@@ -206,6 +207,16 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
       return { student: toStudent(user, data.classes), temporaryPassword };
     });
     res.status(201).json({ success: true, ...created });
+  }));
+
+  router.patch('/students/:id', staff, wrap(async (req, res) => {
+    const { locked, ...fields } = parse(updateStudentSchema, req.body);
+    const user = await findUserById(req.params.id);
+    if (user?.role !== 'STUDENT') throw notFound('học viên');
+    if (Object.keys(fields).length > 0) await updateUser(user.id, fields);
+    if (locked !== undefined) await setUserLocked(user.id, locked);
+    const [updated, { classes }] = await Promise.all([findUserById(user.id), store.read()]);
+    res.json({ success: true, student: toStudent(must(updated ?? undefined, 'học viên'), classes) });
   }));
 
   router.post('/students/:id/reset-password', staff, wrap(async (req, res) => {

@@ -4,11 +4,12 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { leadSchema } from '../src/lib/leadSchema';
 import {
-  authenticate, createBooking, createLead, dataDir, generateLeadsCsv, getAllBookings, getAllLeads, updateBooking, updateLead, type User,
+  authenticate, createBooking, createLead, dataDir, generateLeadsCsv, getAllBookings, getAllLeads, updateBooking, updateLead, updatePassword, findUserByEmail, type User,
 } from './db';
-import { assertAuthConfig, currentUser, issueToken, requireAuth } from './lms/auth';
+import { LOCKED_MESSAGE, assertAuthConfig, currentUser, issueResetToken, issueToken, requireAuth, userFromResetToken } from './lms/auth';
+import { forgotPasswordSchema, resetPasswordSchema } from '../src/lib/lms/contract';
 import { HttpError, apiErrorHandler, isRealDate, parse, wrap } from './lms/http';
-import { notifyBooking, notifyLead, notifySubmission, type SubmissionNotice } from './lms/notify';
+import { notifyBooking, notifyLead, notifySubmission, studentMailer, type ResetMailer, type SubmissionNotice } from './lms/notify';
 import { createLmsRouter } from './lms/routes';
 import { createLmsStore } from './lms/store';
 import { createOpeningsRouters } from './openings';
@@ -63,8 +64,11 @@ function ipLimiter(minutes: number, limit: number, error: string, failuresOnly =
   });
 }
 
+/** Mỗi tài khoản nhận tối đa bấy nhiêu email đặt lại mật khẩu mỗi giờ, để không ai dùng web làm phiền học viên. */
+const MAX_RESET_MAILS_PER_HOUR = 3;
+
 /** Toàn bộ API. Phần static/vite/SPA do server.ts gắn sau. */
-export function createApp(options: { onSubmission?: (notice: SubmissionNotice) => void } = {}): Express {
+export function createApp(options: { onSubmission?: (notice: SubmissionNotice) => void; resetMailer?: ResetMailer } = {}): Express {
   assertAuthConfig();
   const app = express();
   app.disable('x-powered-by');
@@ -96,7 +100,36 @@ export function createApp(options: { onSubmission?: (notice: SubmissionNotice) =
     const { email, password } = parse(loginSchema, req.body);
     const user = await authenticate(email, password);
     if (!user) throw new HttpError(401, 'Email hoặc mật khẩu không chính xác.');
+    // Chỉ báo bị khóa cho người đã nhập đúng mật khẩu
+    if (user.lockedAt) throw new HttpError(403, LOCKED_MESSAGE);
     res.json({ success: true, message: 'Đăng nhập thành công!', token: issueToken(user), user: publicUser(user) });
+  }));
+
+  const resetMails = new Map<string, number[]>();
+  const sendResetMail = async (email: string, mailer: ResetMailer) => {
+    const user = await findUserByEmail(email);
+    if (user?.role !== 'STUDENT' || user.lockedAt) return;
+    const recent = (resetMails.get(user.id) ?? []).filter((t) => t > Date.now() - 3_600_000);
+    if (recent.length >= MAX_RESET_MAILS_PER_HOUR) return;
+    resetMails.set(user.id, [...recent, Date.now()]);
+    await mailer({ to: user.email, name: user.name, token: issueResetToken(user) });
+  };
+
+  app.post('/api/auth/forgot-password', ipLimiter(15, 10, 'Quá nhiều yêu cầu, vui lòng thử lại sau 15 phút.'), wrap(async (req, res) => {
+    const { email } = parse(forgotPasswordSchema, req.body);
+    const mailer = options.resetMailer ?? studentMailer();
+    if (!mailer) throw new HttpError(503, 'Web chưa gửi được email. Nhắn Zalo cho thầy để đặt lại mật khẩu.');
+    // Trả lời trước rồi mới tra và gửi: nội dung lẫn thời gian phản hồi đều không lộ email nào có tài khoản
+    res.status(202).json({ success: true });
+    sendResetMail(email, mailer).catch((err: unknown) => console.error('[EMAIL] Không gửi được link đặt lại mật khẩu:', err instanceof Error ? err.message : err));
+  }));
+
+  app.post('/api/auth/reset-password', ipLimiter(15, 20, 'Thử quá nhiều lần, vui lòng thử lại sau 15 phút.', true), wrap(async (req, res) => {
+    const { token, newPassword } = parse(resetPasswordSchema, req.body);
+    const user = await userFromResetToken(token);
+    if (!user) throw new HttpError(400, 'Liên kết đã hết hạn hoặc đã được dùng. Bấm "Quên mật khẩu" để nhận liên kết mới.');
+    await updatePassword(user.id, newPassword);
+    res.json({ success: true });
   }));
 
   app.get('/api/auth/me', requireAuth(), (req, res) => {

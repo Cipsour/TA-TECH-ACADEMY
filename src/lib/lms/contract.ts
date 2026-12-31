@@ -9,6 +9,7 @@
  *                                          (token mới cho phiên hiện tại; mọi token cũ mất hiệu lực, client phải thay token đang lưu)
  * GET    /students                         STAFF → { students: LmsStudent[] }
  * POST   /students                         STAFF, CreateStudentInput → { student, temporaryPassword } (mật khẩu chỉ trả 1 lần)
+ * PATCH  /students/:id                     STAFF, UpdateStudentInput → { student } (chỉ tài khoản STUDENT; locked: true = khóa, mọi phiên mất hiệu lực ngay)
  * POST   /students/:id/reset-password      STAFF → { temporaryPassword }  (chỉ tài khoản STUDENT)
  * POST   /students/:id/parent-code         STAFF → { code } mã mới cho phụ huynh, chỉ trả 1 lần; mã cũ hết hiệu lực
  * DELETE /students/:id/parent-code         STAFF → {} thu hồi mã
@@ -31,6 +32,10 @@
  * PUT    /classes/:id/certificates/:studentId   STAFF, multipart: file (PDF) → { certificate }; cấp lại thì thay file cũ
  * DELETE /classes/:id/certificates/:studentId   STAFF → {} thu hồi
  * GET    /files/:fileId                    STAFF hoặc chủ bài nộp, chủ chứng nhận → tải file (Content-Disposition: attachment, nosniff)
+ *
+ * Quên mật khẩu (không cần đăng nhập, chỉ tài khoản STUDENT):
+ * POST   /api/auth/forgot-password  { email } → 202 dù email có tài khoản hay không; 503 nếu máy chủ chưa cấu hình Gmail
+ * POST   /api/auth/reset-password   { token, newPassword } → {}; link hết hạn, đã dùng → 400
  */
 import { z } from 'zod';
 
@@ -57,10 +62,17 @@ export const createStudentSchema = z.object({
   phone: z.string().trim().max(20).optional(),
   classIds: z.array(z.string().max(80)).max(20).default([]),
 });
+/** phone: '' = xóa số. */
+export const updateStudentSchema = createStudentSchema.omit({ classIds: true }).partial().extend({ locked: z.boolean().optional() });
+const newPassword = z.string().min(10, 'Mật khẩu mới cần ít nhất 10 ký tự.').max(200);
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Nhập mật khẩu hiện tại.').max(200),
-  newPassword: z.string().min(10, 'Mật khẩu mới cần ít nhất 10 ký tự.').max(200),
+  newPassword,
 });
+export const forgotPasswordSchema = z.object({
+  email: z.string({ required_error: 'Nhập email.' }).trim().toLowerCase().max(120, 'Email quá dài.').email('Email chưa đúng.'),
+});
+export const resetPasswordSchema = z.object({ token: z.string().min(1).max(500), newPassword });
 export const classSchema = z.object({
   name: z.string().trim().min(2, 'Nhập tên lớp.').max(100),
   trackSlug: z.string().trim().max(80).optional(),
@@ -114,6 +126,7 @@ export const parentLookupSchema = z.object({
 });
 
 export type CreateStudentInput = z.input<typeof createStudentSchema>;
+export type UpdateStudentInput = z.input<typeof updateStudentSchema>;
 export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
 export type ClassInput = z.input<typeof classSchema>;
 export type SessionInput = z.input<typeof sessionSchema>;
@@ -121,7 +134,7 @@ export type AssignmentInput = z.input<typeof assignmentSchema>;
 export type GradeInput = z.input<typeof gradeSchema>;
 export type AttendanceStatus = z.infer<typeof attendanceStatusSchema>;
 
-export interface LmsStudent { id: string; name: string; email: string; phone?: string; classIds: string[]; createdAt: string; /** Chỉ trả cho giáo viên: lúc cấp mã phụ huynh đang dùng */ parentCodeAt?: string }
+export interface LmsStudent { id: string; name: string; email: string; phone?: string; classIds: string[]; createdAt: string; /** Chỉ trả cho giáo viên: lúc cấp mã phụ huynh đang dùng */ parentCodeAt?: string; /** Chỉ trả cho giáo viên: lúc khóa tài khoản */ lockedAt?: string }
 export interface LmsClass {
   id: string; name: string; trackSlug?: string; meetUrl?: string; schedule: string;
   status: 'active' | 'archived'; studentIds: string[]; createdAt: string;

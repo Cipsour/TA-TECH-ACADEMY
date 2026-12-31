@@ -33,10 +33,11 @@ import { LEARN_ONLINE_FAQ, LearnOnlinePage } from '../src/components/learn/Learn
 import { LearnTeaser } from '../src/components/learn/LearnTeaser';
 import { NotFoundPage } from '../src/components/learn/NotFoundPage';
 import { TrackPage } from '../src/components/learn/TrackPage';
+import { PrivacyPage } from '../src/components/learn/PrivacyPage';
 import { TracksPage } from '../src/components/learn/TracksPage';
 import { MarkdownBase, extractToc } from '../src/components/learn/markdownParts';
 import {
-  AI_LIBRARY_META, CAREERS_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
+  AI_LIBRARY_META, CAREERS_META, DOCS_META, HOME_META, LEARN_ONLINE_META, NOT_FOUND_META, PARENT_META, PRACTICE_META, PRIVACY_META, RESET_PASSWORD_META, practiceLessonMeta, SITE_NAME, SITE_URL, STAFF_META, STUDENT_META, TRACKS_META,
   aiLessonMeta, docMeta, trackMeta, type PageMeta, GAME_COURSE_META, CASE_STUDY_META,
 } from '../src/components/learn/meta';
 import { PATHS, parseRoute, type Route } from '../src/lib/router';
@@ -243,6 +244,9 @@ async function buildPage(route: Route, contentDir: string): Promise<Page> {
     case 'case-study':
       return { status: 200, meta: CASE_STUDY_META, jsonLd: [], body: shell('case-study', h(CaseStudyPage)) };
     case 'parent': return { status: 200, meta: PARENT_META, jsonLd: [], body: shell('parent', h(ParentPage)) };
+    case 'privacy':
+      return { status: 200, meta: PRIVACY_META, jsonLd: [breadcrumb([{ name: 'Quyền riêng tư', path: PATHS.privacy }])], body: shell('privacy', h(PrivacyPage)) };
+    case 'reset-password': return { status: 200, meta: RESET_PASSWORD_META, jsonLd: [], body: '' };
     case 'student': return { status: 200, meta: STUDENT_META, jsonLd: [], body: '' };
     case 'staff': return { status: 200, meta: STAFF_META, jsonLd: [], body: '' };
     default: return notFound();
@@ -297,6 +301,7 @@ export function buildSitemap(): string {
     { path: PATHS.practice },
     ...playableLessons().map((l) => ({ path: PATHS.practiceLesson(l.id) })),
     { path: PATHS.gameCourse },
+    { path: PATHS.privacy },
     ...(CASE_STUDY_META.path ? [{ path: CASE_STUDY_META.path }] : []),
   ];
   return [
@@ -390,7 +395,7 @@ export function registerSeo(app: Express, distPath: string, contentDir = path.jo
     }
     res.setHeader('Cache-Control', 'no-cache');
     const route = parseRoute(req.path);
-    if (route.page === 'student' || route.page === 'staff' || route.page === 'parent') res.setHeader('X-Robots-Tag', 'noindex');
+    if (route.page === 'student' || route.page === 'staff' || route.page === 'parent' || route.page === 'reset-password') res.setHeader('X-Robots-Tag', 'noindex');
     try {
       const page = await getPage(route);
       res.status(page.status).type('html').send(page.html);

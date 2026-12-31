@@ -4,7 +4,7 @@ import type { HoldInput, HoldState, Opening, openingSchema } from '../openings';
 import type { TrialRange, TrialSummary } from '../trialStats';
 import type {
   Assignment, AssignmentInput, Certificate, ChangePasswordInput, ClassDetail, ClassInput, ClassSession, CreateStudentInput,
-  GradeInput, LmsClass, LmsStudent, ParentReport, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext,
+  GradeInput, LmsClass, LmsStudent, ParentReport, SessionInput, StudentOverview, Submission, SubmissionFile, SubmissionWithContext, UpdateStudentInput,
 } from './contract';
 
 type OpeningInput = z.input<typeof openingSchema>;
@@ -110,6 +110,8 @@ export function createLmsApi({ token, onExpired }: LmsApiOptions) {
     students: () => request<{ students: LmsStudent[] }>('GET', '/students').then((r) => r.students),
     createStudent: (input: CreateStudentInput) =>
       request<{ student: LmsStudent; temporaryPassword: string }>('POST', '/students', input),
+    updateStudent: (studentId: string, input: UpdateStudentInput) =>
+      request<{ student: LmsStudent }>('PATCH', `/students/${id(studentId)}`, input).then((r) => r.student),
     resetPassword: (studentId: string) =>
       request<{ temporaryPassword: string }>('POST', `/students/${id(studentId)}/reset-password`).then((r) => r.temporaryPassword),
 

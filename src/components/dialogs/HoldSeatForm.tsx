@@ -5,6 +5,7 @@ import { holdSchema, loadOpenings, requestHold, type HoldState } from '../../lib
 import { track } from '../../lib/analytics';
 import { openZalo } from '../../lib/zalo';
 import { buttonClass } from '../ui/Button';
+import { PrivacyNote } from '../PrivacyNote';
 import { SeatsLeft } from '../SeatsLeft';
 
 type Errors = Partial<Record<'name' | 'phone' | 'grade', string>>;
@@ -105,7 +106,7 @@ export const HoldSeatForm: React.FC<{ offering: Offering; intake: Intake; onClos
       <button type="button" onClick={zalo} className="w-full min-h-11 text-brand-700 font-semibold underline cursor-pointer">
         Nhắn Zalo cho thầy
       </button>
-      <p className="text-sm text-ink-muted text-center">Thông tin chỉ dùng để thầy liên hệ.</p>
+      <PrivacyNote />
     </form>
   );
 };

@@ -6,7 +6,8 @@ import { PATHS } from '../../../lib/router';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
 import { useAction, useLms, useLoad } from '../context';
-import { CheckList, Confirm, Empty, H2, LoadError, Loading, Notice, PageTitle, Panel, TextField } from '../parts';
+import { EditStudent } from './EditStudent';
+import { Badge, CheckList, Confirm, Empty, H2, LiveMessage, LoadError, Loading, Notice, PageTitle, Panel, TextField } from '../parts';
 
 interface NewPassword {
   student: LmsStudent;
@@ -98,6 +99,8 @@ export const StaffStudents: React.FC = () => {
   const parentAction = useAction();
   const [parentFor, setParentFor] = useState<LmsStudent>();
   const [password, setPassword] = useState<NewPassword>();
+  const [editing, setEditing] = useState<LmsStudent>();
+  const [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
 
   const showPassword = (value: NewPassword) => {
@@ -135,6 +138,7 @@ export const StaffStudents: React.FC = () => {
         <PageTitle>Học viên</PageTitle>
         {!creating && !password && <Button disabled={!data} onClick={() => setCreating(true)}>Tạo tài khoản</Button>}
       </div>
+      <LiveMessage message={message} />
       {password && <PasswordCard key={password.password} value={password} onClose={() => setPassword(undefined)} />}
       {creating && data && (
         <CreateForm classes={data.classes} onCancel={() => setCreating(false)} onCreated={(v) => { setCreating(false); showPassword(v); reload(); }} />
@@ -149,11 +153,12 @@ export const StaffStudents: React.FC = () => {
             {found.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                 <div className="min-w-0 flex-1 basis-56">
-                  <p className="font-semibold break-words">{s.name}</p>
+                  <p className="font-semibold break-words">{s.name}{s.lockedAt && <> <Badge tone="danger">Đã khóa</Badge></>}</p>
                   <p className="text-ink-muted break-all">{s.email}{s.phone && ` · ${s.phone}`}</p>
                   <p className="break-words">{classNames(s) || 'Chưa vào lớp nào'}</p>
                   {s.parentCodeAt && <p className="text-ink-muted">Đã cấp mã phụ huynh ngày {formatDate(vnToday(new Date(s.parentCodeAt)))}</p>}
                 </div>
+                <Button variant="outline" onClick={() => { setMessage(''); setEditing(s); }} aria-label={`Sửa ${s.name}`}>Sửa</Button>
                 <Button variant="outline" onClick={() => { parentAction.setError(''); setParentFor(s); }} aria-label={`Mã phụ huynh của ${s.name}`}>Mã phụ huynh</Button>
                 <Button variant="outline" onClick={() => { reset.setError(''); setResetting(s); }} aria-label={`Đặt lại mật khẩu của ${s.name}`}>Đặt lại mật khẩu</Button>
               </li>
@@ -165,6 +170,9 @@ export const StaffStudents: React.FC = () => {
       <Confirm open={!!resetting} title="Đặt lại mật khẩu?" confirmLabel="Đặt lại mật khẩu" busy={reset.busy} error={reset.error} onConfirm={() => void confirmReset()} onClose={() => setResetting(undefined)}>
         Mật khẩu cũ của {resetting?.name} sẽ hết hiệu lực ngay. Thầy cần gửi mật khẩu tạm mới cho học viên.
       </Confirm>
+      <Modal open={!!editing} onClose={() => setEditing(undefined)} title="Sửa tài khoản học viên">
+        {editing && <EditStudent key={editing.id} student={editing} onDone={(text) => { setEditing(undefined); setMessage(text); reload(); }} />}
+      </Modal>
       <Modal open={!!parentFor} onClose={() => setParentFor(undefined)} title="Mã phụ huynh">
         {parentFor && (
           <div className="space-y-4">

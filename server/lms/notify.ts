@@ -1,5 +1,8 @@
 import nodemailer from 'nodemailer';
 import type { Booking, Lead } from '../db';
+import { PATHS } from '../../src/lib/router';
+import { SITE_URL } from '../../src/components/learn/meta';
+import { RESET_TTL_MINUTES } from './auth';
 
 export interface SubmissionNotice {
   studentName: string;
@@ -46,15 +49,56 @@ export function logNotifyStatus(): void {
   console.log(problems.length === 0
     ? '[EMAIL] Đã đủ cấu hình thông báo đăng ký (chưa kiểm tra đăng nhập Gmail).'
     : `[EMAIL] Thông báo đăng ký đang TẮT, thiếu: ${problems.join(', ')}.`);
+  console.log(studentMailer() ? '[EMAIL] Học viên tự đặt lại mật khẩu qua email: đang BẬT.' : '[EMAIL] Học viên tự đặt lại mật khẩu qua email: đang TẮT, cần GMAIL_USER và GMAIL_APP_PASSWORD.');
   const telegram = configured(process.env.TELEGRAM_BOT_TOKEN) && configured(process.env.TELEGRAM_CHAT_ID);
   console.log(telegram ? '[TELEGRAM] Đã đủ cấu hình.' : '[TELEGRAM] Đang TẮT (thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID).');
+}
+
+const gmailTransport = (user: string, pass: string) =>
+  nodemailer.createTransport({ service: 'gmail', auth: { user, pass }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 });
+
+export interface ResetMail { to: string; name: string; token: string }
+export type ResetMailer = (mail: ResetMail) => Promise<void>;
+
+/** Token đứng sau "#" nên trình duyệt không gửi lên máy chủ: không lọt vào log Nginx. Tên miền cố định, không lấy từ header Host. */
+export function resetLink(token: string): string {
+  const base = process.env.NODE_ENV === 'production' ? SITE_URL : `http://localhost:${process.env.PORT || 3000}`;
+  return `${base}${PATHS.resetPassword}#${token}`;
+}
+
+export function resetMailContent({ name, token }: Omit<ResetMail, 'to'>): { subject: string; text: string; html: string } {
+  const link = resetLink(token);
+  const lines = {
+    hello: `Chào ${name},`,
+    why: 'Có yêu cầu đặt lại mật khẩu khu học viên TA Tech Academy cho email này.',
+    how: `Mở liên kết dưới đây để đặt mật khẩu mới. Liên kết dùng được một lần, trong ${RESET_TTL_MINUTES} phút.`,
+    ignore: 'Nếu bạn không yêu cầu, hãy bỏ qua email này. Mật khẩu hiện tại vẫn dùng được.',
+  };
+  return {
+    subject: 'Đặt lại mật khẩu khu học viên TA Tech Academy',
+    text: [lines.hello, lines.why, lines.how, link, lines.ignore].join('\n\n'),
+    html: `<div style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #16233a; max-width: 520px;">
+      <p>${escapeHtml(lines.hello)}</p><p>${lines.why}</p><p>${lines.how}</p>
+      <p><a href="${escapeHtml(link)}" style="display: inline-block; background: #1d4ed8; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">Đặt mật khẩu mới</a></p>
+      <p>${lines.ignore}</p></div>`,
+  };
+}
+
+/** Gửi cho học viên chỉ cần 2 biến Gmail. Chưa cấu hình → null. */
+export function studentMailer(): ResetMailer | null {
+  const user = configured(process.env.GMAIL_USER);
+  const pass = configured(process.env.GMAIL_APP_PASSWORD);
+  if (!user || !pass) return null;
+  return async ({ to, ...mail }) => {
+    await gmailTransport(user, pass).sendMail({ from: `"TA Tech Academy" <${user}>`, to, ...resetMailContent(mail) });
+  };
 }
 
 async function sendGmail(subject: string, html: string): Promise<void> {
   if (emailConfigProblems().length > 0) return;
   const user = configured(process.env.GMAIL_USER);
   const pass = configured(process.env.GMAIL_APP_PASSWORD);
-  await nodemailer.createTransport({ service: 'gmail', auth: { user, pass }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 }).sendMail({
+  await gmailTransport(user, pass).sendMail({
     from: `"TA TECH ACADEMY" <${user}>`,
     to: configured(process.env.NOTIFICATION_RECEIVER_EMAIL),
     subject: subject.replace(/\s+/g, ' '),

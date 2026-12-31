@@ -206,7 +206,7 @@ Bản sao lưu nằm cùng VPS và chứa mật khẩu trong `.env`. Thỉnh tho
 
 Làm trước: sửa Nginx theo mục "VPS chạy chung với LMS trường học" bên dưới, và kiểm tra đĩa còn trống ít nhất 2 GB (`df -h /`).
 
-1. Trên VPS, thêm vào `.env` nếu chưa có: `JWT_SECRET` (từ 32 ký tự) và `AUTH_SALT` (từ 16 ký tự). **Đã có `AUTH_SALT` thì giữ nguyên.** Nên đặt `ADMIN_PASSWORD`: nếu chưa có tài khoản admin nào, bản mới chỉ tạo admin khi có biến này. Muốn nhận email thì điền đủ `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFICATION_RECEIVER_EMAIL`.
+1. Trên VPS, thêm vào `.env` nếu chưa có: `JWT_SECRET` (từ 32 ký tự) và `AUTH_SALT` (từ 16 ký tự). **Đã có `AUTH_SALT` thì giữ nguyên.** Nên đặt `ADMIN_PASSWORD`: nếu chưa có tài khoản admin nào, bản mới chỉ tạo admin khi có biến này. Muốn nhận email thì điền đủ `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFICATION_RECEIVER_EMAIL`; hai biến đầu cũng là điều kiện để học viên tự đặt lại mật khẩu qua email.
 2. Trên GitHub, merge pull request vào `main`.
 3. Trên máy của thầy, lấy `main` mới rồi deploy (đặt `VPS_HOST`, `VPS_USER` như mục trên):
 

@@ -19,3 +19,6 @@ export const TEACHER = {
     { value: '1 thầy', label: 'dạy trực tiếp mọi lớp, không qua trợ giảng' },
   ],
 } as const;
+
+/** Email công khai để phụ huynh liên hệ (cuối trang, trang Quyền riêng tư). */
+export const CONTACT_EMAIL = 'nguyentuananh.career@gmail.com';

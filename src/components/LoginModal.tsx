@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { ForgotPassword } from './ForgotPassword';
 import { Modal } from './ui/Modal';
 import { buttonClass } from './ui/Button';
 
@@ -19,11 +20,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setError('');
       setPassword('');
+      setForgot(false);
     }
   }, [isOpen]);
 
@@ -50,6 +53,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin
 
   const field = 'w-full min-h-12 rounded-xl border border-control bg-card px-3 text-base text-ink focus:border-brand-600';
 
+  if (forgot) {
+    return (
+      <Modal open onClose={onClose} title="Quên mật khẩu">
+        <ForgotPassword initialEmail={email.trim()} onBack={() => setForgot(false)} />
+      </Modal>
+    );
+  }
+
   return (
     <Modal open onClose={onClose} title={loginTargetRole === 'ADMIN' ? 'Đăng nhập quản trị' : 'Đăng nhập học viên'}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -69,7 +80,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogin
         <button type="submit" disabled={loading} className={buttonClass('primary', 'lg', true)}>
           {loading ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
-        <p className="text-ink-muted text-center">Chưa có tài khoản? Thầy cấp khi học viên vào lớp. Quên mật khẩu thì nhắn Zalo cho thầy đặt lại.</p>
+        {loginTargetRole !== 'ADMIN' && (
+          <>
+            <button type="button" onClick={() => setForgot(true)} className={buttonClass('ghost', 'md', true)}>Quên mật khẩu?</button>
+            <p className="text-ink-muted text-center">Chưa có tài khoản? Thầy cấp khi học viên vào lớp.</p>
+          </>
+        )}
       </form>
     </Modal>
   );

@@ -26,6 +26,8 @@ const PracticePage = lazyPage(() => import('./components/practice/PracticePage')
 const PracticeLessonPage = lazyPage(() => import('./components/practice/PracticeLessonPage').then((m) => m.PracticeLessonPage));
 const GameCoursePage = lazyPage(() => import('./components/course/GameCoursePage').then((m) => m.GameCoursePage));
 const CaseStudyPage = lazyPage(() => import('./components/case-study/CaseStudyPage').then((m) => m.CaseStudyPage));
+const PrivacyPage = lazyPage(() => import('./components/learn/PrivacyPage').then((m) => m.PrivacyPage));
+const ResetPasswordPage = lazyPage(() => import('./components/lms/ResetPasswordPage').then((m) => m.ResetPasswordPage));
 const ParentPage = lazyPage(() => import('./components/lms/ParentPage').then((m) => m.ParentPage));
 
 /** Nạp sẵn mã và nội dung của trang đầu tiên TRƯỚC khi React thay HTML tĩnh của máy chủ (xem main.tsx). */
@@ -43,6 +45,8 @@ export async function preloadRoute(route: Route): Promise<void> {
     case 'game-course': return GameCoursePage.preload();
     case 'case-study': return CaseStudyPage.preload();
     case 'parent': return ParentPage.preload();
+    case 'privacy': return PrivacyPage.preload();
+    case 'reset-password': return ResetPasswordPage.preload();
     case 'doc':
       await Promise.all([DocPage.preload(), import('./components/learn/DocPage').then((m) => m.preload(route.slug))]);
   }
@@ -64,6 +68,8 @@ const PublicPage: React.FC<{ route: Route }> = ({ route }) => {
     case 'game-course': return <GameCoursePage />;
     case 'case-study': return <CaseStudyPage />;
     case 'parent': return <ParentPage />;
+    case 'privacy': return <PrivacyPage />;
+    case 'reset-password': return <ResetPasswordPage />;
     default: return <NotFoundPage />;
   }
 };
@@ -83,7 +89,7 @@ const PublicSite: React.FC<{ route: Route; pageKey: string }> = ({ route, pageKe
       </PublicShell>
       <SiteDialogs />
       {/* Trang tài liệu, bài học thử: nút nổi che mất code và kết quả chấm; đã có lời mời ở cuối bài */}
-      <FloatingZalo hidden={dialog.kind !== 'none' || route.page === 'doc' || route.page === 'practice-lesson'} />
+      <FloatingZalo hidden={dialog.kind !== 'none' || route.page === 'doc' || route.page === 'practice-lesson' || route.page === 'reset-password'} />
       <ZaloToast />
     </>
   );
