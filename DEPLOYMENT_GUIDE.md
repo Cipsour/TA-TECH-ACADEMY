@@ -88,6 +88,8 @@ Script sẽ tự động:
 
 ## BƯỚC 5: Cấu Hình Nginx Reverse Proxy Cho Domain `tuananhtinhoc.info.vn`
 
+*(VPS chạy chung với LMS trường học thì không dùng file mẫu này, xem mục "VPS chạy chung với LMS trường học".)*
+
 Tạo file cấu hình Nginx trên Server:
 
 ```bash
@@ -154,7 +156,7 @@ Bây giờ bạn có thể truy cập website tại: **https://tuananhtinhoc.inf
 
 ## Vận hành khu học viên (LMS)
 
-- **Sao lưu mỗi ngày toàn bộ thư mục `data/`** (tài khoản, lớp, bài nộp, điểm và `data/uploads/`). Thư mục này không nằm trong git; mất là không khôi phục được.
+- **Sao lưu mỗi ngày toàn bộ thư mục `data/`** (cách làm ở mục "Sao lưu hằng ngày"; gồm tài khoản, lớp, bài nộp, điểm và `data/uploads/`). Thư mục này không nằm trong git; mất là không khôi phục được.
 - **Không đổi `AUTH_SALT`** trên máy đang chạy: tài khoản tạo theo kiểu cũ sẽ không đăng nhập được.
 - Chỉ chạy 1 tiến trình PM2 (`instances: 1`), vì dữ liệu lưu bằng file.
 - Sau lần cập nhật có LMS, mọi người phải đăng nhập lại một lần.
@@ -202,6 +204,8 @@ Bản sao lưu nằm cùng VPS và chứa mật khẩu trong `.env`. Thỉnh tho
 
 ### Nâng cấp lên bản có LMS (làm 1 lần, cho VPS đang chạy nhánh `vps-live`)
 
+Làm trước: sửa Nginx theo mục "VPS chạy chung với LMS trường học" bên dưới, và kiểm tra đĩa còn trống ít nhất 2 GB (`df -h /`).
+
 1. Trên VPS, thêm vào `.env` nếu chưa có: `JWT_SECRET` (từ 32 ký tự) và `AUTH_SALT` (từ 16 ký tự). **Đã có `AUTH_SALT` thì giữ nguyên.** Nên đặt `ADMIN_PASSWORD`: nếu chưa có tài khoản admin nào, bản mới chỉ tạo admin khi có biến này. Muốn nhận email thì điền đủ `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFICATION_RECEIVER_EMAIL`.
 2. Trên GitHub, merge pull request vào `main`.
 3. Trên máy của thầy, lấy `main` mới rồi deploy (đặt `VPS_HOST`, `VPS_USER` như mục trên):
@@ -233,6 +237,78 @@ pm2 stop tuananhtinhoc-academy; npx tsx scripts/reset-admin-password.ts; pm2 sta
 ```
 
 7. Gửi thử một đăng ký, xem `pm2 logs tuananhtinhoc-academy --lines 30` có dòng `[EMAIL]` không.
+
+### VPS chạy chung với LMS trường học (port 3005)
+
+VPS đang phục vụ hai ứng dụng trên cùng tên miền: website này ở port 3000 và LMS trường học (`lms-tuananhtinhoc`) ở port 3005. Nginx phải biết API nào của ai. **Làm mục này trước khi deploy bản có LMS**, nếu không `/api/lms/*`, `/api/openings`, `/api/analytics/*` sẽ vào nhầm port 3005 và khu học viên, quản trị báo 404. Làm sớm không ảnh hưởng bản cũ `vps-live`.
+
+Không chép đè cả file Nginx: file đang chạy có SSL và phần `/lms` của LMS. Chỉ thay một khối.
+
+1. Chép file mẫu lên VPS (PowerShell trên máy của thầy, trong thư mục dự án):
+
+```powershell
+scp deploy/nginx/ta-academy-api.conf <user_ssh>@<IP_VPS>:/tmp/
+```
+
+2. Trên VPS, cất file vào chỗ của Nginx và sao lưu cấu hình đang chạy (bản sao để ngoài `sites-enabled`, vì Nginx nạp mọi file trong đó):
+
+```bash
+sudo cp /tmp/ta-academy-api.conf /etc/nginx/snippets/ta-academy-api.conf
+```
+
+```bash
+sudo cp -L /etc/nginx/sites-enabled/tuananhtinhoc.info.vn ~/nginx-truoc-v2.conf
+```
+
+3. Mở `/etc/nginx/sites-enabled/tuananhtinhoc.info.vn`. Tìm khối `location ~ ^/api/(health|classes|leads|...)`, **xóa cả khối đó** và đặt dòng này vào đúng chỗ. Giữ nguyên `location /api` (port 3005) và các khối khác:
+
+```nginx
+include /etc/nginx/snippets/ta-academy-api.conf;
+```
+
+4. Kiểm tra rồi nạp lại. `nginx -t` báo lỗi thì web vẫn chạy cấu hình cũ:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+5. Kiểm tra hai bên. Lệnh đầu phải ra JSON của website; sau đó mở `/lms/giao-vien` và đăng nhập thử một giáo viên:
+
+```bash
+curl -s https://tuananhtinhoc.info.vn/api/health
+```
+
+Không gộp thành `/api/auth/*`: `/api/auth/teacher/*` là đăng nhập giáo viên của LMS. Sau này thêm API mới cho website thì thêm vào `deploy/nginx/ta-academy-api.conf`; test `server/__tests__/nginx-routes.test.ts` báo lỗi nếu quên.
+
+### Sao lưu hằng ngày
+
+`scripts/backup-vps.sh` gom `data/` (kể cả `academy.sqlite`) và `lms.db` thành một file trong `~/ta-daily-backups`, giữ 14 bản. Không phải dừng web. Đĩa sắp đầy thì script dừng và báo lỗi, không xóa bản cũ. File `.env` không nằm trong bản sao: hãy tự cất một bản ở nơi an toàn, vì mất `AUTH_SALT` thì tài khoản tạo từ bản cũ không đăng nhập được.
+
+1. Tìm đúng file cơ sở dữ liệu của LMS (có thể nằm trong thư mục release):
+
+```bash
+sudo find /home/ubuntu/lms-tuananhtinhoc /var/lib -name 'lms*.db' -size +0 2>/dev/null | xargs -r ls -la
+```
+
+2. Chạy thử một lần, thay đường dẫn vừa tìm được:
+
+```bash
+LMS_DB=/home/ubuntu/lms-tuananhtinhoc/lms.db /var/www/TA-TECH-ACADEMY/scripts/backup-vps.sh
+```
+
+3. Đặt lịch 02:15 mỗi ngày theo giờ của VPS (xem bằng `timedatectl`). Sửa `LMS_DB` cho đúng trước khi chạy:
+
+```bash
+(crontab -l 2>/dev/null | grep -v backup-vps.sh; echo "15 2 * * * PATH=$(dirname "$(command -v node)"):/usr/bin:/bin LMS_DB=/home/ubuntu/lms-tuananhtinhoc/lms.db /var/www/TA-TECH-ACADEMY/scripts/backup-vps.sh >> $HOME/ta-daily-backups.log 2>&1") | crontab -
+```
+
+4. Mỗi tuần kéo một bản về máy của thầy, vì hỏng VPS là mất cả bản sao trên đó (PowerShell):
+
+```powershell
+scp "<user_ssh>@<IP_VPS>:ta-daily-backups/ta-*.tar.gz" D:\SaoLuu\
+```
+
+**Khôi phục website:** giải nén ra thư mục tạm, dừng web, đổi tên `data` hiện tại (đừng xóa), chép `data` trong bản sao vào, chạy lại. **Khôi phục LMS:** dừng tiến trình LMS, đổi tên `lms.db` cùng `lms.db-wal` và `lms.db-shm` nếu có, chép `lms.db` trong bản sao vào, chạy lại. Khôi phục sẽ mất bài làm phát sinh sau thời điểm sao lưu.
 
 ### Quay lại bản cũ
 

@@ -110,7 +110,6 @@ export function createApp(options: { onSubmission?: (notice: SubmissionNotice) =
     res.json({ success: true, count: leads.length, leads });
   }));
 
-  // Mở bằng window.open nên không gửi được header: chỉ endpoint này nhận token qua query
   app.get('/api/leads/export/csv', requireAuth(['ADMIN']), wrap(async (_req, res) => {
     const csv = await generateLeadsCsv();
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
