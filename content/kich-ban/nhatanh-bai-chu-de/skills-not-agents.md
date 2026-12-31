@@ -5,6 +5,8 @@
   - THCS: Thay vì nhờ 5 bạn, mỗi bạn chỉ biết một việc, em có thể nhờ một bạn có cuốn sổ ghi cách làm 5 việc.
 - **Thời lượng:** 35 phút
 
+> **Độ tuổi:** Claude chỉ dành cho người từ 18 tuổi ([điều khoản Anthropic](https://www.anthropic.com/legal/consumer-terms)). Với học sinh, thầy cô thao tác mẫu, hoặc dùng công cụ hợp tuổi khi phụ huynh đồng ý: [ChatGPT](https://openai.com/policies/row-terms-of-use/) từ 13 tuổi và dưới 18 cần phụ huynh cho phép; [Gemini](https://support.google.com/gemini/answer/13278668) từ 13 tuổi hoặc theo quy định từng nước.
+
 ## 1. Mục tiêu học
 - Giải thích agent (người làm) khác skill (quy trình) thế nào.
 - Nêu 3 lý do nhiều agent chưa chắc tốt hơn, và khi nào thì vẫn nên dùng.
@@ -13,9 +15,9 @@
 ## 2. Dàn ý bài viết lại
 1. **Lời khuyên nghe ngược đời.** Hai kỹ sư Anthropic, Barry Zhang và Mahesh Murag, khuyên bớt xây agent, chuyển sang xây skill. Tiêu đề bài gốc nói "ngừng", nhưng Anthropic vẫn làm và bán agent.
 2. **So với căn bếp.** Agent là người nấu, skill là công thức. Thêm món mới thì thêm công thức, chưa cần thuê thêm đầu bếp.
-3. **Ba cái giá của đội đông.** Tin rơi rớt khi chuyền tay; đổi một quy định phải sửa nhiều nơi; tốn hơn. Anthropic (6/2025) báo cáo một agent dùng khoảng 4 lần token so với trò chuyện thường, hệ nhiều agent khoảng 15 lần.
-4. **Mặt còn lại.** Cũng báo cáo đó cho biết nhóm nhiều agent vượt một agent 90,2% ở bài thử nghiên cứu nội bộ. Nhiều agent hợp khi việc chia được thành phần chạy song song.
-5. **Nhiều quy trình có nặng không.** AI đọc tên và mô tả trước, khoảng 100 token mỗi skill, rồi mới mở phần chi tiết. Giống nhìn gáy sách trước khi rút sách.
+3. **Ba cái giá của đội đông.** Tin rơi rớt khi chuyền tay; đổi một quy định phải sửa nhiều nơi; tốn hơn. Anthropic (6/2025) báo cáo một agent dùng khoảng 4 lần token so với trò chuyện thường, hệ nhiều agent khoảng 15 lần. Bài mới hơn (1/2026) so thẳng hai kiểu: cùng một việc, nhiều agent thường tốn gấp 3 đến 10 lần token so với một agent.
+4. **Mặt còn lại.** Cũng báo cáo đó cho biết nhóm nhiều agent vượt một agent 90,2% ở bài thử nghiên cứu nội bộ. Số này đo năm 2025, so Opus 4 dẫn đầu nhóm Sonnet 4 với một Opus 4, nên không áp cho model mới hay việc khác. Nhiều agent hợp khi việc chia được thành phần chạy song song.
+5. **Nhiều quy trình có nặng không.** AI đọc tên và mô tả trước, khoảng 100 token mỗi skill, rồi mới mở phần chi tiết. Giống nhìn gáy sách trước khi rút sách. Công cụ không hỗ trợ skill thì mình tự dán quy trình vào.
 6. **Ba cách có quy trình.** Tự viết khi đã rõ các bước; làm thử cùng AI rồi ghi lại; lấy bản có sẵn rồi sửa. Bản lấy trên mạng phải đọc kỹ trước khi dùng.
 
 ## 3. Tư duy phản biện
@@ -41,5 +43,6 @@ Bước kiểm chứng: (1) nhờ một bạn làm theo quy trình mà không h�
 ## 6. Ghi chú bản quyền
 - Viết lại bằng lời riêng, không chép prompt hay file skill mẫu của tác giả.
 - Đã đối chiếu 26/12/2026 qua kết quả tìm kiếm: 4 lần, 15 lần và 90,2% ([Anthropic, 13/6/2025](https://www.anthropic.com/engineering/multi-agent-research-system)); trường hợp nên dùng nhiều agent ([Claude blog](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)).
-- Chưa kiểm chứng độc lập: "nhanh hơn khoảng 2 lần", 1,6 triệu lượt xem, khoảng 100 token mỗi skill.
+- Đã mở trang gốc 31/12/2026: [khoảng 100 token mỗi skill](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview); ["nhanh hơn khoảng 2 lần"](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) là kết quả của một khách hàng; gấp 3 đến 10 lần token (Claude blog ở trên).
+- Chưa xác nhận được nên không dùng trong bài: 1,6 triệu lượt xem.
 - Bài gốc ghi kiểm tra cuối 20/12/2026.

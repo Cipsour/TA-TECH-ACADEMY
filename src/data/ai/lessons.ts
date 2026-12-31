@@ -536,11 +536,11 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "summary": "Nhiều công cụ AI nghe bạn nói rồi gõ thành chữ. Nhanh hơn gõ, nhưng máy có thể nghe nhầm mà câu vẫn trôi chảy. Ba chỗ cần soát: con số, tên riêng và chữ \"không\".",
     "steps": [
       "Xem công cụ có cho phép lứa tuổi của bạn không. Đừng ghi âm người khác khi chưa hỏi.",
-      "Nói từng câu ngắn. Gặp số thì nói rõ: \"mười lăm, một năm\".",
+      "Nói từng câu ngắn. Con số quan trọng thì gõ lại bằng tay.",
       "Nhờ AI chỉ sửa dấu câu và chính tả, không đổi số, tên hay ý.",
       "Đọc lại trước khi gửi, dò riêng số, tên và chữ \"không\"."
     ],
-    "prompt": "Đây là chữ máy ghi từ lời mình nói: [dán chữ]. Chỉ sửa dấu câu và chính tả. Giữ nguyên mọi con số, tên và từ phủ định. Chỗ nào nghi nghe nhầm thì đánh dấu [?], đừng tự đoán.",
+    "prompt": "Đây là chữ máy ghi từ lời mình nói: [dán chữ]. Mình đã thay tên thật bằng An, Bình. Chỉ sửa dấu câu và chính tả. Giữ nguyên mọi con số, tên và từ phủ định. Chỗ nào nghi nghe nhầm thì đánh dấu [?], đừng tự đoán.",
     "thinkFirst": "Nếu một con số trong lời nhắn này sai, ai sẽ gặp rắc rối?",
     "verify": [
       "Mỗi con số khớp với điều bạn định nói.",
@@ -1060,7 +1060,7 @@ export const AI_LESSONS: readonly AiLesson[] = [
       "Chọn một việc bạn làm mỗi tuần và đã rõ các bước.",
       "Viết tên ngắn, rồi mô tả: việc này làm gì và khi nào dùng.",
       "Viết tối đa 5 bước, bước cuối là tự kiểm.",
-      "Lưu thành file, đưa cho AI khi cần. Quy trình tải trên mạng thì đọc hết trước khi dùng, nhất là bước gửi dữ liệu."
+      "Lưu thành file. Công cụ có hỗ trợ skill thì tự chọn quy trình; công cụ khác thì bạn tự dán vào. Quy trình tải trên mạng thì đọc hết trước khi dùng, nhất là bước gửi dữ liệu."
     ],
     "prompt": "Giúp mình viết quy trình cho việc [làm thẻ ôn từ vựng]. Gồm: tên ngắn; mô tả việc nó làm và khi nào dùng; tối đa 5 bước; cách tự kiểm. Hỏi mình từng câu về phần còn thiếu, đừng tự thêm bước.",
     "thinkFirst": "Người chưa biết việc này đọc xong có làm được không?",
@@ -1321,14 +1321,14 @@ export const AI_LESSONS: readonly AiLesson[] = [
         ],
         "minutes": 10,
         "kind": "bat-loi",
-        "task": "Bảng giả định, đăng trên trang của hãng A:\nLập trình: A 58, B 44\nViệc văn phòng: A 63, B 71\nHình ảnh: A 91, B 87 (điểm của B do bên khác chấm, cách chấm khác)\nAI kết luận: \"A giỏi hơn B ở mọi mặt. Bạn làm thư ký câu lạc bộ thì nên chọn A\". Kết luận sai ở đâu?",
+        "task": "Bảng giả định, đăng trên trang của hãng A:\nLập trình: A 66, B 49\nViệc văn phòng: A 52, B 69\nHình ảnh: A 85, B 80 (điểm của B do bên khác chấm, cách chấm khác)\nAI kết luận: \"A giỏi hơn B ở mọi mặt. Bạn làm thư ký câu lạc bộ thì nên chọn A\". Kết luận sai ở đâu?",
         "prompt": "Kết luận [dán kết luận] có được bảng [dán bảng] chứng minh không? Xét từng dòng, trích con số làm bằng chứng.",
         "verify": "Khoanh số lớn hơn ở từng dòng. Gạch bỏ dòng có hai cách chấm khác nhau.",
         "hints": [
           "Dòng nào B cao hơn?",
           "Thư ký câu lạc bộ cần loại việc nào nhất?"
         ],
-        "answer": "Sai ở 3 chỗ. Việc văn phòng B cao hơn (71 so với 63), mà đó lại là việc gần với thư ký nhất. Dòng hình ảnh không so được vì khác cách chấm. Bảng do hãng A đăng nên cần thêm nguồn độc lập. Bảng chỉ cho thấy A cao hơn ở bài lập trình. Muốn chọn, hãy thử cả hai với việc thật.",
+        "answer": "Sai ở 3 chỗ. Việc văn phòng B cao hơn (69 so với 52), mà đó lại là việc gần với thư ký nhất. Dòng hình ảnh không so được vì khác cách chấm. Bảng do hãng A đăng nên cần thêm nguồn độc lập. Bảng chỉ cho thấy A cao hơn ở bài lập trình. Muốn chọn, hãy thử cả hai với việc thật.",
         "rubric": {
           "criteria": [
             {
@@ -1472,13 +1472,13 @@ export const AI_LESSONS: readonly AiLesson[] = [
     "steps": [
       "Liệt kê các tình huống lặp lại, ví dụ các loại bình luận trên trang câu lạc bộ.",
       "Chia thành 4 nhóm: tự làm; soạn sẵn chờ duyệt; không chắc thì đưa cho người; không được làm.",
-      "Thử quy tắc trên dữ liệu cũ, đếm số lần làm nhầm và số lần bỏ lọt.",
-      "Chỉ kết nối ứng dụng cần thiết. Biết chỗ tạm dừng và xem lại nhật ký. Trợ lý chạy ngầm vẫn tốn hạn mức."
+      "Thử quy tắc trên 10 tình huống tự viết, hoặc bản cũ đã xóa tên và thông tin riêng. Đếm số lần làm nhầm và số lần bỏ lọt.",
+      "Chỉ kết nối ứng dụng cần thiết. Biết chỗ tạm dừng và xem lại nhật ký. Trợ lý chạy ngầm vẫn tốn hạn mức (số lượt dùng trong gói)."
     ],
     "prompt": "Đây là quy tắc của mình: [dán quy tắc]. Đây là 10 tình huống giả lập: [dán]. Xếp từng tình huống vào một nhóm và nêu quy tắc đã dùng. Chỗ nào quy tắc chưa rõ thì nói ra, đừng tự đoán.",
     "thinkFirst": "Việc này làm nhầm thì có hoàn tác được không?",
     "verify": [
-      "Xóa, gửi, đăng và trả tiền đều phải hỏi trước, trừ khi quy tắc đã thử kỹ.",
+      "Xóa, gửi, đăng và trả tiền luôn phải hỏi trước.",
       "Có nhóm \"không chắc thì đưa cho người\".",
       "Tin nhắn riêng của người khác không bị đưa vào khi họ chưa biết."
     ],

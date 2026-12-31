@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Mic, Pause, Play, RotateCcw } from 'lucide-react';
 import type { DemoScene, LessonDemoData } from '../../../data/ai/demos';
 
-const STEP_MS = 4500;
+const MIN_STEP_MS = 4500;
+/** Lời dẫn dài thì dừng lâu hơn để kịp đọc. */
+const stepMs = (caption: string) => Math.max(MIN_STEP_MS, caption.length * 60);
 const MOVE = 'transition-all duration-700 ease-soft';
 
 const HeardWrong: React.FC<{ step: number }> = ({ step }) => {
@@ -147,9 +149,9 @@ export const LessonDemo: React.FC<{ demo: LessonDemoData; originalUrl?: string }
       setPlaying(false);
       return;
     }
-    const t = window.setTimeout(() => setStep(step + 1), STEP_MS);
+    const t = window.setTimeout(() => setStep(step + 1), stepMs(demo.captions[step] ?? ''));
     return () => window.clearTimeout(t);
-  }, [playing, step, last]);
+  }, [playing, step, last, demo]);
 
   const go = (n: number) => {
     setPlaying(false);

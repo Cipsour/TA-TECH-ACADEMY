@@ -5,6 +5,8 @@
   - THCS: Có loại trợ lý AI tự nhắn cho mình trước. Mình phải dặn rõ việc nào nó được tự làm, việc nào phải hỏi.
 - **Thời lượng:** 35 phút
 
+> **Độ tuổi:** Claude chỉ dành cho người từ 18 tuổi ([điều khoản Anthropic](https://www.anthropic.com/legal/consumer-terms)). Với học sinh, thầy cô thao tác mẫu, hoặc dùng công cụ hợp tuổi khi phụ huynh đồng ý: [ChatGPT](https://openai.com/policies/row-terms-of-use/) từ 13 tuổi và dưới 18 cần phụ huynh cho phép; [Gemini](https://support.google.com/gemini/answer/13278668) từ 13 tuổi hoặc theo quy định từng nước.
+
 ## 1. Mục tiêu học
 - Phân biệt trợ lý chờ hỏi và trợ lý tự nhắn trước.
 - Viết được bộ quy tắc 4 nhóm: tự làm, soạn sẵn, đưa cho người, không được làm.
@@ -40,5 +42,6 @@ Bước kiểm chứng: (1) tự xếp trước, rồi mới so với AI; (2) đ
 ## 6. Ghi chú bản quyền
 - Viết lại bằng lời riêng, không chép prompt hay hình ảnh của tác giả.
 - Đã đối chiếu 26/12/2026 qua kết quả tìm kiếm: gói Pro, Max, Ultra, Team và việc dùng chung hạn mức ([Claude Help Center](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)).
-- Chưa kiểm chứng độc lập: credit 500 đô la mỗi tuần đến 8/1/2027, việc chỉ chạy model Opus, độ tuổi được dùng. Không hướng dẫn học sinh dưới 18 tuổi tự đăng ký.
+- Đã mở trang gốc 31/12/2026: Duet [mặc định dùng Opus 5.5](https://claude.com/resources/articles/claude-duet-waitlist-lifted) và gói Pro, Max, Ultra đổi được model trong Settings; [credit 500 đô la mỗi tuần](https://support.claude.com/en/articles/18709048) đến 8/1/2027, có tài khoản bị giới hạn 75 đô la mỗi 24 giờ.
+- 152,26 đô la là số của riêng tác giả. Không hướng dẫn học sinh dưới 18 tuổi tự đăng ký.
 - Bài gốc ghi kiểm tra cuối 16/12/2026. Sản phẩm mới, kiểm tra lại trước khi dạy.
