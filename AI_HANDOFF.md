@@ -8,9 +8,18 @@ git branch -vv
 git log -4 --oneline --decorate
 ```
 
+## 02/01/2027 — Kiểm tra sau PR 12, cập nhật checklist
+
+- **Thầy yêu cầu:** kiểm tra CI của `main` và cập nhật việc còn lại. Chỉ kiểm tra, không deploy, không đổi cấu hình.
+- **Kết quả:** PR 12 đã merge 31/12 (`d41ed1b`). CI trên commit này đạt đủ. PR còn mở: chỉ PR 8. Nhánh `claude/busy-noether-areakm` hơn `main` 1 commit, chưa có PR.
+- **Site thật (xem từ ngoài, chỉ đọc):** vẫn là bản cũ, chưa deploy v2.
+- **Đã sửa:** `docs/BACKLOG.md`, nhật ký này. Không sửa mã nên không chạy lại test trên máy.
+- **Chưa kiểm tra:** bên trong VPS (không có quyền vào), gửi email thật.
+- **Còn lại:** theo thứ tự ở đầu `docs/BACKLOG.md`.
+
 ## 31/12/2026 — B1 quên mật khẩu, B2 sửa và khóa học viên, B5 quyền riêng tư
 
-- **Thầy yêu cầu:** làm B1, B2, B5 trong `docs/BACKLOG.md`. Nhánh `claude/busy-turing-qb9wy3`, tách lại từ `main` sau khi PR 11 đã merge (`e54b845`). **Đã mở PR vào `main`, chưa merge, chưa deploy.**
+- **Thầy yêu cầu:** làm B1, B2, B5 trong `docs/BACKLOG.md`. Nhánh `claude/busy-turing-qb9wy3`, tách lại từ `main` sau khi PR 11 đã merge (`e54b845`). **Đã merge vào `main` (PR 12, `d41ed1b`), chưa deploy.**
 - **B1:** "Quên mật khẩu?" trong hộp đăng nhập học viên → email có link `/dat-lai-mat-khau#token` → đặt mật khẩu mới. API `POST /api/auth/forgot-password`, `/api/auth/reset-password`.
   - Link dùng một lần, trong 30 phút. Token ký HMAC kèm hash mật khẩu và email nên không lưu gì; đổi mật khẩu, đổi email hoặc bị khóa là link hỏng.
   - Phản hồi giống nhau dù email có tài khoản hay không. Tối đa 3 email mỗi giờ cho một tài khoản, 10 lượt/15 phút cho một IP. Chỉ dùng cho học viên, không cho admin và giáo viên.
@@ -21,7 +30,7 @@ git log -4 --oneline --decorate
 - **Nginx:** `deploy/nginx/ta-academy-api.conf` thêm hai đường dẫn quên mật khẩu. VPS đã dán bản cũ thì dán lại.
 - **Kiểm tra:** lint, lint:strict, check-content, build đạt; 419/419 test, có 16 test mới. Chạy bản production trên Chromium 375px và 1280px: đặt lại mật khẩu, đăng nhập bằng mật khẩu mới, khóa khi học viên đang mở phiên; không tràn ngang; token không xuất hiện trong URL gửi đi.
 - **Chưa kiểm tra:** gửi email thật qua Gmail (chưa có tài khoản để thử), PostgreSQL thật (chỉ test với Prisma giả).
-- **Còn lại:** thầy duyệt nội dung B5, merge, deploy.
+- **Còn lại:** thầy duyệt nội dung B5, deploy.
 
 ## 29/12/2026 — Chứng nhận PDF và trang Hướng nghiệp
 
@@ -49,7 +58,7 @@ git log -4 --oneline --decorate
 
 - **Thầy yêu cầu:** gửi kết quả kiểm tra VPS qua SSH của một phiên khác, giao làm Đợt 1. Nhánh `claude/busy-turing-qb9wy3`, có PR vào `main`. **Chưa merge, chưa deploy.** Phiên này không vào VPS; số liệu VPS dưới đây lấy từ báo cáo thầy gửi.
 - **Đã gộp, không xung đột:** `claude/wizardly-wozniak-4y97tr` (mở lớp và giữ chỗ, chứng nhận PDF, `/huong-nghiep`) và `claude/focused-mayer-lredf8` (CI, gitleaks, bỏ token trên URL khi tải CSV, `npm audit fix`). Hai nhánh đó không cần PR riêng.
-- **Tình trạng VPS (theo báo cáo):** website chạy `vps-live` `7421347`; LMS trường học ở port 3005 dùng chung tên miền; `.env` thiếu `JWT_SECRET`, `AUTH_SALT`, `ADMIN_PASSWORD` và 3 biến Gmail; đĩa 83%, còn 3,2 GB; chưa có sao lưu hằng ngày.
+- **Tình trạng VPS (theo báo cáo):** website chạy `vps-live` `7421347`; LMS trường học ở port 3005 dùng chung tên miền; `.env` chưa đủ biến cho v2; đĩa 83%, còn 3,2 GB; chưa có sao lưu hằng ngày.
 - **Nginx:** `deploy/nginx/ta-academy-api.conf` thay khối `location ~ ^/api/(...)` cũ, chạy được cho cả `vps-live` lẫn v2 nên sửa trước khi deploy.
   - **Khác với báo cáo:** không chuyển cả `/api/auth/*` sang port 3000, vì `/api/auth/teacher/*` là đăng nhập giáo viên của LMS. Website chỉ dùng `/api/auth/login` và `/api/auth/me`. v2 không có `/api/parent/*` (tra cứu phụ huynh là `/api/lms/parent/lookup`), `/api/auth/logout`, `/api/auth/change-password`.
   - `server/__tests__/nginx-routes.test.ts` báo lỗi nếu thêm API mới mà quên Nginx.

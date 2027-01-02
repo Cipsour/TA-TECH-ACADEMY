@@ -1,10 +1,20 @@
-# Việc còn lại của TA Tech Academy (cập nhật 31/12/2026)
+# Việc còn lại của TA Tech Academy (cập nhật 02/01/2027)
 
 Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Code** = giao cho AI/lập trình được ngay.
+
+## Trạng thái kiểm tra 02/01/2027
+
+- [x] PR 11 và PR 12 đã merge vào `main` (`d41ed1b`).
+- [x] CI trên `main` đạt: typecheck, test, build, audit, quét secret.
+- [ ] Deploy `main` lên VPS. Site thật vẫn là bản cũ: `/api/openings` và `/api/auth/forgot-password` trả 404, `/quyen-rieng-tu` chưa có nội dung.
+- [ ] Email tới hộp thư thật: chưa có bằng chứng, chỉ thử được sau khi deploy và cấu hình Gmail.
+
+Thứ tự đề nghị: A0 → A3a → A2 → A2b → A2a → A7 → A3. Các việc này thầy làm hoặc giao người có quyền vào VPS.
 
 ## A. Trước khi đưa bản mới lên site thật
 | # | Việc | Người làm | Xong khi |
 |---|---|---|---|
+| A0 | Điền đủ các biến `.env` bắt buộc của v2 theo `DEPLOYMENT_GUIDE.md` (**làm đầu tiên**) | Thầy | Script deploy qua được bước kiểm tra cấu hình |
 | A1 | Đổi mật khẩu root VPS, chuyển sang SSH key, tắt đăng nhập bằng mật khẩu | Thầy | `ssh` bằng mật khẩu bị từ chối |
 | A2 | Sửa Nginx trên VPS theo mục "VPS chạy chung với LMS trường học" trong `DEPLOYMENT_GUIDE.md` (**trước khi deploy**) | Thầy | `/api/openings` ra JSON của website, giáo viên vẫn đăng nhập được `/lms/giao-vien`, nộp được file 8 MB |
 | A2a | Sau khi deploy v2, chạy `scripts/migrate-codex-sqlite.ts` chuyển dữ liệu từ `academy.sqlite` (bước 4–5 mục "Nâng cấp lên bản có LMS") | Thầy | Học viên cũ đăng nhập được bằng mật khẩu cũ, `/admin` chuyển sang `/quan-tri` |
@@ -36,6 +46,8 @@ Người làm: **Thầy** = cần thầy quyết định hoặc cung cấp; **Co
 | C7 | Nâng các gói đang có cảnh báo bảo mật (`npm audit`), gồm zod 4 | Code |
 | C8 | Thống nhất xưng hô "em"/"bạn" trong tài liệu; đổi tên một trong hai mục cùng gọi là "Học cùng AI" (`#hoc-cung-ai` ở trang chủ và `/hoc-cung-ai`) | Code |
 | C9 | Chuyển thí nghiệm bài AI 02–10 từ `codex/ai-careers-article` sang v2 (`src/components/ai/AiModels.tsx`), làm tiếp bài 11–14 | Code |
+| C11 | Đóng PR 8 sau khi v2 chạy ổn trên VPS (v2 đã có sẵn video này) | Thầy |
+| C12 | Mở PR cho nhánh `claude/busy-noether-areakm` (sửa 13 điểm Học cùng AI, đã code xong, chưa có PR) | Thầy duyệt + Code |
 | C10 | Soạn tài liệu HP3–HP7 Lập trình THCS (48 buổi) | Code |
 
 ## Đã chuyển từ PR 4 và PR 1 (23/12/2026)
