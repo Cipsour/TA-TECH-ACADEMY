@@ -47,7 +47,7 @@ function multerError(err: multer.MulterError): { status: number; error: string }
 function zodMessage(err: ZodError): string {
   const issue = err.issues[0];
   const field = issue?.path.join('.');
-  const issues = issue?.code === 'invalid_union' ? issue.unionErrors.flatMap((e) => e.issues) : err.issues;
+  const issues = issue?.code === 'invalid_union' ? issue.errors.flat() : err.issues;
   const vietnamese = issues.find((i) => /[À-ỹ]/.test(i.message));
   return vietnamese?.message ?? (field ? `Dữ liệu chưa hợp lệ (${field}).` : 'Dữ liệu chưa hợp lệ.');
 }

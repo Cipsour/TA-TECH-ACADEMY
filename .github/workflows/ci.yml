@@ -41,14 +41,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Chặn lỗ hổng mức critical. Mức high còn lại cần nâng phiên bản lớn (zod 4, nodemailer 11, prisma 7)
-      # nên chỉ báo, chưa chặn – xem bước bên dưới.
-      - name: npm audit (production deps, critical = chặn)
-        run: npm audit --omit=dev --audit-level=critical
-
-      - name: npm audit (high – chỉ báo)
-        continue-on-error: true
-        run: npm audit --omit=dev --audit-level=high
+      # Đã nâng zod 4, nodemailer 11, vitest 5 (01/2027): chặn từ mức high, cả thư viện dev.
+      - name: npm audit (high = chặn)
+        run: npm audit --audit-level=high
 
       - name: Không commit dữ liệu runtime
         run: |

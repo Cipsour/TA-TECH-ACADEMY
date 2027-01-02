@@ -70,7 +70,7 @@ export const changePasswordSchema = z.object({
   newPassword,
 });
 export const forgotPasswordSchema = z.object({
-  email: z.string({ required_error: 'Nhập email.' }).trim().toLowerCase().max(120, 'Email quá dài.').email('Email chưa đúng.'),
+  email: z.string({ error: 'Nhập email.' }).trim().toLowerCase().max(120, 'Email quá dài.').email('Email chưa đúng.'),
 });
 export const resetPasswordSchema = z.object({ token: z.string().min(1).max(500), newPassword });
 export const classSchema = z.object({

@@ -22,7 +22,7 @@ const LESSON_IDS = new Set(INTERACTIVE_LESSON_LIST.map((l) => l.id));
 export const trialEventSchema = z.object({
   sessionId: z.string().regex(SESSION_ID_RE, 'Mã phiên không hợp lệ.'),
   lessonId: z.string().max(40).refine((id) => LESSON_IDS.has(id), 'Mã bài học không hợp lệ.'),
-  stage: z.enum(TRIAL_STAGES, { errorMap: () => ({ message: 'Bước không hợp lệ.' }) }),
+  stage: z.enum(TRIAL_STAGES, { error: 'Bước không hợp lệ.' }),
 });
 export type TrialEventInput = z.infer<typeof trialEventSchema>;
 

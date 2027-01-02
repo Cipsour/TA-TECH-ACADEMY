@@ -10,6 +10,7 @@ import {
   type Assignment, type Certificate, type ClassDetail, type ClassSession, type LmsClass, type LmsStudent, type ParentReport, type StudentOverview, type Submission,
   type SubmissionFile, type SubmissionWithContext,
 } from '../../src/lib/lms/contract';
+import { patchOf } from '../../src/lib/zodPatch';
 import { createUser, findUserById, getAllUsers, setUserLocked, updatePassword, updateUser, type User, type UserRole } from '../db';
 import { HttpError, isRealDate, parse, wrap } from './http';
 import { isNotFound } from './jsonFile';
@@ -275,7 +276,7 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
   }));
 
   router.patch('/classes/:id', staff, wrap(async (req, res) => {
-    const input = parse(classSchema.partial(), req.body);
+    const input = parse(patchOf(classSchema), req.body);
     if (input.studentIds) {
       input.studentIds = [...new Set(input.studentIds)];
       await assertStudents(input.studentIds);
@@ -316,7 +317,7 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
   }));
 
   router.patch('/sessions/:id', staff, wrap(async (req, res) => {
-    const input = parse(sessionSchema.partial(), req.body);
+    const input = parse(patchOf(sessionSchema), req.body);
     assertRealDate(input.date);
     const session = await store.mutate((data) => {
       const current = must(data.sessions.find((s) => s.id === req.params.id), 'buổi học');
@@ -350,7 +351,7 @@ export function createLmsRouter({ store, requireAuth, currentUser, issueToken, o
   }));
 
   router.patch('/assignments/:id', staff, wrap(async (req, res) => {
-    const input = parse(assignmentSchema.partial(), req.body);
+    const input = parse(patchOf(assignmentSchema), req.body);
     const assignment = await store.mutate((data) => {
       const current = must(data.assignments.find((a) => a.id === req.params.id), 'bài tập');
       const submissions = data.submissions.filter((s) => s.assignmentId === current.id);

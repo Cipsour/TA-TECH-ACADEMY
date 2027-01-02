@@ -18,8 +18,8 @@ import { maskContacts } from './maskContacts';
 import { TRIAL_RANGES, summarizeTrialEvents, trialEventSchema, type TrialRange } from '../src/lib/trialStats';
 
 const loginSchema = z.object({
-  email: z.string({ required_error: 'Nhập email.' }).trim().min(1, 'Nhập email.').max(200, 'Email quá dài.'),
-  password: z.string({ required_error: 'Nhập mật khẩu.' }).min(1, 'Nhập mật khẩu.').max(200, 'Mật khẩu quá dài.'),
+  email: z.string({ error: 'Nhập email.' }).trim().min(1, 'Nhập email.').max(200, 'Email quá dài.'),
+  password: z.string({ error: 'Nhập mật khẩu.' }).min(1, 'Nhập mật khẩu.').max(200, 'Mật khẩu quá dài.'),
 });
 
 /** Form trên web gửi leadSchema + notes/source; các trường khác giữ tùy chọn cho bản client cũ. */

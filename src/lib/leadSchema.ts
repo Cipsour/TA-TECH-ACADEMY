@@ -23,7 +23,7 @@ export const leadSchema = z.object({
       }
       return n;
     }),
-  grade: z.enum(GRADE_OPTIONS, { errorMap: () => ({ message: 'Chọn khối lớp.' }) }),
+  grade: z.enum(GRADE_OPTIONS, { error: 'Chọn khối lớp.' }),
   desiredCourse: z.string().trim().min(1).max(120),
 });
 

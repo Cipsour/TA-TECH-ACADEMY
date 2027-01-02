@@ -10,7 +10,7 @@ import { useAction, useLms, useLoad } from '../context';
 import { AreaField, Badge, Confirm, Empty, LoadError, Loading, Notice, PageTitle, Panel, SelectField, TextField } from '../parts';
 
 type Errors = Record<string, string>;
-const toErrors = (issues: { path: (string | number)[]; message: string }[]): Errors =>
+const toErrors = (issues: readonly { path: readonly PropertyKey[]; message: string }[]): Errors =>
   Object.fromEntries([...issues].reverse().map((i) => [String(i.path[0]), i.message]));
 
 /* ---------- Tạo / sửa lớp mở ---------- */

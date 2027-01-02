@@ -12,20 +12,20 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Thông tin thầy nhập khi mở lớp. */
 export const openingSchema = z.object({
-  courseId: z.enum(COURSE_IDS, { errorMap: () => ({ message: 'Chọn khóa học.' }) }),
+  courseId: z.enum(COURSE_IDS, { error: 'Chọn khóa học.' }),
   /** Trống = tự ghi "Khai giảng dd/mm" */
   label: z.string().trim().max(60, 'Tên đợt tối đa 60 ký tự.').default(''),
-  startDate: z.string({ required_error: 'Chọn ngày khai giảng.' }).regex(DATE, 'Chọn ngày khai giảng.'),
+  startDate: z.string({ error: 'Chọn ngày khai giảng.' }).regex(DATE, 'Chọn ngày khai giảng.'),
   endDate: z.string().regex(DATE, 'Ngày kết thúc chưa đúng.').nullable().default(null),
-  schedule: z.string({ required_error: 'Nhập lịch học.' }).trim().min(3, 'Nhập lịch học, ví dụ T7 & CN · 14:00–15:30.').max(80, 'Lịch học tối đa 80 ký tự.'),
+  schedule: z.string({ error: 'Nhập lịch học.' }).trim().min(3, 'Nhập lịch học, ví dụ T7 & CN · 14:00–15:30.').max(80, 'Lịch học tối đa 80 ký tự.'),
   note: z.string().trim().max(120, 'Ghi chú tối đa 120 ký tự.').default(''),
-  capacity: z.number({ invalid_type_error: 'Nhập số chỗ từ 1 đến 100.' }).int('Số chỗ phải là số nguyên.').min(1, 'Nhập số chỗ từ 1 đến 100.').max(100, 'Nhập số chỗ từ 1 đến 100.'),
+  capacity: z.number({ error: 'Nhập số chỗ từ 1 đến 100.' }).int('Số chỗ phải là số nguyên.').min(1, 'Nhập số chỗ từ 1 đến 100.').max(100, 'Nhập số chỗ từ 1 đến 100.'),
   open: z.boolean().default(true),
 });
 export type OpeningFields = z.output<typeof openingSchema>;
 
 export const holdSchema = z.object({
-  name: z.string({ required_error: 'Nhập họ tên học viên.' }).trim().min(2, 'Nhập họ tên học viên.').max(60, 'Họ tên tối đa 60 ký tự.'),
+  name: z.string({ error: 'Nhập họ tên học viên.' }).trim().min(2, 'Nhập họ tên học viên.').max(60, 'Họ tên tối đa 60 ký tự.'),
   phone: leadSchema.shape.phone,
   grade: leadSchema.shape.grade,
   /** Khóa chống gửi trùng: gửi lại cùng khóa thì không giữ thêm chỗ */

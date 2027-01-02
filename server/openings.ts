@@ -7,6 +7,7 @@ import {
   HOLD_STATES, holdSchema, openingLabel, openingSchema, seatsForNewcomers, seatsFree, seatsTaken, setOpenings, toPublic,
   type Hold, type HoldFields, type HoldState, type Opening, type OpeningFields, type PublicOpening,
 } from '../src/lib/openings';
+import { patchOf } from '../src/lib/zodPatch';
 import { createLead } from './db';
 import { HttpError, isRealDate, parse, wrap } from './lms/http';
 import { createQueue, readRecords, writeRecords } from './lms/jsonFile';
@@ -166,7 +167,7 @@ export function createOpeningsRouters(deps: { dataDir: string; admin: RequestHan
     res.status(201).json({ opening: await store.create(parse(openingSchema, req.body)) });
   }));
   staff.patch('/:id', wrap(async (req, res) => {
-    res.json({ opening: await store.update(req.params.id, parse(openingSchema.partial(), req.body)) });
+    res.json({ opening: await store.update(req.params.id, parse(patchOf(openingSchema), req.body)) });
   }));
   staff.delete('/:id', wrap(async (req, res) => {
     await store.remove(req.params.id);
@@ -176,7 +177,7 @@ export function createOpeningsRouters(deps: { dataDir: string; admin: RequestHan
     res.status(201).json({ opening: await store.addByStaff(req.params.id, parse(holdSchema, req.body)) });
   }));
   staff.patch('/:id/holds/:holdId', wrap(async (req, res) => {
-    const { state } = parse(z.object({ state: z.enum(HOLD_STATES, { errorMap: () => ({ message: 'Trạng thái chưa hợp lệ.' }) }) }), req.body);
+    const { state } = parse(z.object({ state: z.enum(HOLD_STATES, { error: 'Trạng thái chưa hợp lệ.' }) }), req.body);
     res.json({ opening: await store.setHoldState(req.params.id, req.params.holdId, state) });
   }));
 

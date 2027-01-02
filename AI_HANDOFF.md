@@ -63,6 +63,22 @@ git log -4 --oneline --decorate
   3. `claude/busy-noether-areakm` (31/12) đang sửa nội dung Học cùng AI, chưa có PR. Xem nhánh đó trước khi làm bài AI 02–14.
   4. Đợt 3: mục B1, B2, B5, C9, C10 trong `docs/BACKLOG.md`.
 
+## 02/01/2027 — Rà nhánh bảo mật, vá lỗ hổng thư viện (nhánh `claude/focused-mayer-lredf8`)
+
+- **Thầy yêu cầu:** rà lại nhánh bảo mật và lỗi thư viện trên `main`; nếu cần thì sửa trên nhánh riêng và kiểm thử. **Không mở PR, không merge, không deploy, không đổi mật khẩu, không cấp quyền.**
+- **Nhánh bảo mật `claude/vigilant-newton-psr9vt`:** đã nằm trọn trong `main` (0 commit chưa gộp, qua lần gộp `9febc59`). Không cần làm gì thêm, có thể xóa nhánh khi thầy muốn.
+- **Lỗ hổng trên `main` (`d41ed1b`) trước khi sửa:** 13 (2 critical, 8 high, 3 moderate). Prod: zod, nodemailer, chuỗi prisma (effect, deepmerge-ts), express/qs. Dev: vitest/tinypool (critical), jsdom/parse5.
+- **Đã sửa (commit trên nhánh, đã push, CHƯA vào `main`):**
+  - zod 3 → 4: đổi `errorMap`/`required_error`/`invalid_type_error` thành `error`; `http.ts` đọc `issue.errors` của union.
+  - **Lỗi hành vi zod 4 đã chặn:** `.partial()` vẫn điền `.default()`, nên PATCH sẽ mở lại lớp đã đóng (`open: true`), đưa lớp lưu trữ về `active`, xóa trắng ghi chú/lịch. Thêm `src/lib/zodPatch.ts` (`patchOf`) cho 4 route PATCH, kèm test.
+  - nodemailer 7 → 11 (cần Node ≥ 20; địa chỉ `"Tên" <mail>` và danh sách nhiều người nhận đã thử chạy đúng).
+  - express 4.22.3 (vá qs); vitest 5 + jsdom 31 (chỉ dev).
+  - `overrides` và `pnpm.overrides` cho `effect ^3.22.6`, `deepmerge-ts ^8.0.2` (chỉ CLI prisma dùng), vẫn giữ prisma 6.
+  - CI: `npm audit --audit-level=high` chặn thật, tính cả thư viện dev.
+- **Kiểm tra:** `npm ci` sạch; lint:strict 0 lỗi, lint 0 lỗi; vitest 46 file, 423 test đạt; build đạt; check-content chạy; `npm audit` và `pnpm audit` đều 0; chạy thử `dist/server.cjs`: `/`, `/hoc-cung-ai`, `/api/health` trả 200, form lead đúng/sai trả đúng thông báo tiếng Việt; gitleaks không thấy secret.
+- **Lưu ý:** vitest 5 cần Node ≥ 22.12 để chạy test (máy thầy và CI). VPS chỉ build nên vẫn chạy được với Node ≥ 22.5, nhưng npm sẽ in cảnh báo engine.
+- **Còn lại (chờ thầy):** duyệt, mở PR/merge nhánh này; đổi mật khẩu root VPS và chuyển repo sang private (việc của thầy); deploy.
+
 ## 28/12/2026 — Gộp PR #5, PR #10, PR #4 vào `main`
 
 - **Thầy yêu cầu:** merge cả PR #4, theo thứ tự PR #5 → PR #10 → PR #4. **Chưa deploy.**
