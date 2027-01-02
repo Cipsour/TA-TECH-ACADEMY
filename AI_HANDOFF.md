@@ -15,6 +15,14 @@ git log -4 --oneline --decorate
 - **Kiểm tra sau từng bước gộp:** lint, lint:strict, test, build đều đạt; bản cuối 368/368 test. Chạy thử máy chủ production: 11 đường dẫn chính trả 200.
 - **Còn lại:** thầy quyết định các phần chỉ có trên `vps-live` (tự mở lớp và giữ chỗ, chứng nhận PDF, trang Hướng nghiệp), rồi deploy theo `DEPLOYMENT_GUIDE.md`.
 
+## 02/01/2027 — Học cùng AI: sửa 13 điểm ở 4 bài mới, rà lại trước khi thầy duyệt
+
+- **Thầy yêu cầu:** rà 4 bài của PR #10, duyệt sửa cả 13 mục (31/12), rồi rà lại nhánh so với `main` (02/01). Nhánh `claude/busy-noether-areakm`, đã commit và push. **Chưa mở PR, chưa merge, chưa deploy.**
+- **Tệp:** `src/data/ai/lessons.ts`, `src/data/ai/demos.ts`, `src/components/home/ai/LessonDemo.tsx` (bước nhiều chữ dừng lâu hơn), 4 kịch bản `content/kich-ban/nhatanh-*`.
+- **Nội dung:** ghi độ tuổi dùng Claude; xóa, gửi, đăng, trả tiền luôn hỏi trước; không đưa dữ liệu thật của người khác vào AI; bỏ số liệu chưa xác nhận được.
+- **Kiểm tra:** lint, lint:strict, check-content, build đạt; 368/368 test trên nhánh, 419/419 trên bản ghép thử với `main` `d41ed1b`, không xung đột. Chromium 375px (4 bài) và 1200px (3 bài): không tràn ngang, không lỗi trang.
+- **Còn lại:** thầy duyệt nội dung; cho học sinh làm thử 4 bài; `lessons.ts` bài "Nói thay vì gõ" nên có thêm bước nhắc thay tên thật trước khi dán.
+
 ## 28/12/2026 — Sửa script deploy và runbook
 
 - **Thầy yêu cầu:** đồng ý sửa `deploy_vps.js`, `deploy-server.sh` và runbook trong nhánh PR #4. Chưa merge, chưa deploy.
